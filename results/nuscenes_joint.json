@@ -19,19 +19,21 @@
   "max": 77
  },
  "receiver_load_pct": {
-  "joint_mean": 0.811,
+  "joint_mean": 0.7715,
   "joint_mean_ci": [
-   0.783,
-   0.838
+   0.7416,
+   0.8015
   ],
   "joint_p99": 2.307,
   "joint_p99_ci": [
-   2.087,
-   2.601
+   2.088,
+   2.588
   ],
   "joint_max": 3.703,
-  "uniform_proxy_at_mean": 0.747,
-  "ratio_joint_mean_over_uniform": 1.0859
+  "uniform_proxy_at_mean": 0.7675,
+  "ratio_joint_mean_over_uniform": 1.0053,
+  "s0_us": 2.7,
+  "note": "recomputed 2026-11-29 with measured S(0); supersedes the earlier S(1) fallback"
  },
  "link_load_pct_32B": 0.476
 }

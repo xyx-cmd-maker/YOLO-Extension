@@ -118,8 +118,11 @@
  ],
  "w4_link_load_pct_12cam": {
   "json_actual": 216.38,
-  "bin_actual": 36.48,
+  "json_with_envelope": 231.73,
+  "bin_actual_38B": 36.48,
+  "bin_with_16B_envelope_54B": 51.84,
   "r32": 46.08,
-  "r192": 199.68
+  "r192": 199.68,
+  "bin_actual": 36.48
  }
 }

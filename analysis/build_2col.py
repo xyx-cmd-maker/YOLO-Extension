@@ -73,6 +73,9 @@ def main() -> None:
         pass
 
     body = (OUT / "body.tex").read_text(encoding="utf-8")
+    # IEEEtran 自动编号会与稿件自带的手工编号叠加（"I. 1. INTRODUCTION"），
+    # 手工编号必须保留（正文用 §4.3 交叉引用），所以标题不参与自动编号。
+    body = body.replace("\\section{", "\\section*{").replace("\\subsection{", "\\subsection*{")
     body = convert_tables(body)
     for a, b in UNI:
         body = body.replace(a, b)

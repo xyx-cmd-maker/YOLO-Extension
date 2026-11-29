@@ -1,29 +1,34 @@
 {
  "generated_by": "analysis/joint_per_variant.py",
+ "note": "zero-object camera frames are charged the measured S(0), not S(1)",
  "source_matrix": "results/nuscenes_joint.npz (34,149 keyframes x 6 cameras, 850 scenes)",
+ "per_camera_mean": 6.203432,
  "bootstrap_reps": 1000,
  "variants": {
   "bin_greedy": {
-   "joint_mean": 0.338,
+   "s0_us": 2.1,
+   "zero_frames": 37257,
+   "joint_mean": 0.3141,
    "joint_mean_ci": [
-    0.329,
-    0.347
+    0.3036,
+    0.3244
    ],
-   "joint_p99": 0.918,
+   "joint_p99": 0.917,
    "joint_p99_ci": [
-    0.812,
+    0.81,
     1.059
    ],
    "joint_max": 1.565,
-   "uniform_proxy": 0.303,
-   "ratio_mean_over_uniform": 1.1154,
-   "pct_of_frames_above_1pc": 0.688
+   "uniform_proxy": 0.3087,
+   "ratio_mean_over_uniform": 1.0174
   },
   "bin_grid": {
-   "joint_mean": 0.332,
+   "s0_us": 2.1,
+   "zero_frames": 37257,
+   "joint_mean": 0.3231,
    "joint_mean_ci": [
-    0.32,
-    0.343
+    0.3109,
+    0.3346
    ],
    "joint_p99": 0.973,
    "joint_p99_ci": [
@@ -31,25 +36,25 @@
     1.097
    ],
    "joint_max": 1.551,
-   "uniform_proxy": 0.308,
-   "ratio_mean_over_uniform": 1.0783,
-   "pct_of_frames_above_1pc": 0.881
+   "uniform_proxy": 0.3173,
+   "ratio_mean_over_uniform": 1.0181
   },
   "json_greedy": {
-   "joint_mean": 0.811,
+   "s0_us": 2.7,
+   "zero_frames": 37257,
+   "joint_mean": 0.7715,
    "joint_mean_ci": [
-    0.783,
-    0.839
+    0.7416,
+    0.8015
    ],
    "joint_p99": 2.307,
    "joint_p99_ci": [
-    2.095,
-    2.591
+    2.088,
+    2.588
    ],
    "joint_max": 3.703,
-   "uniform_proxy": 0.747,
-   "ratio_mean_over_uniform": 1.0859,
-   "pct_of_frames_above_1pc": 27.04
+   "uniform_proxy": 0.7675,
+   "ratio_mean_over_uniform": 1.0053
   }
  }
 }

@@ -1,4 +1,4 @@
-﻿"""build_latex.py — 把 paper/MANUSCRIPT.md 转成可编译的 LaTeX 并出 PDF。
+"""build_latex.py — 把 paper/MANUSCRIPT.md 转成可编译的 LaTeX 并出 PDF。
 
 用法：python analysis/build_latex.py
 产物：paper/latex/main.tex, body.tex, figures.tex, main.pdf, main.log
@@ -30,7 +30,7 @@ FIGURES = [
     ("fig1", "fig1_link_util", "Link capacity on 100BASE-T1 as a function of the per-record payload, "
      "for three camera counts. The caps are 1,302 objects per camera at six cameras and 651 at twelve "
      "for 32-byte records, falling to 300 and 150 at 192 bytes; the receiver-side thresholds of "
-     "Table~\\ref{tab:thr} are placed on the same axis, which is what makes the two constraints "
+     "Table~4.2 are placed on the same axis, which is what makes the two constraints "
      "comparable rather than sequential."),
     ("fig2", "fig2_binding_frontier", "Receiver load against objects per camera for six cameras at "
      "30~Hz on one core, log--log, for the three implementations. The dotted line is unity; the "
@@ -97,10 +97,12 @@ def main() -> None:
 
     abstract = abstract_md.split("\n", 1)[1].strip() if "\n" in abstract_md else ""
     idx_terms = ""
-    m = re.search(r"\*?\*?Index Terms\*?\*?[—\-–:]\s*(.+)$", abstract, re.S)
-    if m:
-        idx_terms = m.group(1).strip()
-        abstract = abstract[: m.start()].strip()
+    if "Index Terms" in abstract:
+        head, tail = abstract.split("Index Terms", 1)
+        abstract = head.strip()
+        idx_terms = tail.strip().lstrip("*").lstrip("-—–: ").strip()
+    abstract = abstract.replace("%", r"\%")
+    idx_terms = idx_terms.replace("%", r"\%")
 
     (OUT / "abstract.txt").write_text(abstract, encoding="utf-8")
 

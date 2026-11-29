@@ -103,10 +103,15 @@ def main() -> None:
 
     w4 = {
         "json_actual": at_w4(None, "json"),
-        "bin_actual": at_w4(None, "bin"),
+        "json_with_envelope": None,
+        "bin_actual_38B": at_w4(None, "bin"),
+        "bin_with_16B_envelope_54B": None,
         "r32": at_w4(32, "r"),
         "r192": at_w4(192, "r"),
     }
+    w4["json_with_envelope"] = round(link_load(12, 300.0, 67617 + 16 * 300) * 100, 2)
+    w4["bin_with_16B_envelope_54B"] = round(link_load(12, 300.0, 300 * (38 + ENVELOPE_B)) * 100, 2)
+    w4["bin_actual"] = w4["bin_actual_38B"]
 
     doc = {
         "generated_by": "analysis/wire_bytes.py",

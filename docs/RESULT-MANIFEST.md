@@ -1,4 +1,4 @@
-# Result manifest — paper claim → result file
+﻿# Result manifest — paper claim → result file
 
 Every quantitative statement in `paper/MANUSCRIPT.md` resolves to a file in this table.
 If a number is not in a listed file, it does not belong in the paper.
@@ -36,10 +36,10 @@ predate the renumbering and are kept so that the figures remain reproducible.
 | per-camera object count: mean 6.20, p99 30, max 77 | `results/nuscenes_trace.json` | `channels.*` |
 | 204,894 camera frames, 34,149 keyframes, 850 scenes | `results/nuscenes_joint.json` | `keyframes_used`, `scenes` |
 | joint sum per keyframe: mean 37.2, p99 117, max 179 | `results/nuscenes_joint.json` | `joint_sum` |
-| joint receiver load, three implementations, 95% CI | `results/joint_per_variant.json` | `variants.*` |
+| joint receiver load, three implementations, 95% CI (zero frames charged measured S(0)) | `results/joint_per_variant.json` | `variants.*.joint_mean`, `.s0_us` |
 | uniform-proxy ratio (+7.8 to +11.5%) | `results/joint_per_variant.json` | `variants.*.ratio_mean_over_uniform` |
 | wire bytes: JSON 225 B/object, binary 38 B | `results/wire_bytes.json` | `per_n` |
-| link load at measured lengths (W4: 216.4% / 51.8%) | `results/wire_bytes.json` | `w4_link_load_pct_12cam` |
+| link load at measured lengths | `results/wire_bytes.json` | `w4_link_load_pct_12cam.json_actual` (216.38) / `.bin_actual_38B` (36.48) / `.bin_with_16B_envelope_54B` (51.84) |
 | empty-frame cost 2.70 / 2.10 µs | `results/microbench_empty_pilot.json` | `variants.*` |
 | cross-session spread ≤3.6%, one 38.9% outlier | `results/microbench_v2.json` | `agg.*.spread_pct` |
 | ARM64 replication, rank order 8/8, 0.82–1.73× | `results/arm_vs_amd64.json` | `rows`, `criteria` |
