@@ -1,0 +1,32 @@
+ARM64 replication host — provenance record
+==========================================
+
+Recorded 2026-11-29 from the live instance before release. This file is the
+provenance for results/arm_microbench_v2.json; the instance no longer exists.
+
+instance      Alibaba Cloud ECS, ecs.c8y.xlarge, cn-shenzhen (华南1 深圳)
+instance id   i-wz92cb9tn05dytc2q12c
+cpu           Neoverse-N2 (YiTian 710), 4 vCPU, 1 thread/core, 4 cores/socket,
+              CPU max = CPU min = 3000 MHz (frequency scaling pinned at 100%)
+              BogoMIPS 100.00, NUMA node0 = cpus 0-3
+kernel        Linux 6.8.0-147-generic aarch64
+os            Ubuntu 24.04 LTS (arm64), image "非安全加固" variant
+python        3.12.3 (system)
+numpy         2.5.2 (venv at /root/venv; same version as the AMD64 host)
+pin           os.sched_setaffinity(0, {2}) + os.nice(-5); script reported pinned=True
+protocol      24 jobs (3 variants x 8 sizes), 800 repetitions after 50 warm-up,
+              3 sessions with 15 s cooling, job order reshuffled per session
+              with random.Random(1000 + session)
+command       /root/venv/bin/python analysis/microbench_receiver_v2.py \
+                  --json results/arm_microbench_v2.json --cool 15
+window        between 14:59 and 15:05 Asia/Shanghai on 2026-11-29
+result        72 rows; consumed by analysis/arm_vs_amd64.py
+
+Note on the pin: the published AMD64 numbers used the Windows branch of
+pin_and_boost (SetProcessAffinityMask + HIGH_PRIORITY_CLASS). A POSIX branch
+(sched_setaffinity + nice) was added for this replication; the Windows branch
+was not modified, so the AMD64 figures are unaffected.
+
+Note on cooling: the AMD64 run's JSON does not record the cooling interval, so
+the manuscript states only that a cooling interval was used between sessions,
+and records 15 s explicitly for this ARM run.

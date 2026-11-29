@@ -1,0 +1,356 @@
+{
+ "generated_by": "analysis/arm_vs_amd64.py",
+ "hosts": {
+  "amd64": {
+   "platform": "Windows-11-10.0.26300-SP0",
+   "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+   "machine": "AMD64",
+   "python": "3.12.15",
+   "numpy": "2.5.2",
+   "cpu_count": 24,
+   "reps": 800,
+   "sessions": 3,
+   "pinned": true,
+   "record_bytes_binary": 38
+  },
+  "arm64": {
+   "platform": "Linux-6.8.0-147-generic-aarch64-with-glibc2.39",
+   "processor": "aarch64",
+   "machine": "aarch64",
+   "python": "3.12.3",
+   "numpy": "2.5.2",
+   "cpu_count": 4,
+   "reps": 800,
+   "sessions": 3,
+   "pinned": true,
+   "record_bytes_binary": 38
+  }
+ },
+ "points": 24,
+ "ratio_min": 0.821,
+ "ratio_max": 1.733,
+ "order_preserved_at_n": "8/8",
+ "criteria": {
+  "ordering": "identical rank of the three variants at every measured n",
+  "ratio_band": [
+   0.5,
+   2.0
+  ],
+  "ordering_met": true,
+  "ratio_met": true
+ },
+ "rows": [
+  {
+   "n": 1,
+   "amd": {
+    "json_greedy": 14.8,
+    "bin_greedy": 9.5,
+    "bin_grid": 4.8
+   },
+   "arm": {
+    "json_greedy": 12.48,
+    "bin_greedy": 8.72,
+    "bin_grid": 4.48
+   },
+   "ratio": {
+    "json_greedy": 0.843,
+    "bin_greedy": 0.918,
+    "bin_grid": 0.933
+   },
+   "order_amd": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 1.35,
+    "bin_greedy": 38.95,
+    "bin_grid": 2.08
+   },
+   "spread_arm_pct": {
+    "json_greedy": 1.59,
+    "bin_greedy": 0.92,
+    "bin_grid": 0.89
+   }
+  },
+  {
+   "n": 4,
+   "amd": {
+    "json_greedy": 30.3,
+    "bin_greedy": 13.9,
+    "bin_grid": 11.9
+   },
+   "arm": {
+    "json_greedy": 25.02,
+    "bin_greedy": 12.42,
+    "bin_grid": 11.02
+   },
+   "ratio": {
+    "json_greedy": 0.826,
+    "bin_greedy": 0.894,
+    "bin_grid": 0.926
+   },
+   "order_amd": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 0.0,
+    "bin_greedy": 3.6,
+    "bin_grid": 2.52
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.56,
+    "bin_greedy": 0.33,
+    "bin_grid": 0.91
+   }
+  },
+  {
+   "n": 8,
+   "amd": {
+    "json_greedy": 52.7,
+    "bin_greedy": 19.8,
+    "bin_grid": 22.3
+   },
+   "arm": {
+    "json_greedy": 43.42,
+    "bin_greedy": 18.02,
+    "bin_grid": 21.04
+   },
+   "ratio": {
+    "json_greedy": 0.824,
+    "bin_greedy": 0.91,
+    "bin_grid": 0.943
+   },
+   "order_amd": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 1.33,
+    "bin_greedy": 0.51,
+    "bin_grid": 0.0
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.88,
+    "bin_greedy": 1.33,
+    "bin_grid": 2.66
+   }
+  },
+  {
+   "n": 16,
+   "amd": {
+    "json_greedy": 97.7,
+    "bin_greedy": 34.0,
+    "bin_grid": 42.3
+   },
+   "arm": {
+    "json_greedy": 80.26,
+    "bin_greedy": 30.93,
+    "bin_grid": 39.66
+   },
+   "ratio": {
+    "json_greedy": 0.821,
+    "bin_greedy": 0.91,
+    "bin_grid": 0.938
+   },
+   "order_amd": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 2.15,
+    "bin_greedy": 0.88,
+    "bin_grid": 2.6
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.7,
+    "bin_greedy": 0.32,
+    "bin_grid": 0.15
+   }
+  },
+  {
+   "n": 32,
+   "amd": {
+    "json_greedy": 208.9,
+    "bin_greedy": 81.1,
+    "bin_grid": 88.9
+   },
+   "arm": {
+    "json_greedy": 179.06,
+    "bin_greedy": 76.38,
+    "bin_grid": 83.28
+   },
+   "ratio": {
+    "json_greedy": 0.857,
+    "bin_greedy": 0.942,
+    "bin_grid": 0.937
+   },
+   "order_amd": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_greedy",
+    "bin_grid",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 0.38,
+    "bin_greedy": 0.74,
+    "bin_grid": 0.34
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.57,
+    "bin_greedy": 0.73,
+    "bin_grid": 0.17
+   }
+  },
+  {
+   "n": 64,
+   "amd": {
+    "json_greedy": 483.25,
+    "bin_greedy": 230.1,
+    "bin_grid": 197.9
+   },
+   "arm": {
+    "json_greedy": 542.63,
+    "bin_greedy": 325.85,
+    "bin_grid": 182.26
+   },
+   "ratio": {
+    "json_greedy": 1.123,
+    "bin_greedy": 1.416,
+    "bin_grid": 0.921
+   },
+   "order_amd": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 0.5,
+    "bin_greedy": 0.74,
+    "bin_grid": 0.1
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.78,
+    "bin_greedy": 1.03,
+    "bin_grid": 0.04
+   }
+  },
+  {
+   "n": 128,
+   "amd": {
+    "json_greedy": 1324.2,
+    "bin_greedy": 800.4,
+    "bin_grid": 478.3
+   },
+   "arm": {
+    "json_greedy": 1816.91,
+    "bin_greedy": 1387.27,
+    "bin_grid": 434.36
+   },
+   "ratio": {
+    "json_greedy": 1.372,
+    "bin_greedy": 1.733,
+    "bin_grid": 0.908
+   },
+   "order_amd": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 0.63,
+    "bin_greedy": 2.32,
+    "bin_grid": 0.42
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.42,
+    "bin_greedy": 0.19,
+    "bin_grid": 0.71
+   }
+  },
+  {
+   "n": 300,
+   "amd": {
+    "json_greedy": 6740.8,
+    "bin_greedy": 5538.9,
+    "bin_grid": 1572.75
+   },
+   "arm": {
+    "json_greedy": 9301.02,
+    "bin_greedy": 8321.16,
+    "bin_grid": 1411.92
+   },
+   "ratio": {
+    "json_greedy": 1.38,
+    "bin_greedy": 1.502,
+    "bin_grid": 0.898
+   },
+   "order_amd": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_arm": [
+    "bin_grid",
+    "bin_greedy",
+    "json_greedy"
+   ],
+   "order_preserved": true,
+   "spread_amd_pct": {
+    "json_greedy": 1.02,
+    "bin_greedy": 1.68,
+    "bin_grid": 0.18
+   },
+   "spread_arm_pct": {
+    "json_greedy": 0.08,
+    "bin_greedy": 0.12,
+    "bin_grid": 0.35
+   }
+  }
+ ]
+}

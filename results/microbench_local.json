@@ -1,0 +1,96 @@
+{
+  "info": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "machine": "AMD64",
+    "python": "3.12.15",
+    "cpu_count": 24,
+    "numpy": "2.5.2",
+    "reps": 800
+  },
+  "rows": [
+    {
+      "n_objects": 1,
+      "total_us_median": 16.2,
+      "total_us_p99": 71.0,
+      "deserialize_us": 7.2,
+      "associate_us": 8.4,
+      "update_us": 0.6,
+      "us_per_object": 16.2
+    },
+    {
+      "n_objects": 4,
+      "total_us_median": 33.2,
+      "total_us_p99": 142.5,
+      "deserialize_us": 19.1,
+      "associate_us": 12.8,
+      "update_us": 1.2,
+      "us_per_object": 8.3
+    },
+    {
+      "n_objects": 8,
+      "total_us_median": 54.8,
+      "total_us_p99": 177.7,
+      "deserialize_us": 34.6,
+      "associate_us": 18.15,
+      "update_us": 2.0,
+      "us_per_object": 6.85
+    },
+    {
+      "n_objects": 16,
+      "total_us_median": 98.1,
+      "total_us_p99": 323.4,
+      "deserialize_us": 64.8,
+      "associate_us": 29.5,
+      "update_us": 3.5,
+      "us_per_object": 6.13125
+    },
+    {
+      "n_objects": 32,
+      "total_us_median": 209.25,
+      "total_us_p99": 520.5,
+      "deserialize_us": 129.9,
+      "associate_us": 70.6,
+      "update_us": 7.4,
+      "us_per_object": 6.5390625
+    },
+    {
+      "n_objects": 64,
+      "total_us_median": 515.05,
+      "total_us_p99": 1134.5,
+      "deserialize_us": 265.1,
+      "associate_us": 229.7,
+      "update_us": 18.2,
+      "us_per_object": 8.04765625
+    },
+    {
+      "n_objects": 128,
+      "total_us_median": 1465.4,
+      "total_us_p99": 2149.7,
+      "deserialize_us": 533.85,
+      "associate_us": 881.45,
+      "update_us": 38.5,
+      "us_per_object": 11.4484375
+    },
+    {
+      "n_objects": 300,
+      "total_us_median": 7595.9,
+      "total_us_p99": 9008.2,
+      "deserialize_us": 1280.7,
+      "associate_us": 6115.45,
+      "update_us": 154.7,
+      "us_per_object": 25.319666666666667
+    }
+  ],
+  "fit_all": {
+    "a_us": -458.3895549303047,
+    "c_us_per_object": 24.69261562286155,
+    "n_points": 8
+  },
+  "fit_realistic_nmax32": {
+    "a_us": 6.513148508430604,
+    "c_us_per_object": 6.212856679636836,
+    "n_points": 5
+  },
+  "loglog_slope": 1.2392437959392884
+}

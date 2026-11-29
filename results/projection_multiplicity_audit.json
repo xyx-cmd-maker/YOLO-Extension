@@ -1,0 +1,12 @@
+{
+ "samples": 2000,
+ "annotations": 55833,
+ "projections": 60267,
+ "surplus": 4434,
+ "views_hist": {
+  "0": 657,
+  "1": 50085,
+  "2": 5091
+ },
+ "surplus_from_ge3": 0
+}

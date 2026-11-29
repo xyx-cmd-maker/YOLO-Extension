@@ -1,0 +1,90 @@
+{
+ "10.1109/TNET.2021.3106937": {
+  "title": "Adaptive Configuration Selection and Bandwidth Allocation for Edge-Based Video Analytics",
+  "authors": [
+   "Sheng Zhang",
+   "Can Wang",
+   "Yibo Jin",
+   "Jie Wu",
+   "Zhuzhong Qian",
+   "Mingjun Xiao",
+   "Sanglu Lu"
+  ],
+  "venue": "IEEE/ACM Transactions on Networking",
+  "volume": "30",
+  "issue": "1",
+  "page": "285-298",
+  "year": 2022
+ },
+ "10.1145/3230543.3230574": {
+  "title": "Chameleon",
+  "authors": [
+   "Junchen Jiang",
+   "Ganesh Ananthanarayanan",
+   "Peter Bodik",
+   "Siddhartha Sen",
+   "Ion Stoica"
+  ],
+  "venue": "Proceedings of the 2018 Conference of the ACM Special Interest Group on Data Communication",
+  "volume": null,
+  "issue": null,
+  "page": "253-266",
+  "year": 2018
+ },
+ "10.1145/3387514.3405874": {
+  "title": "Reducto",
+  "authors": [
+   "Yuanqi Li",
+   "Arthi Padmanabhan",
+   "Pengzhan Zhao",
+   "Yufei Wang",
+   "Guoqing Harry Xu",
+   "Ravi Netravali"
+  ],
+  "venue": "Proceedings of the Annual conference of the ACM Special Interest Group on Data Communication on the applications, technologies, architectures, and protocols for computer communication",
+  "volume": null,
+  "issue": null,
+  "page": "359-376",
+  "year": 2020
+ },
+ "10.1145/3447993.3483274": {
+  "title": "Flexible high-resolution object detection on edge devices with tunable latency",
+  "authors": [
+   "Shiqi Jiang",
+   "Zhiqi Lin",
+   "Yuanchun Li",
+   "Yuanchao Shu",
+   "Yunxin Liu"
+  ],
+  "venue": "Proceedings of the 27th Annual International Conference on Mobile Computing and Networking",
+  "volume": null,
+  "issue": null,
+  "page": "559-572",
+  "year": 2021
+ },
+ "10.1109/WACV61041.2025.00599": {
+  "title": "Bandwidth-Efficient Communication Modelling for Autonomous Vehicle Collaborative Perception",
+  "authors": [
+   "Dinghao Jin",
+   "Yuan Zeng",
+   "Yi Gong"
+  ],
+  "venue": "2025 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)",
+  "volume": null,
+  "issue": null,
+  "page": "6146-6155",
+  "year": 2025
+ },
+ "10.1109/ICCITX70146.2026.11679903": {
+  "title": "Real-Time Multi-Camera Edge AI on Jetson Orin NX: A Comprehensive Benchmark of DeepStream, TensorRT, and Lightweight Object Detection Pipelines",
+  "authors": [
+   "Nhat-Trinh Le",
+   "Cao Vu Bui"
+  ],
+  "venue": "2026 3rd International Conference on Connected Innovation and Technology (ICCITX)",
+  "volume": null,
+  "issue": null,
+  "page": "46-51",
+  "year": 2026
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "generated_by": "analysis/wire_bytes.py",
+ "source": "microbench_receiver_v2.make_arrays + json_payload (same code path as the timing run)",
+ "draws_per_n": 40,
+ "binary_record_bytes": 38,
+ "envelope_bytes": 16,
+ "link": "100BASE-T1, 0.90 effective payload rate = 11.25 MB/s",
+ "per_n": [
+  {
+   "n": 1,
+   "json_bytes": 271.5,
+   "json_range": [
+    266,
+    275
+   ],
+   "bin_bytes": 38,
+   "json_per_obj": 271.52
+  },
+  {
+   "n": 4,
+   "json_bytes": 942.0,
+   "json_range": [
+    934,
+    951
+   ],
+   "bin_bytes": 152,
+   "json_per_obj": 235.51
+  },
+  {
+   "n": 8,
+   "json_bytes": 1836.1,
+   "json_range": [
+    1821,
+    1848
+   ],
+   "bin_bytes": 304,
+   "json_per_obj": 229.51
+  },
+  {
+   "n": 16,
+   "json_bytes": 3631.6,
+   "json_range": [
+    3615,
+    3650
+   ],
+   "bin_bytes": 608,
+   "json_per_obj": 226.97
+  },
+  {
+   "n": 32,
+   "json_bytes": 7227.9,
+   "json_range": [
+    7203,
+    7257
+   ],
+   "bin_bytes": 1216,
+   "json_per_obj": 225.87
+  },
+  {
+   "n": 64,
+   "json_bytes": 14415.3,
+   "json_range": [
+    14376,
+    14446
+   ],
+   "bin_bytes": 2432,
+   "json_per_obj": 225.24
+  },
+  {
+   "n": 128,
+   "json_bytes": 28820.6,
+   "json_range": [
+    28782,
+    28889
+   ],
+   "bin_bytes": 4864,
+   "json_per_obj": 225.16
+  },
+  {
+   "n": 300,
+   "json_bytes": 67617.4,
+   "json_range": [
+    67561,
+    67723
+   ],
+   "bin_bytes": 11400,
+   "json_per_obj": 225.39
+  }
+ ],
+ "observed_density_link_load_pct_6cam": [
+  {
+   "n": 6.2,
+   "json_msg_bytes": 1433.8,
+   "bin_msg_bytes": 235.6,
+   "u_link_json_6cam": 2.29,
+   "u_link_bin_6cam": 0.38,
+   "u_link_r32_6cam": 0.48,
+   "u_link_r192_6cam": 2.06
+  },
+  {
+   "n": 30.0,
+   "json_msg_bytes": 6778.3,
+   "bin_msg_bytes": 1140.0,
+   "u_link_json_6cam": 10.85,
+   "u_link_bin_6cam": 1.82,
+   "u_link_r32_6cam": 2.3,
+   "u_link_r192_6cam": 9.98
+  },
+  {
+   "n": 77.0,
+   "json_msg_bytes": 17341.4,
+   "bin_msg_bytes": 2926.0,
+   "u_link_json_6cam": 27.75,
+   "u_link_bin_6cam": 4.68,
+   "u_link_r32_6cam": 5.91,
+   "u_link_r192_6cam": 25.63
+  }
+ ],
+ "w4_link_load_pct_12cam": {
+  "json_actual": 216.38,
+  "bin_actual": 36.48,
+  "r32": 46.08,
+  "r192": 199.68
+ }
+}

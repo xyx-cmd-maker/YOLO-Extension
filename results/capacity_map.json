@@ -1,0 +1,941 @@
+{
+  "params": {
+    "envelope_B": 16,
+    "A_s": 0.0002,
+    "B0_s": 2e-05,
+    "B1_s_per_B": 2e-07,
+    "cores": 1.0
+  },
+  "links": {},
+  "workloads": {
+    "W0 3x16 @10Hz": {
+      "n_cam": 3,
+      "n_obj": 16,
+      "hz": 10,
+      "messages_per_s": 30,
+      "records_per_s": 480,
+      "frame_period_s": 0.1,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 0.7481,
+          "CAN FD 2 Mbit/s (64B)": 0.1154,
+          "CAN FD 5 Mbit/s (64B)": 0.0565,
+          "100BASE-T1": 0.002,
+          "1000BASE-T1": 0.0002
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 1.7455,
+          "CAN FD 2 Mbit/s (64B)": 0.2692,
+          "CAN FD 5 Mbit/s (64B)": 0.1319,
+          "100BASE-T1": 0.0048,
+          "1000BASE-T1": 0.0005
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 3.2416,
+          "CAN FD 2 Mbit/s (64B)": 0.4999,
+          "CAN FD 5 Mbit/s (64B)": 0.2449,
+          "100BASE-T1": 0.0089,
+          "1000BASE-T1": 0.0009
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 23040,
+          "frame_service_s": 9.77e-05,
+          "frame_service_over_period": 0.000977,
+          "receiver_load": 0.002931,
+          "average_us_per_obj": 6.10625,
+          "saturation_n": null
+        },
+        "96": {
+          "payload_Bps": 53760,
+          "frame_service_s": 9.77e-05,
+          "frame_service_over_period": 0.000977,
+          "receiver_load": 0.002931,
+          "average_us_per_obj": 6.10625,
+          "saturation_n": null
+        },
+        "192": {
+          "payload_Bps": 99840,
+          "frame_service_s": 9.77e-05,
+          "frame_service_over_period": 0.000977,
+          "receiver_load": 0.002931,
+          "average_us_per_obj": 6.10625,
+          "saturation_n": null
+        }
+      }
+    },
+    "W1 3x20 @20Hz": {
+      "n_cam": 3,
+      "n_obj": 20,
+      "hz": 20,
+      "messages_per_s": 60,
+      "records_per_s": 1200,
+      "frame_period_s": 0.05,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 1.8701,
+          "CAN FD 2 Mbit/s (64B)": 0.2884,
+          "CAN FD 5 Mbit/s (64B)": 0.1413,
+          "100BASE-T1": 0.0051,
+          "1000BASE-T1": 0.0005
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 4.3636,
+          "CAN FD 2 Mbit/s (64B)": 0.673,
+          "CAN FD 5 Mbit/s (64B)": 0.3297,
+          "100BASE-T1": 0.0119,
+          "1000BASE-T1": 0.0012
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 8.1039,
+          "CAN FD 2 Mbit/s (64B)": 1.2499,
+          "CAN FD 5 Mbit/s (64B)": 0.6124,
+          "100BASE-T1": 0.0222,
+          "1000BASE-T1": 0.0022
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 57600,
+          "frame_service_s": 0.0001255,
+          "frame_service_over_period": 0.0025099999999999996,
+          "receiver_load": 0.007529999999999999,
+          "average_us_per_obj": 6.2749999999999995,
+          "saturation_n": null
+        },
+        "96": {
+          "payload_Bps": 134400,
+          "frame_service_s": 0.0001255,
+          "frame_service_over_period": 0.0025099999999999996,
+          "receiver_load": 0.007529999999999999,
+          "average_us_per_obj": 6.2749999999999995,
+          "saturation_n": null
+        },
+        "192": {
+          "payload_Bps": 249600,
+          "frame_service_s": 0.0001255,
+          "frame_service_over_period": 0.0025099999999999996,
+          "receiver_load": 0.007529999999999999,
+          "average_us_per_obj": 6.2749999999999995,
+          "saturation_n": null
+        }
+      }
+    },
+    "W2 5x100 @30Hz": {
+      "n_cam": 5,
+      "n_obj": 100,
+      "hz": 30,
+      "messages_per_s": 150,
+      "records_per_s": 15000,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 23.3766,
+          "CAN FD 2 Mbit/s (64B)": 3.6054,
+          "CAN FD 5 Mbit/s (64B)": 1.7664,
+          "100BASE-T1": 0.064,
+          "1000BASE-T1": 0.0064
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 54.5455,
+          "CAN FD 2 Mbit/s (64B)": 8.4126,
+          "CAN FD 5 Mbit/s (64B)": 4.1217,
+          "100BASE-T1": 0.1493,
+          "1000BASE-T1": 0.0149
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 101.2987,
+          "CAN FD 2 Mbit/s (64B)": 15.6234,
+          "CAN FD 5 Mbit/s (64B)": 7.6546,
+          "100BASE-T1": 0.2773,
+          "1000BASE-T1": 0.0277
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 720000,
+          "frame_service_s": 0.0009562843749999999,
+          "frame_service_over_period": 0.028688531249999996,
+          "receiver_load": 0.14344265624999997,
+          "average_us_per_obj": 9.562843749999999,
+          "saturation_n": 297.64595256557004
+        },
+        "96": {
+          "payload_Bps": 1680000,
+          "frame_service_s": 0.0009562843749999999,
+          "frame_service_over_period": 0.028688531249999996,
+          "receiver_load": 0.14344265624999997,
+          "average_us_per_obj": 9.562843749999999,
+          "saturation_n": 297.64595256557004
+        },
+        "192": {
+          "payload_Bps": 3120000,
+          "frame_service_s": 0.0009562843749999999,
+          "frame_service_over_period": 0.028688531249999996,
+          "receiver_load": 0.14344265624999997,
+          "average_us_per_obj": 9.562843749999999,
+          "saturation_n": 297.64595256557004
+        }
+      }
+    },
+    "W3 8x200 @30Hz": {
+      "n_cam": 8,
+      "n_obj": 200,
+      "hz": 30,
+      "messages_per_s": 240,
+      "records_per_s": 48000,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 74.8052,
+          "CAN FD 2 Mbit/s (64B)": 11.5373,
+          "CAN FD 5 Mbit/s (64B)": 5.6526,
+          "100BASE-T1": 0.2048,
+          "1000BASE-T1": 0.0205
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 174.5455,
+          "CAN FD 2 Mbit/s (64B)": 26.9204,
+          "CAN FD 5 Mbit/s (64B)": 13.1894,
+          "100BASE-T1": 0.4779,
+          "1000BASE-T1": 0.0478
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 324.1558,
+          "CAN FD 2 Mbit/s (64B)": 49.995,
+          "CAN FD 5 Mbit/s (64B)": 24.4946,
+          "100BASE-T1": 0.8875,
+          "1000BASE-T1": 0.0887
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 2304000,
+          "frame_service_s": 0.003591613953488372,
+          "frame_service_over_period": 0.10774841860465116,
+          "receiver_load": 0.8619873488372093,
+          "average_us_per_obj": 17.95806976744186,
+          "saturation_n": 218.26036012750927
+        },
+        "96": {
+          "payload_Bps": 5376000,
+          "frame_service_s": 0.003591613953488372,
+          "frame_service_over_period": 0.10774841860465116,
+          "receiver_load": 0.8619873488372093,
+          "average_us_per_obj": 17.95806976744186,
+          "saturation_n": 218.26036012750927
+        },
+        "192": {
+          "payload_Bps": 9984000,
+          "frame_service_s": 0.003591613953488372,
+          "frame_service_over_period": 0.10774841860465116,
+          "receiver_load": 0.8619873488372093,
+          "average_us_per_obj": 17.95806976744186,
+          "saturation_n": 218.26036012750927
+        }
+      }
+    },
+    "W4 12x300 @30Hz": {
+      "n_cam": 12,
+      "n_obj": 300,
+      "hz": 30,
+      "messages_per_s": 360,
+      "records_per_s": 108000,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 168.3117,
+          "CAN FD 2 Mbit/s (64B)": 25.9589,
+          "CAN FD 5 Mbit/s (64B)": 12.7184,
+          "100BASE-T1": 0.4608,
+          "1000BASE-T1": 0.0461
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 392.7273,
+          "CAN FD 2 Mbit/s (64B)": 60.5709,
+          "CAN FD 5 Mbit/s (64B)": 29.6762,
+          "100BASE-T1": 1.0752,
+          "1000BASE-T1": 0.1075
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 729.3506,
+          "CAN FD 2 Mbit/s (64B)": 112.4887,
+          "CAN FD 5 Mbit/s (64B)": 55.1129,
+          "100BASE-T1": 1.9968,
+          "1000BASE-T1": 0.1997
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 5184000,
+          "frame_service_s": 0.0067408,
+          "frame_service_over_period": 0.202224,
+          "receiver_load": 2.426688,
+          "average_us_per_obj": 22.46933333333333,
+          "saturation_n": 174.1572532174755
+        },
+        "96": {
+          "payload_Bps": 12096000,
+          "frame_service_s": 0.0067408,
+          "frame_service_over_period": 0.202224,
+          "receiver_load": 2.426688,
+          "average_us_per_obj": 22.46933333333333,
+          "saturation_n": 174.1572532174755
+        },
+        "192": {
+          "payload_Bps": 22464000,
+          "frame_service_s": 0.0067408,
+          "frame_service_over_period": 0.202224,
+          "receiver_load": 2.426688,
+          "average_us_per_obj": 22.46933333333333,
+          "saturation_n": 174.1572532174755
+        }
+      }
+    },
+    "R-mean 6x6.2 @30Hz": {
+      "n_cam": 6,
+      "n_obj": 6.20343201850713,
+      "hz": 30,
+      "messages_per_s": 180,
+      "records_per_s": 1116.6177633312834,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 1.7402,
+          "CAN FD 2 Mbit/s (64B)": 0.2684,
+          "CAN FD 5 Mbit/s (64B)": 0.1315,
+          "100BASE-T1": 0.0048,
+          "1000BASE-T1": 0.0005
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 4.0604,
+          "CAN FD 2 Mbit/s (64B)": 0.6262,
+          "CAN FD 5 Mbit/s (64B)": 0.3068,
+          "100BASE-T1": 0.0111,
+          "1000BASE-T1": 0.0011
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 7.5408,
+          "CAN FD 2 Mbit/s (64B)": 1.163,
+          "CAN FD 5 Mbit/s (64B)": 0.5698,
+          "100BASE-T1": 0.0206,
+          "1000BASE-T1": 0.0021
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 53597.6526399016,
+          "frame_service_s": 4.2639219303639934e-05,
+          "frame_service_over_period": 0.001279176579109198,
+          "receiver_load": 0.007675059474655188,
+          "average_us_per_obj": 6.873488607021304,
+          "saturation_n": 262.36346703754305
+        },
+        "96": {
+          "payload_Bps": 125061.18949310374,
+          "frame_service_s": 4.2639219303639934e-05,
+          "frame_service_over_period": 0.001279176579109198,
+          "receiver_load": 0.007675059474655188,
+          "average_us_per_obj": 6.873488607021304,
+          "saturation_n": 262.36346703754305
+        },
+        "192": {
+          "payload_Bps": 232256.49477290694,
+          "frame_service_s": 4.2639219303639934e-05,
+          "frame_service_over_period": 0.001279176579109198,
+          "receiver_load": 0.007675059474655188,
+          "average_us_per_obj": 6.873488607021304,
+          "saturation_n": 262.36346703754305
+        }
+      }
+    },
+    "R-p99  6x30 @30Hz": {
+      "n_cam": 6,
+      "n_obj": 30.0,
+      "hz": 30,
+      "messages_per_s": 180,
+      "records_per_s": 5400.0,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 8.4156,
+          "CAN FD 2 Mbit/s (64B)": 1.2979,
+          "CAN FD 5 Mbit/s (64B)": 0.6359,
+          "100BASE-T1": 0.023,
+          "1000BASE-T1": 0.0023
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 19.6364,
+          "CAN FD 2 Mbit/s (64B)": 3.0285,
+          "CAN FD 5 Mbit/s (64B)": 1.4838,
+          "100BASE-T1": 0.0538,
+          "1000BASE-T1": 0.0054
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 36.4675,
+          "CAN FD 2 Mbit/s (64B)": 5.6244,
+          "CAN FD 5 Mbit/s (64B)": 2.7556,
+          "100BASE-T1": 0.0998,
+          "1000BASE-T1": 0.01
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 259200.0,
+          "frame_service_s": 0.000195,
+          "frame_service_over_period": 0.00585,
+          "receiver_load": 0.0351,
+          "average_us_per_obj": 6.5,
+          "saturation_n": 262.36346703754305
+        },
+        "96": {
+          "payload_Bps": 604800.0,
+          "frame_service_s": 0.000195,
+          "frame_service_over_period": 0.00585,
+          "receiver_load": 0.0351,
+          "average_us_per_obj": 6.5,
+          "saturation_n": 262.36346703754305
+        },
+        "192": {
+          "payload_Bps": 1123200.0,
+          "frame_service_s": 0.000195,
+          "frame_service_over_period": 0.00585,
+          "receiver_load": 0.0351,
+          "average_us_per_obj": 6.5,
+          "saturation_n": 262.36346703754305
+        }
+      }
+    },
+    "R-max  6x77 @30Hz": {
+      "n_cam": 6,
+      "n_obj": 77,
+      "hz": 30,
+      "messages_per_s": 180,
+      "records_per_s": 13860,
+      "frame_period_s": 0.03333333333333333,
+      "link_util": {
+        "32": {
+          "CAN classic 500 kbit/s": 21.6,
+          "CAN FD 2 Mbit/s (64B)": 3.3314,
+          "CAN FD 5 Mbit/s (64B)": 1.6322,
+          "100BASE-T1": 0.0591,
+          "1000BASE-T1": 0.0059
+        },
+        "96": {
+          "CAN classic 500 kbit/s": 50.4,
+          "CAN FD 2 Mbit/s (64B)": 7.7733,
+          "CAN FD 5 Mbit/s (64B)": 3.8084,
+          "100BASE-T1": 0.138,
+          "1000BASE-T1": 0.0138
+        },
+        "192": {
+          "CAN classic 500 kbit/s": 93.6,
+          "CAN FD 2 Mbit/s (64B)": 14.4361,
+          "CAN FD 5 Mbit/s (64B)": 7.0728,
+          "100BASE-T1": 0.2563,
+          "1000BASE-T1": 0.0256
+        }
+      },
+      "receiver": {
+        "32": {
+          "payload_Bps": 665280,
+          "frame_service_s": 0.00065406796875,
+          "frame_service_over_period": 0.0196220390625,
+          "receiver_load": 0.117732234375,
+          "average_us_per_obj": 8.494389204545454,
+          "saturation_n": 262.36346703754305
+        },
+        "96": {
+          "payload_Bps": 1552320,
+          "frame_service_s": 0.00065406796875,
+          "frame_service_over_period": 0.0196220390625,
+          "receiver_load": 0.117732234375,
+          "average_us_per_obj": 8.494389204545454,
+          "saturation_n": 262.36346703754305
+        },
+        "192": {
+          "payload_Bps": 2882880,
+          "frame_service_s": 0.00065406796875,
+          "frame_service_over_period": 0.0196220390625,
+          "receiver_load": 0.117732234375,
+          "average_us_per_obj": 8.494389204545454,
+          "saturation_n": 262.36346703754305
+        }
+      }
+    }
+  },
+  "frontier": {
+    "W0 3x16 @10Hz": {
+      "c_star_us": 2083.064875162127,
+      "c_star_us_by_cores": {
+        "0.5": 1041.3982084954605,
+        "1.0": 2083.064875162127,
+        "2.0": 4166.3982084954605
+      },
+      "frame_budget_ms": 33.333333333333336
+    },
+    "W1 3x20 @20Hz": {
+      "c_star_us": 833.1185667963684,
+      "c_star_us_by_cores": {
+        "0.5": 416.45190012970164,
+        "1.0": 833.1185667963684,
+        "2.0": 1666.4519001297017
+      },
+      "frame_budget_ms": 16.666666666666668
+    },
+    "W2 5x100 @30Hz": {
+      "c_star_us": 66.62371335927367,
+      "c_star_us_by_cores": {
+        "0.5": 33.29038002594034,
+        "1.0": 66.62371335927367,
+        "2.0": 133.29038002594035
+      },
+      "frame_budget_ms": 6.666666666666667
+    },
+    "W3 8x200 @30Hz": {
+      "c_star_us": 20.811856679636836,
+      "c_star_us_by_cores": {
+        "0.5": 10.395190012970168,
+        "1.0": 20.811856679636836,
+        "2.0": 41.64519001297017
+      },
+      "frame_budget_ms": 4.166666666666667
+    },
+    "W4 12x300 @30Hz": {
+      "c_star_us": 9.24494149012826,
+      "c_star_us_by_cores": {
+        "0.5": 4.615311860498632,
+        "1.0": 9.24494149012826,
+        "2.0": 18.504200749387522
+      },
+      "frame_budget_ms": 2.7777777777777777
+    },
+    "R-mean 6x6.2 @30Hz": {
+      "c_star_us": 894.8691963182308,
+      "c_star_us_by_cores": {
+        "0.5": 447.0883921616542,
+        "1.0": 894.8691963182308,
+        "2.0": 1790.4308046313838
+      },
+      "frame_budget_ms": 5.555555555555555
+    },
+    "R-p99  6x30 @30Hz": {
+      "c_star_us": 185.04200749387522,
+      "c_star_us_by_cores": {
+        "0.5": 92.44941490128261,
+        "1.0": 185.04200749387522,
+        "2.0": 370.22719267906035
+      },
+      "frame_budget_ms": 5.555555555555555
+    },
+    "R-max  6x77 @30Hz": {
+      "c_star_us": 72.09428863397736,
+      "c_star_us_by_cores": {
+        "0.5": 36.01925255894127,
+        "1.0": 72.09428863397736,
+        "2.0": 144.2443607840495
+      },
+      "frame_budget_ms": 5.555555555555555
+    }
+  },
+  "joint": {
+    "W0 3x16 @10Hz": {
+      "32": {
+        "verdict_any_link": "neither",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "W1 3x20 @20Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "W2 5x100 @30Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "W3 8x200 @30Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "W4 12x300 @30Hz": {
+      "32": {
+        "verdict_any_link": "both",
+        "verdict_100BASE_T1": "receiver",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": true
+      },
+      "96": {
+        "verdict_any_link": "both",
+        "verdict_100BASE_T1": "both",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)",
+          "100BASE-T1"
+        ],
+        "receiver_binds": true
+      },
+      "192": {
+        "verdict_any_link": "both",
+        "verdict_100BASE_T1": "both",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)",
+          "100BASE-T1"
+        ],
+        "receiver_binds": true
+      }
+    },
+    "R-mean 6x6.2 @30Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "R-p99  6x30 @30Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    },
+    "R-max  6x77 @30Hz": {
+      "32": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "96": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      },
+      "192": {
+        "verdict_any_link": "link",
+        "verdict_100BASE_T1": "neither",
+        "link_binds": [
+          "CAN classic 500 kbit/s",
+          "CAN FD 2 Mbit/s (64B)",
+          "CAN FD 5 Mbit/s (64B)"
+        ],
+        "receiver_binds": false
+      }
+    }
+  },
+  "bracket": {
+    "variants": [
+      "bin_greedy",
+      "bin_grid",
+      "json_greedy"
+    ],
+    "exponent_ge32": {
+      "bin_greedy": 1.8880800968276865,
+      "bin_grid": 1.2855022208098075,
+      "json_greedy": 1.551542739360741
+    },
+    "spread_at_n": {
+      "1": {
+        "min_us": 4.8,
+        "max_us": 14.8,
+        "ratio": 3.0833333333333335
+      },
+      "4": {
+        "min_us": 11.9,
+        "max_us": 30.3,
+        "ratio": 2.546218487394958
+      },
+      "8": {
+        "min_us": 19.8,
+        "max_us": 52.7,
+        "ratio": 2.6616161616161618
+      },
+      "16": {
+        "min_us": 34.0,
+        "max_us": 97.7,
+        "ratio": 2.873529411764706
+      },
+      "32": {
+        "min_us": 81.1,
+        "max_us": 208.9,
+        "ratio": 2.5758323057953145
+      },
+      "64": {
+        "min_us": 197.9,
+        "max_us": 483.25,
+        "ratio": 2.44188984335523
+      },
+      "128": {
+        "min_us": 478.3,
+        "max_us": 1324.2,
+        "ratio": 2.7685553000209073
+      },
+      "300": {
+        "min_us": 1572.75,
+        "max_us": 6740.8,
+        "ratio": 4.285995867111747
+      }
+    },
+    "loads": {
+      "bin_greedy": {
+        "W0 3x16 @10Hz": {
+          "S_us": 34.0,
+          "receiver_load": 0.0010199999999999999
+        },
+        "W1 3x20 @20Hz": {
+          "S_us": 45.775,
+          "receiver_load": 0.0027465
+        },
+        "W2 5x100 @30Hz": {
+          "S_us": 550.89375,
+          "receiver_load": 0.0826340625
+        },
+        "W3 8x200 @30Hz": {
+          "S_us": 2783.9581395348837,
+          "receiver_load": 0.668149953488372
+        },
+        "W4 12x300 @30Hz": {
+          "S_us": 5538.9,
+          "receiver_load": 1.9940039999999997
+        },
+        "R-mean 6x6.2 @30Hz": {
+          "S_us": 17.15006222729802,
+          "receiver_load": 0.003087011200913643
+        },
+        "R-p99  6x30 @30Hz": {
+          "S_us": 75.21249999999999,
+          "receiver_load": 0.013538249999999998
+        },
+        "R-max  6x77 @30Hz": {
+          "S_us": 345.9421875,
+          "receiver_load": 0.06226959375
+        }
+      },
+      "bin_grid": {
+        "W0 3x16 @10Hz": {
+          "S_us": 42.3,
+          "receiver_load": 0.001269
+        },
+        "W1 3x20 @20Hz": {
+          "S_us": 53.95,
+          "receiver_load": 0.003237
+        },
+        "W2 5x100 @30Hz": {
+          "S_us": 355.625,
+          "receiver_load": 0.053343749999999995
+        },
+        "W3 8x200 @30Hz": {
+          "S_us": 936.4418604651164,
+          "receiver_load": 0.22474604651162794
+        },
+        "W4 12x300 @30Hz": {
+          "S_us": 1572.75,
+          "receiver_load": 0.56619
+        },
+        "R-mean 6x6.2 @30Hz": {
+          "S_us": 17.62892324811854,
+          "receiver_load": 0.0031732061846613366
+        },
+        "R-p99  6x30 @30Hz": {
+          "S_us": 83.075,
+          "receiver_load": 0.0149535
+        },
+        "R-max  6x77 @30Hz": {
+          "S_us": 254.85625,
+          "receiver_load": 0.045874124999999995
+        }
+      },
+      "json_greedy": {
+        "W0 3x16 @10Hz": {
+          "S_us": 97.7,
+          "receiver_load": 0.002931
+        },
+        "W1 3x20 @20Hz": {
+          "S_us": 125.5,
+          "receiver_load": 0.007529999999999999
+        },
+        "W2 5x100 @30Hz": {
+          "S_us": 956.284375,
+          "receiver_load": 0.14344265625
+        },
+        "W3 8x200 @30Hz": {
+          "S_us": 3591.6139534883723,
+          "receiver_load": 0.8619873488372094
+        },
+        "W4 12x300 @30Hz": {
+          "S_us": 6740.8,
+          "receiver_load": 2.426688
+        },
+        "R-mean 6x6.2 @30Hz": {
+          "S_us": 42.63921930363993,
+          "receiver_load": 0.007675059474655187
+        },
+        "R-p99  6x30 @30Hz": {
+          "S_us": 195.0,
+          "receiver_load": 0.0351
+        },
+        "R-max  6x77 @30Hz": {
+          "S_us": 654.06796875,
+          "receiver_load": 0.117732234375
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+ "generated_by": "analysis/joint_per_variant.py",
+ "source_matrix": "results/nuscenes_joint.npz (34,149 keyframes x 6 cameras, 850 scenes)",
+ "bootstrap_reps": 1000,
+ "variants": {
+  "bin_greedy": {
+   "joint_mean": 0.338,
+   "joint_mean_ci": [
+    0.329,
+    0.347
+   ],
+   "joint_p99": 0.918,
+   "joint_p99_ci": [
+    0.812,
+    1.059
+   ],
+   "joint_max": 1.565,
+   "uniform_proxy": 0.303,
+   "ratio_mean_over_uniform": 1.1154,
+   "pct_of_frames_above_1pc": 0.688
+  },
+  "bin_grid": {
+   "joint_mean": 0.332,
+   "joint_mean_ci": [
+    0.32,
+    0.343
+   ],
+   "joint_p99": 0.973,
+   "joint_p99_ci": [
+    0.894,
+    1.097
+   ],
+   "joint_max": 1.551,
+   "uniform_proxy": 0.308,
+   "ratio_mean_over_uniform": 1.0783,
+   "pct_of_frames_above_1pc": 0.881
+  },
+  "json_greedy": {
+   "joint_mean": 0.811,
+   "joint_mean_ci": [
+    0.783,
+    0.839
+   ],
+   "joint_p99": 2.307,
+   "joint_p99_ci": [
+    2.095,
+    2.591
+   ],
+   "joint_max": 3.703,
+   "uniform_proxy": 0.747,
+   "ratio_mean_over_uniform": 1.0859,
+   "pct_of_frames_above_1pc": 27.04
+  }
+ }
+}

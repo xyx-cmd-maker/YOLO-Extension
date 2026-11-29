@@ -1,0 +1,15 @@
+﻿# Published material only. Everything else stays local.
+/*
+!LICENSE
+!README.md
+!.gitignore
+!analysis/
+!results/
+!docs/
+docs/*
+!docs/RESULT-MANIFEST.md
+results/_*.log
+results/joi_proof_text.txt
+__pycache__/
+*.pyc
+results/selfoverlap.json

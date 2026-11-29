@@ -1,0 +1,71 @@
+{
+ "pinned": true,
+ "reps": 400,
+ "sessions": 3,
+ "n": 0,
+ "empty_json_payload_bytes": 2,
+ "summary": {
+  "json_greedy": {
+   "median_of_sessions": 2.7,
+   "sessions": [
+    2.7,
+    2.7,
+    2.7
+   ]
+  },
+  "bin_greedy": {
+   "median_of_sessions": 2.1,
+   "sessions": [
+    2.1,
+    2.1,
+    2.1
+   ]
+  },
+  "bin_grid": {
+   "median_of_sessions": 2.1,
+   "sessions": [
+    2.1,
+    2.1,
+    2.1
+   ]
+  }
+ },
+ "raw": {
+  "json_greedy": {
+   "median_us": [
+    2.7,
+    2.7,
+    2.7
+   ],
+   "p99_us": [
+    3.2,
+    2.9,
+    3.0
+   ]
+  },
+  "bin_greedy": {
+   "median_us": [
+    2.1,
+    2.1,
+    2.1
+   ],
+   "p99_us": [
+    2.3,
+    2.2,
+    2.2
+   ]
+  },
+  "bin_grid": {
+   "median_us": [
+    2.1,
+    2.1,
+    2.1
+   ],
+   "p99_us": [
+    2.2,
+    2.2,
+    2.2
+   ]
+  }
+ }
+}
