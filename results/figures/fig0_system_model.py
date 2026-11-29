@@ -19,6 +19,12 @@ Three bands, one idea per band:
           that owns inner chips, so depth comes from containment, not bold type
   band 3  (bottom of the gateway) two parallel budget bars + capacity criterion
 
+The link stage carries a second, smaller motif on its left: a frame clock.
+One horizontal #999 axis (the frame period 1/f) with three ticks, each tick
+carrying the same two-card dark->light stack used above, then an ellipsis.
+It says in one glance what the rest of the figure assumes: one message per
+frame, the message repeats at f.  No measurement value appears in it.
+
 Stack motif (used twice): four frames offset up-right, ink density falling
 monotonically  #333/0.9 -> #333/0.6 -> #999/0.75 -> #999/0.5 (dashed on the
 camera stack, which stands for the cameras that are not drawn).
@@ -222,40 +228,62 @@ def build():
            "left", width=152, h=14, owner="gw")
 
     # ---- stage 1: link ---------------------------------------------------
-    f.rect("link", 12, 128, 268, 56, stroke=DARK, fill=WHITE, lw=LW_STAGE)
-    f.text("link_h", 20, 134, "link", 8, DARK, "left", bold=True, width=24,
+    # two columns: the frame timeline on the left, the two budget lines right
+    f.rect("link", 12, 128, 268, 65, stroke=DARK, fill=WHITE, lw=LW_STAGE)
+    f.text("link_h", 20, 130, "link", 8, DARK, "left", bold=True, width=24,
            h=14, owner="link")
     f.rect("link_chip", 202, 130, 70, 17, stroke=DARK, fill=WHITE,
            lw=0.5 / SCALE, text="100BASE-T1", size=8, spacing=2)
     f.manifest[-1]["owner"] = "link"
-    f.text("link_st", 20, 156, "service time = <i>b</i>(<i>n</i>)/"
+    f.text("link_st", 132, 150, "service time = <i>b</i>(<i>n</i>)/"
            "<i>R</i><sub>link</sub>", 8, DARK, "left", width=110, h=16,
            owner="link")
-    f.text("link_r", 186, 156, "<i>R</i><sub>link</sub> = 0.90 × line rate", 7,
-           DARK, "right", width=88, h=16, owner="link")
+    f.text("link_r", 132, 168, "<i>R</i><sub>link</sub> = 0.90 × line rate", 7,
+           DARK, "left", width=88, h=16, owner="link")
+
+    # frame timeline: one message per frame, the message repeats every 1/f.
+    # three ticks, each carrying a two-card stack, then an ellipsis.
+    YA = 152.5
+    f.line("tl_axis", [(20, YA), (88, YA)], color=GREY, lw=0.5 / SCALE,
+           arrow=True, arrow_size=2.6)
+    for i, tx in enumerate((28.0, 46.0, 64.0)):
+        f.line(f"tl_tick{i}", [(tx, YA - 2.2), (tx, YA + 2.2)], color=GREY,
+               lw=0.5 / SCALE)
+        f.rect(f"tl_stk{i}b", tx - 3.2, 144.9, 10.0, 5.2, stroke=GREY,
+               lw=0.5 / SCALE)
+        f.rect(f"tl_stk{i}a", tx - 5.0, 146.7, 10.0, 5.2, stroke=DARK,
+               lw=0.5 / SCALE)
+    f.text("tl_ell", 72.4, 143.4, "…", 7, DARK, "left", width=11, h=8,
+           owner="link")
+    f.text("tl_per", 20, 154, "frame period 1/<i>f</i>", 7, DARK, "left",
+           width=64, h=11, owner="link")
+    f.text("tl_cap1", 20, 165, "one message per frame,", 7, DARK, "left",
+           width=95, h=12, owner="link")
+    f.text("tl_cap2", 20, 177, "repeated at <i>f</i>", 7, DARK, "left",
+           width=95, h=12, owner="link")
 
     # ---- FIFO between the two stages -------------------------------------
-    f.line("a_fifo", [(146, 184), (146, 202)], arrow=True, arrow_size=3.0)
-    f.text("fifo", 154, 186, "FIFO", 7, DARK, "left", width=26, h=13)
+    f.line("a_fifo", [(146, 193), (146, 208)], arrow=True, arrow_size=3.0)
+    f.text("fifo", 154, 195.5, "FIFO", 7, DARK, "left", width=26, h=12)
 
     # ---- stage 2: receiver -----------------------------------------------
-    f.rect("rcv", 12, 202, 268, 84, stroke=DARK, fill=WHITE, lw=LW_STAGE)
-    f.text("rcv_h", 20, 206, "receiver", 8, DARK, "left", bold=True, width=42,
+    f.rect("rcv", 12, 208, 268, 80, stroke=DARK, fill=WHITE, lw=LW_STAGE)
+    f.text("rcv_h", 20, 212, "receiver", 8, DARK, "left", bold=True, width=42,
            h=14, owner="rcv")
-    f.text("rcv_s", 78, 206, "service time = <i>S</i>(<i>n</i>) (measured)", 8,
+    f.text("rcv_s", 78, 212, "service time = <i>S</i>(<i>n</i>) (measured)", 8,
            DARK, "left", width=142, h=14, owner="rcv")
-    f.text("rcv_c", 20, 250, "codec: JSON | fixed-layout binary", 7, DARK,
+    f.text("rcv_c", 20, 253, "codec: JSON | fixed-layout binary", 7, DARK,
            "left", width=136, h=13, owner="rcv")
-    f.text("rcv_a", 20, 264, "association: global greedy | 5 m spatial hash", 7,
+    f.text("rcv_a", 20, 267, "association: global greedy | 5 m spatial hash", 7,
            DARK, "left", width=176, h=13, owner="rcv")
     chip = [("dsr", 20, "deserialise"), ("asc", 104, "associate"),
             ("upd", 188, "update")]
     for cid, x0, txt in chip:
-        f.rect("c_" + cid, x0, 228, 68, 17, stroke=DARK, fill=WHITE,
+        f.rect("c_" + cid, x0, 231, 68, 17, stroke=DARK, fill=WHITE,
                lw=0.5 / SCALE, text=txt, size=7, spacing=2)
         f.manifest[-1]["owner"] = "rcv"
-    f.line("a_dsr", [(88, 236.5), (104, 236.5)], arrow=True, arrow_size=2.8)
-    f.line("a_asc", [(172, 236.5), (188, 236.5)], arrow=True, arrow_size=2.8)
+    f.line("a_dsr", [(88, 239.5), (104, 239.5)], arrow=True, arrow_size=2.8)
+    f.line("a_asc", [(172, 239.5), (188, 239.5)], arrow=True, arrow_size=2.8)
 
     # ---- band 3: the two parallel budgets, then the criterion ------------
     f.rect("bud_link", 12, 294, 126, 17, stroke=BLUE, fill=WHITE,
