@@ -1,4 +1,4 @@
-﻿"""nuscenes_joint.py — 真·六相机联合分布（按 keyframe，带 scene 聚类）。
+"""nuscenes_joint.py — 真·六相机联合分布（按 keyframe，带 scene 聚类）。
 
 回答 an internal manuscript audit 的 C-05：原 `nuscenes_trace.py` 只把每相机
 的计数平铺存下，丢了 sample_token，因此无法还原"同一 keyframe 上六个相机同时
@@ -6,12 +6,17 @@
 本脚本重投影一次，保留 (sample_token, scene_token, channel) 三元组，并计算：
 
   * 每个 keyframe 的联合 sum / max；
-  * 该帧的接收端占用 rho = f * sum_k S(n_ik) / C（实测曲线，非代理）；
-  * 与 uniform 代理（6 * S(mean)）的比值；
-  * 按 scene 聚类的 bootstrap 置信区间（1000 次重抽）。
+  * 32 B 记录下六相机的链路上行占用。
+
+接收端占用（按实现取实测 S(0)、含 scene 聚类 bootstrap CI）**不在本脚本产生**：
+它是 `analysis/joint_per_variant.py` 的唯一职责，后者回填本 JSON 的 `receiver_load_pct`。
+这样同一字段只有一个生产者、一套口径（CODEX C-01 / P0-01）。
 
 输出：results/nuscenes_joint.json / .md / .npz
-用法：python analysis/nuscenes_joint.py [--limit N]
+用法：
+    python analysis/nuscenes_joint.py              # 从 nuScenes 原始标注重投影
+    python analysis/nuscenes_joint.py --limit N    # 只取前 N 个六相机齐全的 keyframe
+    python analysis/nuscenes_joint.py --from-npz   # 用已存矩阵重算（不需要标注数据）
 """
 
 from __future__ import annotations
@@ -23,20 +28,96 @@ from collections import defaultdict
 
 import numpy as np
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nuscenes_trace as nt  # noqa: E402
-import gateway_sim as gs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results")
 DATA = nt.DATA
 CAMS = list(nt.CAM_CHANNELS)
 HZ = 30.0
-CORES = 1.0
-BOOT = 1000
+
+
+def _emit(M: np.ndarray, scenes_arr: np.ndarray, toks=None, rebuilt: bool = True) -> None:
+    """写 workload 字段（JSON + md）。接收端占用不在此处产生。"""
+    jsum = M.sum(axis=1)
+    jmax = M.max(axis=1)
+    mean_cam = float(M.mean())
+
+    doc = {
+        "generated_by": "analysis/nuscenes_joint.py",
+        "matrix_source": ("rebuilt from nuScenes annotations"
+                          if rebuilt else "results/nuscenes_joint.npz (--from-npz)"),
+        "keyframes_used": int(M.shape[0]),
+        "keyframes_with_all_six": int(M.shape[0]),
+        "scenes": int(len(np.unique(scenes_arr))),
+        "per_camera_mean": round(mean_cam, 3),
+        "joint_sum": {
+            "mean": round(float(jsum.mean()), 2),
+            "median": round(float(np.median(jsum)), 1),
+            "p90": round(float(np.percentile(jsum, 90)), 1),
+            "p99": round(float(np.percentile(jsum, 99)), 1),
+            "p999": round(float(np.percentile(jsum, 99.9)), 1),
+            "max": int(jsum.max()),
+        },
+        "joint_max_per_frame": {
+            "mean": round(float(jmax.mean()), 2),
+            "p99": round(float(np.percentile(jmax, 99)), 1),
+            "max": int(jmax.max()),
+        },
+        "receiver_load_pct": None,
+        "link_load_pct_32B": round(6 * HZ * mean_cam * (32 + 16) / (100e6 / 8 * 0.90) * 100, 3),
+        "field_owners": {
+            "keyframes_used": "analysis/nuscenes_joint.py",
+            "keyframes_with_all_six": "analysis/nuscenes_joint.py",
+            "scenes": "analysis/nuscenes_joint.py",
+            "joint_sum": "analysis/nuscenes_joint.py",
+            "joint_max_per_frame": "analysis/nuscenes_joint.py",
+            "link_load_pct_32B": "analysis/nuscenes_joint.py",
+            "receiver_load_pct": "analysis/joint_per_variant.py",
+        },
+    }
+
+    with open(os.path.join(OUT, "nuscenes_joint.json"), "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+    if rebuilt and toks is not None:
+        np.savez_compressed(os.path.join(OUT, "nuscenes_joint.npz"),
+                            counts=M, scenes=scenes_arr,
+                            samples=np.asarray(toks), channels=np.asarray(CAMS))
+
+    L = ["### 真·六相机联合分布（每条 keyframe 一行）\n",
+         f"- keyframes: {doc['keyframes_used']}（六相机齐全 {doc['keyframes_with_all_six']}），scenes: {doc['scenes']}",
+         f"- 单相机均值: {doc['per_camera_mean']}",
+         f"- 矩阵来源: {doc['matrix_source']}",
+         "",
+         "| 量 | mean | median | p90 | p99 | p99.9 | max |",
+         "|---|---:|---:|---:|---:|---:|---:|",
+         f"| 联合 sum（六相机同帧对象总数） | {doc['joint_sum']['mean']} | {doc['joint_sum']['median']} | "
+         f"{doc['joint_sum']['p90']} | {doc['joint_sum']['p99']} | {doc['joint_sum']['p999']} | {doc['joint_sum']['max']} |",
+         "",
+         "接收端占用（receiver load）不在此表：它由 `analysis/joint_per_variant.py` 按实现逐条写入",
+         "`results/joint_per_variant.md`，并回填本 JSON 的 `receiver_load_pct`。",
+         ]
+    with open(os.path.join(OUT, "nuscenes_joint.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    print("\n".join(L))
 
 
 def main() -> None:
+    if "--from-npz" in sys.argv:
+        p = os.path.join(OUT, "nuscenes_joint.npz")
+        if not os.path.exists(p):
+            raise SystemExit(f"{p} not found; run without --from-npz to build it")
+        d = np.load(p, allow_pickle=False)
+        M = d["counts"].astype(np.int32)
+        scenes_arr = d["scenes"]
+        print(f"[from-npz] matrix={M.shape}")
+        _emit(M, scenes_arr, rebuilt=False)
+        return
+
     limit = None
     if "--limit" in sys.argv:
         limit = int(sys.argv[sys.argv.index("--limit") + 1])
@@ -96,7 +177,7 @@ def main() -> None:
         scene_of[s["token"]] = s["scene_token"]
 
     print("[6/6] projecting ...")
-    toks, scenes, mats, partial = [], [], [], 0
+    toks, scenes, mats = [], [], []
     for stok in full:
         pts = np.asarray(ann.get(stok, []), dtype=np.float64)
         row = {}
@@ -124,89 +205,7 @@ def main() -> None:
         raise SystemExit("no complete six-camera keyframe was collected; aborting")
     print(f"      matrix={M.shape}  mean per camera={M.mean():.2f}")
 
-    # 实测服务曲线（baseline），用于把每帧的六相机计数换成接收端占用
-    gs.load_service_curve()
-    S = np.vectorize(lambda x: gs.service_us(int(x)))
-    rho = HZ * S(M).sum(axis=1) * 1e-6 / CORES * 100.0        # %
-    jsum = M.sum(axis=1)
-    jmax = M.max(axis=1)
-
-    mean_cam = float(M.mean())
-    rho_uni = HZ * 6 * gs.service_us(int(round(mean_cam))) * 1e-6 / CORES * 100.0
-
-    # scene 聚类 bootstrap
-    scenes_arr = np.asarray(scenes)
-    uniq = np.unique(scenes_arr)
-    idx_by_scene = [np.flatnonzero(scenes_arr == s) for s in uniq]
-    rng = np.random.default_rng(20261129)
-    boot_mean, boot_p99 = [], []
-    for _ in range(BOOT):
-        pick = rng.integers(0, len(uniq), len(uniq))
-        idx = np.concatenate([idx_by_scene[i] for i in pick])
-        boot_mean.append(rho[idx].mean())
-        boot_p99.append(np.percentile(rho[idx], 99))
-
-    def ci(a):
-        return [round(float(np.percentile(a, 2.5)), 3), round(float(np.percentile(a, 97.5)), 3)]
-
-    doc = {
-        "generated_by": "analysis/nuscenes_joint.py",
-        "keyframes_used": int(M.shape[0]),
-        "keyframes_with_all_six": len(full),
-        "scenes": int(len(uniq)),
-        "bootstrap_reps": BOOT,
-        "per_camera_mean": round(mean_cam, 3),
-        "joint_sum": {
-            "mean": round(float(jsum.mean()), 2),
-            "median": round(float(np.median(jsum)), 1),
-            "p90": round(float(np.percentile(jsum, 90)), 1),
-            "p99": round(float(np.percentile(jsum, 99)), 1),
-            "p999": round(float(np.percentile(jsum, 99.9)), 1),
-            "max": int(jsum.max()),
-        },
-        "joint_max_per_frame": {
-            "mean": round(float(jmax.mean()), 2),
-            "p99": round(float(np.percentile(jmax, 99)), 1),
-            "max": int(jmax.max()),
-        },
-        "receiver_load_pct": {
-            "joint_mean": round(float(rho.mean()), 3),
-            "joint_mean_ci": ci(boot_mean),
-            "joint_p99": round(float(np.percentile(rho, 99)), 3),
-            "joint_p99_ci": ci(boot_p99),
-            "joint_max": round(float(rho.max()), 3),
-            "uniform_proxy_at_mean": round(rho_uni, 3),
-            "ratio_joint_mean_over_uniform": round(float(rho.mean()) / rho_uni, 4),
-        },
-        "link_load_pct_32B": round(6 * HZ * mean_cam * (32 + 16) / (100e6 / 8 * 0.90) * 100, 3),
-    }
-
-    with open(os.path.join(OUT, "nuscenes_joint.json"), "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
-    np.savez_compressed(os.path.join(OUT, "nuscenes_joint.npz"),
-                        counts=M, scenes=scenes_arr,
-                        samples=np.asarray(toks), channels=np.asarray(CAMS))
-
-    L = ["### 真·六相机联合分布（每条 keyframe 一行）\n",
-         f"- keyframes: {doc['keyframes_used']}（六相机齐全 {doc['keyframes_with_all_six']}），scenes: {doc['scenes']}",
-         f"- 单相机均值: {doc['per_camera_mean']}",
-         "",
-         "| 量 | mean | median | p90 | p99 | p99.9 | max |",
-         "|---|---:|---:|---:|---:|---:|---:|",
-         f"| 联合 sum（六相机同帧对象总数） | {doc['joint_sum']['mean']} | {doc['joint_sum']['median']} | "
-         f"{doc['joint_sum']['p90']} | {doc['joint_sum']['p99']} | {doc['joint_sum']['p999']} | {doc['joint_sum']['max']} |",
-         "",
-         "| 接收端占用（%） | 值 | 95% CI（scene bootstrap） |",
-         "|---|---:|---|",
-         f"| 联合 sum 的均值 | {doc['receiver_load_pct']['joint_mean']} | {doc['receiver_load_pct']['joint_mean_ci']} |",
-         f"| 联合 sum 的 p99 | {doc['receiver_load_pct']['joint_p99']} | {doc['receiver_load_pct']['joint_p99_ci']} |",
-         f"| 联合 sum 的最大帧 | {doc['receiver_load_pct']['joint_max']} | — |",
-         f"| uniform 代理 6·S(mean) | {doc['receiver_load_pct']['uniform_proxy_at_mean']} | — |",
-         f"| 比值 joint_mean / uniform | {doc['receiver_load_pct']['ratio_joint_mean_over_uniform']} | — |",
-         ]
-    with open(os.path.join(OUT, "nuscenes_joint.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(L) + "\n")
-    print("\n".join(L))
+    _emit(M, np.asarray(scenes), toks=toks, rebuilt=True)
 
 
 if __name__ == "__main__":

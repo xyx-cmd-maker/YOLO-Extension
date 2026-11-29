@@ -4,6 +4,7 @@
  "draws_per_n": 40,
  "binary_record_bytes": 38,
  "envelope_bytes": 16,
+ "primary_protocol": "every codec charged ENVELOPE_B per record (u_link_*_env); the *_noenv fields are the codec-only comparison and are NOT the paper's primary口径",
  "link": "100BASE-T1, 0.90 effective payload rate = 11.25 MB/s",
  "per_n": [
   {
@@ -91,38 +92,65 @@
   {
    "n": 6.2,
    "json_msg_bytes": 1433.8,
+   "json_msg_bytes_env": 1533.0,
    "bin_msg_bytes": 235.6,
-   "u_link_json_6cam": 2.29,
-   "u_link_bin_6cam": 0.38,
+   "bin_msg_bytes_env": 334.8,
+   "u_link_json_noenv_6cam": 2.29,
+   "u_link_json_env_6cam": 2.45,
+   "u_link_bin_noenv_6cam": 0.38,
+   "u_link_bin_env_6cam": 0.54,
    "u_link_r32_6cam": 0.48,
-   "u_link_r192_6cam": 2.06
+   "u_link_r192_6cam": 2.06,
+   "ratio_json_env_over_r32": 5.151,
+   "ratio_json_noenv_over_r32": 4.818,
+   "ratio_bin_env_over_r32": 1.125,
+   "json_per_obj_env": 247.25
   },
   {
    "n": 30.0,
    "json_msg_bytes": 6778.3,
+   "json_msg_bytes_env": 7258.3,
    "bin_msg_bytes": 1140.0,
-   "u_link_json_6cam": 10.85,
-   "u_link_bin_6cam": 1.82,
+   "bin_msg_bytes_env": 1620.0,
+   "u_link_json_noenv_6cam": 10.85,
+   "u_link_json_env_6cam": 11.61,
+   "u_link_bin_noenv_6cam": 1.82,
+   "u_link_bin_env_6cam": 2.59,
    "u_link_r32_6cam": 2.3,
-   "u_link_r192_6cam": 9.98
+   "u_link_r192_6cam": 9.98,
+   "ratio_json_env_over_r32": 5.041,
+   "ratio_json_noenv_over_r32": 4.707,
+   "ratio_bin_env_over_r32": 1.125,
+   "json_per_obj_env": 241.94
   },
   {
    "n": 77.0,
    "json_msg_bytes": 17341.4,
+   "json_msg_bytes_env": 18573.4,
    "bin_msg_bytes": 2926.0,
-   "u_link_json_6cam": 27.75,
-   "u_link_bin_6cam": 4.68,
+   "bin_msg_bytes_env": 4158.0,
+   "u_link_json_noenv_6cam": 27.75,
+   "u_link_json_env_6cam": 29.72,
+   "u_link_bin_noenv_6cam": 4.68,
+   "u_link_bin_env_6cam": 6.65,
    "u_link_r32_6cam": 5.91,
-   "u_link_r192_6cam": 25.63
+   "u_link_r192_6cam": 25.63,
+   "ratio_json_env_over_r32": 5.025,
+   "ratio_json_noenv_over_r32": 4.692,
+   "ratio_bin_env_over_r32": 1.125,
+   "json_per_obj_env": 241.21
   }
  ],
  "w4_link_load_pct_12cam": {
-  "json_actual": 216.38,
-  "json_with_envelope": 231.73,
-  "bin_actual_38B": 36.48,
-  "bin_with_16B_envelope_54B": 51.84,
+  "n_json_msg_bytes": 67617.4,
+  "json_noenv": 216.38,
+  "json_env": 231.74,
+  "bin_noenv_38B": 36.48,
+  "bin_env_54B": 51.84,
   "r32": 46.08,
   "r192": 199.68,
-  "bin_actual": 36.48
+  "ratio_json_env_over_r32": 5.029,
+  "ratio_json_noenv_over_r32": 4.696,
+  "ratio_bin_env_over_r32": 1.125
  }
 }

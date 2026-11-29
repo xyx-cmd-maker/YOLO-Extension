@@ -1,11 +1,31 @@
-"""build_latex.py — 把 paper/MANUSCRIPT.md 转成可编译的 LaTeX 并出 PDF。
+"""build_latex.py - paper/MANUSCRIPT.md -> IEEEtran LaTeX -> PDF (single-column proof build).
 
-用法：python analysis/build_latex.py
-产物：paper/latex/main.tex, body.tex, figures.tex, main.pdf, main.log
+Usage:
+    python analysis/build_latex.py        # writes paper/latex/main.pdf
+    python analysis/build_2col.py         # imports build() with two_col=True
 
-说明（诚实标注）：本轮用 IEEEtran 的**单栏**排版，因为 pandoc 把管道表转成
-longtable，而 longtable 在双栏里不合法。单栏 PDF 用于校对内容与公式；双栏
-投稿版仍需把表改成 table*+tabular，属未完成项。
+Layout contract (this file only; paper/MANUSCRIPT.md is read-only):
+
+  * Tables become floating ``table`` / ``table*`` environments built with
+    booktabs: one ``\\toprule``, one ``\\midrule`` under the header, one
+    ``\\bottomrule``.  No vertical rules, no per-row ``\\hline``, no
+    ``\\resizebox``.  Width is ``\\tabw`` = 3.5 in (the IEEEtran two-column
+    column width) for normal tables and ``\\textwidth`` for the few tables
+    that are genuinely page-wide; the choice is recorded in ``TABLE_CFG``.
+  * Table font policy: ``\\small`` for tables with <= 5 columns,
+    ``\\footnotesize`` for >= 6 columns.  No per-table font rescaling.
+  * Table captions sit above the table body and figure captions below the
+    figure (IEEE order); caption/body cannot separate because both live in
+    the same float.
+  * Figures are emitted at the first paragraph that cites them: single-panel
+    figures as column-width ``figure[!htbp]``, two-panel figures as
+    ``figure*[!tbp]`` at text width.
+  * Section numbers are produced by LaTeX: the hand-written "3.1" style
+    prefixes are stripped from the Markdown headings and in-text "\u00a73.1",
+    "Table 4.2", "Fig. 5" references are rewired to ``\\ref`` so they keep
+    pointing at the right object after renumbering.
+  * ``\\FloatBarrier`` (placeins) at every top-level section boundary keeps
+    floats within one page of their first reference.
 """
 
 from __future__ import annotations
@@ -20,33 +40,636 @@ SRC = ROOT / "paper" / "MANUSCRIPT.md"
 OUT = ROOT / "paper" / "latex"
 FIGDIR = ROOT / "results" / "figures"
 
-UNI = [("µ", r"\textmu{}"), ("×", r"$\times$"), ("≥", r"$\ge$"), ("≤", r"$\le$"),
-       ("≈", r"$\approx$"), ("±", r"$\pm$"), ("→", r"$\to$"), ("…", r"\ldots{}"),
-       ("§", r"\S{}"), ("\u00a0", " "),
-       ("✓", r"$\checkmark$"), ("○", r"$\circ$"), ("✗", r"$\times$"),
-       ("●", r"$\bullet$"), ("−", r"$-$"), ("∗", r"$*$")]
-
-FIGURES = [
-    ("fig1", "fig1_link_util", "Link capacity on 100BASE-T1 as a function of the per-record payload, "
-     "for three camera counts. The caps are 1,302 objects per camera at six cameras and 651 at twelve "
-     "for 32-byte records, falling to 300 and 150 at 192 bytes; the receiver-side thresholds of "
-     "Table~4.2 are placed on the same axis, which is what makes the two constraints "
-     "comparable rather than sequential."),
-    ("fig2", "fig2_binding_frontier", "Receiver load against objects per camera for six cameras at "
-     "30~Hz on one core, log--log, for the three implementations. The dotted line is unity; the "
-     "shaded band is the density the dataset contains ($n \\le 77$); the open marker is the 262-object "
-     "threshold of the baseline. The curve is drawn only over the measured range."),
-    ("fig3", "fig4_truncation", "Receiver utilisation (left axis) and $p99$ latency (right axis, log) "
-     "for W4 as the per-camera cap $q$ is lowered. The vertical line is $q^\\ast = 174$, the cap at "
-     "which $S(q^\\ast)$ equals the per-frame budget; values below it are the feasible side."),
-    ("fig4", "fig5_real_density", "Workload measured on the nuScenes metadata. (a) Per-camera object "
-     "count over the 204,894 camera frames, log counts. (b) The assumed-cost sweep, shown for "
-     "reference only: it varies the per-object cost instead of using the measured curve and is not "
-     "used as evidence anywhere in the paper."),
-    ("fig5", "fig6_binding_frontier", "(a) Measured receiver service time $S(n)$ for the baseline "
-     "implementation, log--log. (b) Cameras sustainable at 30~Hz as a function of the per-camera "
-     "object count: below the line the configuration is schedulable, above it the budget binds."),
+# ---------------------------------------------------------------------------
+# unicode -> LaTeX.  Applied to hand-generated table/caption material and,
+# after pandoc, to the body text (pandoc leaves these characters alone).
+# ---------------------------------------------------------------------------
+UNI = [
+    ("\u00b5", r"{\upshape\textmu{}}"),
+    ("\u03bc", r"{\upshape\textmu{}}"),
+    ("\u00d7", r"$\times$"),
+    ("\u2265", r"$\ge$"),
+    ("\u2264", r"$\le$"),
+    ("\u2248", r"$\approx$"),
+    ("\u00b1", r"$\pm$"),
+    ("\u2192", r"$\to$"),
+    ("\u2026", r"\ldots{}"),
+    ("\u00a7", r"\S{}"),
+    ("\u00a0", " "),
+    ("\u2713", r"$\checkmark$"),
+    ("\u2714", r"$\checkmark$"),
+    ("\u25cb", r"$\circ$"),
+    ("\u2717", r"$\times$"),
+    ("\u25cf", r"$\bullet$"),
+    ("\u2217", r"$*$"),
+    ("\u2212", r"$-$"),
+    ("\u2014", "---"),
+    ("\u2013", "--"),
 ]
+
+
+def uni(t: str) -> str:
+    for a, b in UNI:
+        t = t.replace(a, b)
+    return t
+
+
+def esc(t: str) -> str:
+    """Unicode -> LaTeX for text that already is LaTeX (body.tex)."""
+    return uni(t)
+
+
+_SPECIALS = [
+    ("\\", r"\textbackslash{}"),
+    ("&", r"\&"),
+    ("%", r"\%"),
+    ("$", r"\$"),
+    ("#", r"\#"),
+    ("_", r"\_"),
+    ("{", r"\{"),
+    ("}", r"\}"),
+]
+
+
+def tex_escape(t: str) -> str:
+    for a, b in _SPECIALS:
+        t = t.replace(a, b)
+    return t
+
+
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+_ITAL = re.compile(r"(?<!\*)\*([^*]+?)\*(?!\*)")
+_CODE = re.compile(r"`([^`]+)`")
+_MATH = re.compile(r"\$(.+?)\$")
+_TOKEN = re.compile(r"\x01(\d+)\x01")
+_TOKEN_N = [0]
+_TOKENS: dict[str, str] = {}
+
+
+def inline_tex(text: str, header: bool = False) -> str:
+    """Markdown inline fragment -> LaTeX (math kept, code/bold/italic handled).
+
+    ``header=True`` renders inline code as upright roman rather than
+    ``\\texttt``: monospaced identifiers are ~30% wider and are the main cause
+    of overfull table headers in a 3.5 in column.
+    """
+
+    def stash(latex: str) -> str:
+        _TOKEN_N[0] += 1
+        key = f"\x01{_TOKEN_N[0]}\x01"
+        _TOKENS[key] = latex
+        return key
+
+    s = text
+    s = _MATH.sub(lambda m: stash("$" + m.group(1) + "$"), s)
+
+    def _code(m: re.Match[str]) -> str:
+        body = tex_escape(m.group(1))
+        return stash(body if header else r"\texttt{" + body + "}")
+
+    s = _CODE.sub(_code, s)
+    s = _BOLD.sub(lambda m: stash(r"\textbf{" + inline_tex(m.group(1), header) + "}"), s)
+    s = _ITAL.sub(lambda m: stash(r"\emph{" + inline_tex(m.group(1), header) + "}"), s)
+    s = tex_escape(s)
+    s = uni(s)
+    s = _TOKEN.sub(lambda m: _TOKENS[m.group(0)], s)
+    return s
+
+
+# ---------------------------------------------------------------------------
+# Figures: (manuscript tag, file stem, wide fallback, caption)
+#   wide=False -> column-width figure[!htbp] at \figw
+#   wide=True  -> two-panel figure*[!tbp] at \textwidth
+# The wide/column choice is made from the PDF MediaBox: >= 380 pt keeps text
+# width, below that the figure is drawn at column size and goes in-column.
+# ---------------------------------------------------------------------------
+FIGURES = [
+    (
+        # referenced from the paragraph that ends Section III-A; first figure
+        # in the document, so it prints as Fig. 1 and every other number +1.
+        "system",
+        "fig0_system_model",
+        False,
+        "System model. Each of the $N_{\\text{cam}}$ camera nodes runs a detector "
+        "and emits one object-list message per frame; a message carries $n$ records, "
+        "each a payload of $r$ bytes plus a 16-byte envelope. The gateway is two "
+        "single-server stages in tandem, a link stage and a receiver stage, and the "
+        "two load expressions of Section~III-A are charged to the stage each belongs "
+        "to. Capacity is reached when either load reaches unity.",
+    ),
+    (
+        "1",
+        "fig1_link_util",
+        False,
+        "Link capacity and receiver capacity on the same axis. Curves: objects per "
+        "camera at which the 100BASE-T1 link reaches unity, for three, six and twelve "
+        "cameras at 30~Hz, as a function of the per-record payload including the "
+        "16-byte envelope. The caps are 1,302 objects per camera at six cameras and "
+        "651 at twelve for 32-byte records, falling to 300 and 150 at 192 bytes. "
+        "Horizontal lines: the twelve-camera receiver thresholds of Table~4.2 for the "
+        "baseline and for `bin_greedy`. Placing both budgets on one axis is what "
+        "makes them comparable rather than sequential: at twelve cameras the binding "
+        "constraint changes as the record lengthens.",
+    ),
+    (
+        "2",
+        "fig2_binding_frontier",
+        False,
+        "Receiver load against objects per camera for six cameras at "
+        "30~Hz on one core, log--log, for the three implementations. The dotted line "
+        "is unity; the shaded band is the density the dataset contains ($n \\le 77$); "
+        "the open marker is the 262-object threshold of the baseline. The curve is "
+        "drawn only over the measured range.",
+    ),
+    (
+        "3",
+        "fig4_truncation",
+        False,
+        "Receiver utilisation (a) and $p99$ latency (b, log) at twelve cameras "
+        "and 30~Hz under the baseline `json_greedy` cost curve, as the "
+        "per-camera cap $q$ is lowered. The two binary implementations are not "
+        "simulated here. The dashed vertical line marks $q^{\\ast}=174$, the cap at "
+        "which $S(q^{\\ast})$ equals the per-frame budget; values below it are the "
+        "feasible side.",
+    ),
+    (
+        "4",
+        "fig5_real_density",
+        True,
+        "Workload measured on the nuScenes metadata. (a) Per-camera object "
+        "count over the 204,894 camera frames, log counts. (b) The assumed-cost sweep, "
+        "shown for reference only: it varies the per-object cost instead of using the "
+        "measured curve and is not used as evidence anywhere in the paper.",
+    ),
+    (
+        "5",
+        "fig6_binding_frontier",
+        True,
+        "(a) Measured receiver service time $S(n)$ for the baseline "
+        "implementation, log--log. (b) Cameras sustainable at 30~Hz as a function of "
+        "the per-camera object count: below the line the configuration is schedulable, "
+        "above it the budget binds.",
+    ),
+]
+
+
+def pdf_width(path: Path) -> float:
+    """Native page width of a figure PDF in pt (0 if unreadable)."""
+    try:
+        raw = path.read_bytes()
+        m = re.search(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)", raw)
+        if m:
+            return float(m.group(1))
+    except OSError:
+        pass
+    return 0.0
+
+
+# column width is 252 pt; a figure drawn at >= 380 pt would lose more than a
+# third of its type size if squeezed into one column, so it keeps text width.
+WIDE_PT = 380.0
+
+
+# The system-model figure is cited as "Fig. 1" in the paragraph that closes
+# Section III-A, but its tag is "system": anchor it on the sentence, not on a
+# number (the other "Fig. 1" references mean fig1_link_util).
+FIG_ANCHOR = {"system": r"shows the two stages"}
+
+
+def figure_tex(tag: str, fname: str, hint: bool, caption: str) -> str:
+    w = pdf_width(FIGDIR / f"{fname}.pdf")
+    wide = (w >= WIDE_PT) if w > 0 else hint
+    if wide:
+        env, place, width = "figure*", "[!tbp]", r"\textwidth"
+    else:
+        env, place, width = "figure", "[!htbp]", r"\figw"
+    return "\n".join(
+        [
+            rf"\begin{{{env}}}{place}",
+            r"\centering",
+            rf"\includegraphics[width={width}]{{../../results/figures/{fname}.pdf}}",
+            r"\caption{" + rewrite_refs(inline_tex(caption)) + "}",
+            rf"\label{{fig:{tag}}}",
+            rf"\end{{{env}}}",
+        ]
+    )
+
+
+# ---------------------------------------------------------------------------
+# Per-table layout.  Keyed by the hand-written caption number.  Anything not
+# listed falls back to the generic rules (tabular*, alignment from the
+# Markdown separator row, font by column count).
+# ---------------------------------------------------------------------------
+_X = r">{\raggedright\arraybackslash}X"
+
+# one Markdown "atom": bold span, math span, code span, or a bare word, so a
+# wrap never splits inside **bold** / $math$ / `code`
+_ATOM = re.compile(r"\*\*.+?\*\*|\$[^$]+\$|`[^`]+`|\S+")
+
+
+def stack_md(md: str, width: int, align: str = "l", header: bool = False) -> str:
+    r"""Wrap a Markdown cell into a \shortstack of converted LaTeX lines."""
+    atoms = _ATOM.findall(md)
+    if not atoms:
+        return inline_tex(md, header)
+    lines: list[str] = []
+    cur = ""
+    for a in atoms:
+        cand = (cur + " " + a).strip()
+        if len(re.sub(r"\*\*|\$|`", "", cand)) <= width or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = a
+    if cur:
+        lines.append(cur)
+    if len(lines) <= 1:
+        return inline_tex(md, header)
+    body = r"\\".join(inline_tex(x, header) for x in lines)
+    return r"\shortstack[" + align + "]{" + body + "}"
+
+
+TABLE_CFG = {
+    # Eight-column comparison table.  First column runs to 1.95 in of text and
+    # six columns carry two-to-three word headers; inside a 3.5 in column that
+    # needs 7 pt type or dropped columns, so this one is page-wide (IEEE
+    # practice for a comparison matrix) with stacked headers/row labels.
+    # 2.1 is page-wide on purpose (eight columns); tabcolsep 3 pt keeps the
+    # natural width under \textwidth without shrinking type or dropping columns.
+    "2.1": dict(span="full", font="footnotesize", mode="tabular*",
+                spec="l l c c c c c c", header_stack=18, tabcolsep="2.5pt"),
+    "3.1": dict(font="small", mode="tabular*", spec="l r"),
+    # Table 3.2 is now the reference-variant table (long text cells), not the
+    # service-time table that moved to 4.1.
+    "3.2": dict(font="footnotesize", mode="tabularx",
+                spec="l " + _X + " " + _X + " " + _X),
+    "3.3": dict(font="footnotesize", mode="tabular*",
+                spec="l r r r r r r r", tabcolsep="3pt"),
+    "4.1": dict(font="small", mode="tabular*", spec="r r r r r"),
+    # Bracket ranges ("> 300 (17% margin)", "[297.1, 299.2]") do not wrap in a
+    # 0.7 in X column, so this one is page-wide too.
+    "4.2": dict(span="full", mode="tabular*",
+                spec="l r l l l", tabcolsep="4pt"),
+    # Eight columns in one column width: two-row header with \cmidrule and
+    # stacked implementation names.
+    "4.4": dict(font="footnotesize", mode="tabular*",
+                spec="l r r r r r r r", tabcolsep="2pt", delay_paras=1,
+                body_stack={0: 11, 2: 9},
+                header_tex=[
+                    r"Workload & Cam. & $n$ & \multicolumn{3}{c}{Receiver load}"
+                    r" & \multicolumn{2}{c}{Link load}",
+                    r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+                    r" & & & \shortstack{bin\\grid} & \shortstack{bin\\greedy}"
+                    r" & \shortstack{json\\greedy} & 32 B & 192 B",
+                ]),
+    # First column carries a full sentence ("JSON, 241 B/object (225 measured
+    # + 16 envelope)"); page-wide keeps the rows on one line.
+    "4.3": dict(span="full", font="footnotesize", mode="tabular*",
+                spec="l r r r", tabcolsep="4pt", delay_paras=2),
+}
+
+# Tables without a caption are matched by their first header cell.
+HEADER_CFG = {
+    "Variant": dict(font="footnotesize", mode="tabularx",
+                    spec="l " + _X + " " + _X + " " + _X),
+}
+
+
+def find_tables(lines: list[str]) -> list[dict]:
+    """Locate pipe tables plus their caption paragraph."""
+    blocks: list[dict] = []
+    i, n = 0, len(lines)
+    while i < n:
+        if lines[i].lstrip().startswith("|"):
+            j = i
+            while j < n and lines[j].lstrip().startswith("|"):
+                j += 1
+            rows = [split_row(x) for x in lines[i:j]]
+            if len(rows) >= 3 and is_sep(rows[1]) and all(
+                len(r) == len(rows[0]) for r in rows
+            ):
+                blocks.append({"start": i, "end": j, "rows": rows})
+            i = j
+        else:
+            i += 1
+    return blocks
+
+
+def split_row(line: str) -> list[str]:
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [c.strip() for c in s.split("|")]
+
+
+def is_sep(cells: list[str]) -> bool:
+    return bool(cells) and all(re.fullmatch(r":?-{2,}:?", c) for c in cells)
+
+
+def alignment(cells: list[str]) -> list[str]:
+    out = []
+    for c in cells:
+        left, right = c.startswith(":"), c.endswith(":")
+        out.append("c" if left and right else "r" if right else "l")
+    return out
+
+
+def paragraph_bounds(lines: list[str], i: int) -> tuple[int, int]:
+    a = i
+    while a > 0 and lines[a - 1].strip():
+        a -= 1
+    b = i
+    while b + 1 < len(lines) and lines[b + 1].strip():
+        b += 1
+    return a, b
+
+
+_CAP_RE = re.compile(r"^\*\*Table\s+(\d+)\.(\d+)\s*[:\u2014\u2013-]\s*(.*)$")
+
+
+def parse_caption(line: str) -> tuple[str, str] | None:
+    m = _CAP_RE.match(line.strip())
+    if not m:
+        return None
+    num = f"{m.group(1)}.{m.group(2)}"
+    body = m.group(3)
+    # drop the closing ** of the bold caption lead, keep any tail note
+    body = body.replace("**", "", 1) if "**" in body else body
+    return num, body.strip()
+
+
+def table_tex(tab: dict) -> str:
+    num = tab.get("num", "")
+    cfg = dict(TABLE_CFG.get(num, {}))
+    if not cfg:
+        cfg = dict(HEADER_CFG.get(tab["header"][0].strip(), {}))
+    ncols = len(tab["header"])
+    maxlen = max((len(c) for row in tab["body"] for c in row), default=0)
+    # Font policy: 8 pt for wide (>= 6 columns) or text-heavy tables, 9 pt
+    # otherwise.  No per-table rescaling; the size follows the content.
+    font = cfg.get("font", "footnotesize" if (ncols >= 6 or maxlen > 35) else "small")
+    span = cfg.get("span", "column")
+    mode = cfg.get("mode", "tabular*")
+    width = r"\textwidth" if span == "full" else r"\tabw"
+    env = "table*" if span == "full" else "table"
+    place = "[!tbp]"
+
+    spec = cfg.get("spec")
+    if spec is None:
+        spec = " ".join(alignment(tab["align"]))
+
+    captioned = bool(tab["caption"])
+    if captioned:
+        out = [rf"\begin{{{env}}}{place}", r"\centering"]
+        out.append(r"\caption{" + tab["caption"] + "}")
+        if num:
+            out.append(r"\label{tab:" + num.replace(".", "-") + "}")
+    else:
+        # An uncaptioned table is typeset in place: pushing it through the
+        # float queue would stack it against the neighbouring captioned table
+        # and read as one table with two bodies.
+        out = [r"\begin{center}"]
+    out.append("\\" + font)
+    if cfg.get("tabcolsep"):
+        out.append(r"\setlength{\tabcolsep}{" + cfg["tabcolsep"] + "}")
+    if mode == "tabularx":
+        out.append(r"\begin{tabularx}{" + width + "}{" + spec + "}")
+    else:
+        out.append(r"\begin{tabular*}{" + width + r"}{@{\extracolsep{\fill}}" + spec + "@{}}")
+    out.append(r"\toprule")
+
+    stack = cfg.get("header_stack")
+    if cfg.get("header_tex"):
+        for line in cfg["header_tex"]:
+            out.append(line + ("" if line.startswith(r"\cmidrule") else r" \\"))
+    else:
+        cells = []
+        for c in tab["header"]:
+            cell = stack_md(c, stack, "c", header=True) if stack else inline_tex(c, header=True)
+            cells.append(cell)
+        out.append(" & ".join(cells) + r" \\")
+    out.append(r"\midrule")
+
+    body_stack = cfg.get("body_stack", {})
+    for row in tab["body"]:
+        cells = [
+            stack_md(c, body_stack[i]) if i in body_stack else inline_tex(c)
+            for i, c in enumerate(row)
+        ]
+        out.append(" & ".join(cells) + r" \\")
+    out.append(r"\bottomrule")
+    out.append(r"\end{tabularx}" if mode == "tabularx" else r"\end{tabular*}")
+    out.append(rf"\end{{{env}}}" if captioned else r"\end{center}")
+    return "\n".join(out)
+
+
+
+# ---------------------------------------------------------------------------
+# Reference rewrite: hand-written numbers -> \ref
+# ---------------------------------------------------------------------------
+_SECTION_2 = re.compile(r"\u00a7\s*(\d+)\.(\d+)")
+_SECTION_1 = re.compile(r"\u00a7\s*(\d+)(?![\d.])")
+_SECTIONS = re.compile(r"Sections\s+(\d+)\s+and\s+(\d+)")
+_TABLE = re.compile(r"Tables?\s*~?\s*(\d+)\.(\d+)")
+_FIGURE = re.compile(r"\bFigure\s*~?\s*(\d+)\b")
+_FIG = re.compile(r"\bFig\.\s*~?\s*(\d+)\b")
+
+
+def rewrite_refs(s: str) -> str:
+    # "Fig. 1 shows the two stages" is the system-model figure (tag "system");
+    # every other "Fig. 1" is fig1_link_util.
+    s = re.sub(r"Fig\.\s*1(\s+shows the two stages)",
+               r"Fig.~\\ref{fig:system}\1", s, count=1)
+    s = _SECTIONS.sub(lambda m: rf"Sections~\ref{{sec:{m.group(1)}}}~and~\ref{{sec:{m.group(2)}}}", s)
+    s = _SECTION_2.sub(lambda m: rf"Section~\ref{{sec:{m.group(1)}-{m.group(2)}}}", s)
+    s = _SECTION_1.sub(lambda m: rf"Section~\ref{{sec:{m.group(1)}}}", s)
+    s = _TABLE.sub(lambda m: rf"Table~\ref{{tab:{m.group(1)}-{m.group(2)}}}", s)
+    s = _FIGURE.sub(lambda m: rf"Figure~\ref{{fig:{m.group(1)}}}", s)
+    s = _FIG.sub(lambda m: rf"Fig.~\ref{{fig:{m.group(1)}}}", s)
+    return s
+
+
+# ---------------------------------------------------------------------------
+def read_source() -> tuple[str, str, str, str, str, str, str]:
+    raw = SRC.read_text(encoding="utf-8").replace("\ufeff", "")
+    lines = raw.split("\n")
+
+    i_abs = next(i for i, l in enumerate(lines) if re.match(r"^#\s+Abstract\b", l, re.I))
+    i_intro = next(
+        (i for i, l in enumerate(lines) if re.match(r"^#\s+\d+\.\s+Introduction\b", l)),
+        None,
+    )
+    if i_intro is None:
+        i_intro = next(i for i, l in enumerate(lines) if re.match(r"^#\s+Introduction\b", l))
+
+    title_block = [l.strip() for l in lines[:i_abs] if l.strip()]
+    title = title_block[0].lstrip("#").strip()
+    authors = title_block[1].replace("\\*", "").replace("*", "").strip()
+    affil = title_block[2].strip()
+    corr = title_block[3].replace("\\*", "").replace("*", "").strip()
+
+    abstract = "\n".join(lines[i_abs + 1 : i_intro]).strip()
+    idx_terms = ""
+    if "Index Terms" in abstract:
+        head, tail = abstract.split("Index Terms", 1)
+        abstract = head.strip().rstrip("*").strip()
+        idx_terms = tail.strip().lstrip("*:").lstrip("-\u2014\u2013: ").strip()
+    abstract = abstract.replace("%", r"\%")
+    idx_terms = idx_terms.replace("%", r"\%")
+
+    body = "\n".join(lines[i_intro:])
+    return title, authors, affil, corr, abstract, idx_terms, body
+
+
+NUM_HEAD = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+(.*)$")
+HEAD = re.compile(r"^(#{1,3})\s+(.*?)\s*$")
+
+
+def prepare_body(body: str) -> tuple[str, list[dict], list[dict]]:
+    """Return (markdown with placeholders, tables, headings)."""
+    lines = body.split("\n")
+
+    # -- headings -----------------------------------------------------------
+    headings: list[dict] = []
+    new_lines = list(lines)
+    for i, line in enumerate(lines):
+        m = HEAD.match(line)
+        if not m:
+            continue
+        level = len(m.group(1))
+        text = m.group(2).strip()
+        num, title = None, text
+        nm = NUM_HEAD.match(text)
+        if nm:
+            num, title = nm.group(1), nm.group(2).strip()
+        low = title.lower()
+        if low.startswith("references"):
+            label, unnumbered = "sec:refs", True
+        elif low.startswith("declarations"):
+            label, unnumbered = "sec:decl", True
+        elif num:
+            label, unnumbered = "sec:" + num.replace(".", "-"), False
+        else:
+            label, unnumbered = "sec:" + re.sub(r"\W+", "-", low).strip("-")[:40], True
+        headings.append(
+            {"level": level, "num": num, "title": title,
+             "label": label, "unnumbered": unnumbered, "line": i}
+        )
+        attr = " {#" + label + (" .unnumbered" if unnumbered else "") + "}"
+        new_lines[i] = "#" * level + " " + title + attr
+    lines = new_lines
+
+    # -- tables -------------------------------------------------------------
+    tables = find_tables(lines)
+    deleted: set[int] = set()
+    for t in tables:
+        # caption paragraph directly above (single-line, separated by blanks)
+        cap_idx = None
+        k = t["start"] - 1
+        while k >= 0 and not lines[k].strip():
+            k -= 1
+        if k >= 0:
+            parsed = parse_caption(lines[k])
+            if parsed:
+                cap_idx = k
+                t["num"], t["cap_md"] = parsed
+        t["caption"] = rewrite_refs(inline_tex(t["cap_md"])) if cap_idx is not None else ""
+        t.setdefault("num", "")
+        t["header"] = t["rows"][0]
+        t["align"] = t["rows"][1]
+        t["body"] = t["rows"][2:]
+        for j in range(t["start"], t["end"]):
+            deleted.add(j)
+        if cap_idx is not None:
+            deleted.add(cap_idx)
+
+    # -- first reference / placement ---------------------------------------
+    insert: dict[int, list[str]] = {}
+
+    def add_float(line_no: int, token: str) -> None:
+        insert.setdefault(line_no, []).append(token)
+
+    def first_ref(pattern: str, skip: str | None = None) -> int | None:
+        for i, line in enumerate(lines):
+            if i in deleted or not line.strip():
+                continue
+            if skip and re.search(skip, line):
+                continue
+            if re.search(pattern, line):
+                return i
+        return None
+
+    for ti, t in enumerate(tables):
+        token = f"ZZTABLE{ti}ZZ"
+        base = t["start"]
+        if "cap_md" in t:
+            # place where the caption was
+            base = t["start"] - 1
+            while base > 0 and not lines[base].strip():
+                base -= 1
+        if t.get("num"):
+            ref = first_ref(rf"Table\s+{re.escape(t['num'])}\b")
+            if ref is not None:
+                _, pend = paragraph_bounds(lines, ref)
+                if pend + 1 > base:
+                    base = pend + 1
+            if TABLE_CFG.get(t["num"], {}).get("delay_paras", 0):
+                # push the float past the following paragraph so page-wide
+                # floats do not stack three-deep on one page
+                j = t["end"]
+                while j < len(lines) and (not lines[j].strip() or j in deleted):
+                    j += 1
+                if j < len(lines):
+                    _, pend2 = paragraph_bounds(lines, j)
+                    base = max(base, pend2 + 1)
+        add_float(base, token)
+
+    fig_delay: dict[str, int] = {"3": 6}
+    for tag, fname, wide, caption in FIGURES:
+        if tag in FIG_ANCHOR:
+            ref = first_ref(FIG_ANCHOR[tag])
+        else:
+            # "Fig. 1" in the Section III-A sentence belongs to the system
+            # figure; do not let it anchor fig1_link_util there.
+            ref = first_ref(rf"\b(?:Figs?\.?|Figures?)\s*{tag}(?![\d.])",
+                            skip=FIG_ANCHOR["system"])
+        if ref is None:
+            ref = 0
+        _, pend = paragraph_bounds(lines, ref)
+        for _ in range(fig_delay.get(tag, 0)):
+            j = pend + 1
+            while j < len(lines) and (not lines[j].strip() or j in deleted):
+                j += 1
+            if j >= len(lines):
+                break
+            _, pend = paragraph_bounds(lines, j)
+        add_float(pend + 1, "ZZFIG" + tag + "ZZ")
+
+    # -- section barriers ---------------------------------------------------
+    for h in headings:
+        if h["level"] == 1 and h["num"] and not deleted.__contains__(h["line"]):
+            add_float(h["line"], "ZZBARRIERZZ")
+
+    # -- rebuild ------------------------------------------------------------
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        if i in insert:
+            for token in insert[i]:
+                if out and out[-1].strip():
+                    out.append("")
+                out.append(token)
+                out.append("")
+        if i in deleted:
+            continue
+        out.append(line)
+    for token in insert.get(len(lines), []):
+        out.extend(["", token, ""])
+    md = "\n".join(out)
+    md = re.sub(r"\n{3,}", "\n\n", md)
+    return md, tables, headings
+
 
 PREAMBLE = r"""\documentclass[10pt,journal]{IEEEtran}
 \usepackage[T1]{fontenc}
@@ -56,112 +679,167 @@ PREAMBLE = r"""\documentclass[10pt,journal]{IEEEtran}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{longtable}
-\usepackage{url}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+% --- caption spacing (IEEE: table caption above, figure caption below) -----
+\captionsetup[table]{skip=4pt,font=footnotesize,labelfont={footnotesize,sc},%
+  textfont={footnotesize,sc},labelsep=newline,justification=centering,%
+  singlelinecheck=false}
+\captionsetup[figure]{skip=6pt,font=footnotesize,labelfont=footnotesize,%
+  labelsep=period,justification=raggedright,singlelinecheck=false}
+% --- breathing room around floats -----------------------------------------
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+% IEEEtran allows four page-wide floats per page; two keeps figures from
+% filling an entire page with nothing but floats.
+\setcounter{dbltopnumber}{1}
+% --- table geometry -------------------------------------------------------
+\newlength{\tabw}
+\newlength{\figw}
+\renewcommand{\arraystretch}{1.05}
 \graphicspath{{../../results/figures/}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\renewcommand{\arraystretch}{1.05}
-\begin{document}
-\onecolumn
 """
 
 
-def esc(t: str) -> str:
-    for a, b in UNI:
-        t = t.replace(a, b)
-    return t
+def postprocess(tex: str, tables: list[dict]) -> str:
+    # hand-written numbers -> \ref must run while "§" is still a character;
+    # esc() turns it into \S{} and would hide every section reference.
+    tex = rewrite_refs(tex)
+    # unicode leftovers (pandoc converts most of these itself)
+    tex = esc(tex)
+    # pandoc escapes reference brackets as {[}n{]}
+    tex = tex.replace(r"{[}", "[").replace(r"{]}", "]")
+
+    # floats
+    for ti, t in enumerate(tables):
+        tex = tex.replace(f"ZZTABLE{ti}ZZ", table_tex(t))
+    for tag, fname, wide, caption in FIGURES:
+        tex = tex.replace("ZZFIG" + tag + "ZZ", figure_tex(tag, fname, wide, caption))
+    tex = tex.replace("ZZBARRIERZZ", r"\FloatBarrier")
+
+    # References: hanging indent, 8 pt (IEEE reference format)
+    mark = r"\section*{References}"
+    pos = tex.find(mark)
+    if pos >= 0:
+        head, tail = tex[:pos], tex[pos:]
+        tail = tail.replace(r"\addcontentsline{toc}{section}{References}", "")
+        parts = tail.split("\n\n")
+        fresh = [parts[0]]
+        rest = []
+        for p in parts[1:]:
+            p = p.strip()
+            if re.match(r"^\[\d+\]", p):
+                p = r"\noindent\hangindent=1.6em\hangafter=1 " + p
+            if p:
+                rest.append(p)
+        tail = "\n\n".join(fresh + [r"{\footnotesize", "\n\n".join(rest), "}"])
+        tex = head + tail
+
+    tex = tex.replace(r"\addcontentsline{toc}{section}{Declarations}", "")
+    return tex
 
 
-def main() -> None:
+def compile_pdf(stem: str, tex_source: str) -> dict:
+    (OUT / f"{stem}.tex").write_text(tex_source, encoding="utf-8")
+    first = subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", f"{stem}.tex"],
+        cwd=OUT, capture_output=True, text=True, errors="replace",
+    )
+    if first.returncode != 0:
+        log = (OUT / f"{stem}.log").read_text(encoding="utf-8", errors="replace")
+        errs = [l for l in log.split("\n") if l.startswith("!") or "Error" in l][:10]
+        print("BUILD FAILED:", stem)
+        print("\n".join(errs))
+        print("\n".join(log.split("\n")[-30:]))
+        raise SystemExit(1)
+    for _ in range(2):
+        subprocess.run(
+            ["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"],
+            cwd=OUT, capture_output=True, text=True, errors="replace",
+        )
+
+    log = (OUT / f"{stem}.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(rf"Output written on {re.escape(stem)}\.pdf \((\d+) pages?, (\d+) bytes\)", log)
+    lines = log.split("\n")
+    return {
+        "pages": int(m.group(1)) if m else -1,
+        "bytes": int(m.group(2)) if m else 0,
+        "overfull_hbox": sum("Overfull \\hbox" in l for l in lines),
+        "overfull_vbox": sum("Overfull \\vbox" in l for l in lines),
+        "underfull": sum("Underfull \\hbox" in l for l in lines),
+        "errors": sum(l.startswith("!") for l in lines),
+        "undefined": sum("undefined" in l.lower() for l in lines),
+        "rerun": sum("Rerun to get" in l for l in lines),
+        "pdf": OUT / f"{stem}.pdf",
+    }
+
+
+def build(two_col: bool = False) -> dict:
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
     OUT.mkdir(parents=True, exist_ok=True)
-    raw = SRC.read_text(encoding="utf-8")
 
-    # 标题块 / 摘要 / 正文 / 声明
-    i_abs = raw.index("# Abstract")
-    i_intro = raw.index("# 1. Introduction")
-    title_block = raw[:i_abs].strip()
-    abstract_md = raw[i_abs:i_intro]
-    body_md = raw[i_intro:]
-
-    lines = [l.strip().replace("\ufeff", "") for l in title_block.split("\n") if l.strip()]
-    # 标题块从 markdown 里取；文件头可能有 BOM，先去 BOM 再去 "#"
-    title = lines[0].lstrip("#").strip()
-    authors = lines[1].replace("\\*", "").replace("*", "").strip()
-    affil = lines[2].strip()
-    corr = lines[3].replace("\\*", "").replace("*", "").strip()
-
-    abstract = abstract_md.split("\n", 1)[1].strip() if "\n" in abstract_md else ""
-    idx_terms = ""
-    if "Index Terms" in abstract:
-        head, tail = abstract.split("Index Terms", 1)
-        abstract = head.strip()
-        idx_terms = tail.strip().lstrip("*").lstrip("-—–: ").strip()
-    abstract = abstract.replace("%", r"\%")
-    idx_terms = idx_terms.replace("%", r"\%")
-
+    title, authors, affil, corr, abstract, idx_terms, body = read_source()
     (OUT / "abstract.txt").write_text(abstract, encoding="utf-8")
+    md, tables, headings = prepare_body(body)
+    (OUT / ("body2col.md" if two_col else "body.md")).write_text(md, encoding="utf-8")
 
-    (OUT / "body.md").write_text(body_md, encoding="utf-8")
-
-    subprocess.run(["pandoc", str(OUT / "body.md"), "-f", "markdown", "-t", "latex",
-                    "--wrap=preserve", "-o", str(OUT / "body.tex")], check=True)
-
-    # 只在 pandoc 产出的 .tex 上做 unicode → LaTeX 替换；
-    # 若在 markdown 阶段替换，pandoc 会把 $...$ 当成需转义的字符。
-    body_tex = esc((OUT / "body.tex").read_text(encoding="utf-8"))
-    (OUT / "body.tex").write_text(body_tex, encoding="utf-8")
-
-    figs = []
-    for tag, fname, cap in FIGURES:
-        pdf = FIGDIR / f"{fname}.pdf"
-        assert pdf.exists(), pdf
-        figs.append(
-            "\\begin{figure*}[t]\n\\centering\n"
-            f"\\includegraphics[width=0.95\\linewidth]{{../../results/figures/{fname}.pdf}}\n"
-            f"\\caption{{{cap}}}\n\\label{{fig:{tag}}}\n\\end{{figure*}}\n"
-        )
-    (OUT / "figures.tex").write_text("\n".join(figs), encoding="utf-8")
-
-    abs_tex = esc(abstract)
-    main_tex = PREAMBLE + (
-        f"\\title{{{esc(title)}}}\n"
-        f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
-        f"\\normalsize {esc(corr)}}}\n"
-        "\\maketitle\n"
-        "\\begin{abstract}\n" + abs_tex + "\n\\end{abstract}\n"
-        "\\begin{IEEEkeywords}\n" + esc(idx_terms) + "\n\\end{IEEEkeywords}\n"
-        "\\input{figures}\n"
-        "\\input{body}\n"
-        "\\end{document}\n"
+    tmp = OUT / ("_pandoc_2col.tex" if two_col else "_pandoc.tex")
+    subprocess.run(
+        ["pandoc", str(OUT / ("body2col.md" if two_col else "body.md")),
+         "-f", "markdown", "-t", "latex", "--wrap=preserve", "-o", str(tmp)],
+        check=True,
     )
-    (OUT / "main.tex").write_text(main_tex, encoding="utf-8")
+    body_tex = postprocess(tmp.read_text(encoding="utf-8"), tables)
+    tmp.unlink(missing_ok=True)
+    body_name = "body2col.tex" if two_col else "body.tex"
+    (OUT / body_name).write_text(body_tex, encoding="utf-8")
 
-    r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
-                       cwd=OUT, capture_output=True, text=True, errors="replace")
-    if r.returncode != 0:
-        log = (OUT / "main.log").read_text(encoding="utf-8", errors="replace")
-        err = [l for l in log.split("\n") if l.startswith("!") or "Error" in l][:8]
-        print("BUILD FAILED")
-        print("\n".join(err))
-        print("\n".join(log.split("\n")[-25:]))
-        sys.exit(1)
+    if two_col:
+        geometry = ("\\begin{document}\n"
+                    "\\setlength{\\tabw}{\\columnwidth}\n"
+                    "\\setlength{\\figw}{\\columnwidth}\n")
+        stem = "main2col"
+    else:
+        geometry = ("\\begin{document}\n"
+                    "\\onecolumn\n"
+                    "\\setlength{\\tabw}{3.5in}\n"
+                    "\\setlength{\\figw}{3.5in}\n")
+        stem = "main"
 
-    for _ in range(2):
-        subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"],
-                       cwd=OUT, capture_output=True, text=True, errors="replace")
+    main_tex = (
+        PREAMBLE
+        + geometry
+        + f"\\title{{{esc(title)}}}\n"
+        + f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
+        + f"\\normalsize {esc(corr)}}}\n"
+        + "\\maketitle\n"
+        + "\\begin{abstract}\n" + abstract + "\n\\end{abstract}\n"
+        + "\\begin{IEEEkeywords}\n" + idx_terms + "\n\\end{IEEEkeywords}\n"
+        + f"\\input{{{body_name.replace('.tex', '')}}}\n"
+        + "\\end{document}\n"
+    )
+    stat = compile_pdf(stem, main_tex)
+    print(f"[{stem}] pages={stat['pages']} bytes={stat['bytes']} "
+          f"overfull_hbox={stat['overfull_hbox']} overfull_vbox={stat['overfull_vbox']} "
+          f"underfull={stat['underfull']} tex_errors={stat['errors']} "
+          f"undefined={stat['undefined']} rerun={stat['rerun']}")
+    return stat
 
-    log = (OUT / "main.log").read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"Output written on main\.pdf \((\d+) pages?, (\d+) bytes\)", log)
-    print("PAGES:", m.group(1) if m else "unknown")
-    warns = [l for l in log.split("\n") if "Overfull \\hbox" in l]
-    print("overfull hboxes:", len(warns))
-    print("pdf:", (OUT / "main.pdf").stat().st_size, "bytes")
+
+def main() -> None:
+    build(two_col=False)
 
 
 if __name__ == "__main__":
     main()
+

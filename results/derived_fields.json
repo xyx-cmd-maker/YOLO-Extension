@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "generated_by": "analysis/derive_fields.py",
+  "generated_at": "2026-11-29T21:32:31+08:00",
+  "purpose": "Materialise every derived quantity cited in docs/RESULT-MANIFEST.md so that the manifest row is a field reference, not prose arithmetic.",
+  "constants": {
+    "frame_rate_hz": 30.0,
+    "envelope_bytes": 16.0,
+    "link_bytes_per_s": 11250000.0,
+    "link_source_string": "100BASE-T1, 0.90 effective payload rate = 11.25 MB/s",
+    "link_0p90_already_applied": true,
+    "paper": "paper/MANUSCRIPT.md"
+  },
+  "inputs_files": {
+    "wire_bytes.json": {
+      "path": "results/wire_bytes.json",
+      "bytes": 3505,
+      "mtime": "2026-11-29T18:48:33+08:00",
+      "sha256": "98fc06e6c07ed2e23ece0614a5be9da0c193f4834417ec20efa44a12f068b5b8"
+    },
+    "capacity_map.json": {
+      "path": "results/capacity_map.json",
+      "bytes": 27701,
+      "mtime": "2026-11-29T10:05:42+08:00",
+      "sha256": "2080cfa36d0d146586479a001cdc0a590e4e29d3c268f2fcb4fb81f2bde846be"
+    },
+    "service_model.json": {
+      "path": "results/service_model.json",
+      "bytes": 4166,
+      "mtime": "2026-11-29T09:50:07+08:00",
+      "sha256": "04bb13da046dd3a25ac2d4bb817fff3ef26c923ff2d7bc4a6fd77cf1a59aeceb"
+    },
+    "joint_per_variant.json": {
+      "path": "results/joint_per_variant.json",
+      "bytes": 2305,
+      "mtime": "2026-11-29T18:33:29+08:00",
+      "sha256": "54bbe6e60754c95fc9935498644e4a02638a3f9ab0f6f8cbbf53e6a587df543f"
+    },
+    "nuscenes_joint.json": {
+      "path": "results/nuscenes_joint.json",
+      "bytes": 2499,
+      "mtime": "2026-11-29T18:33:29+08:00",
+      "sha256": "ba6dfb624833958b3af77619060c5d1221f14b6940aa56d389c0701e471b08cb"
+    },
+    "microbench_v2.json": {
+      "path": "results/microbench_v2.json",
+      "bytes": 15789,
+      "mtime": "2026-11-29T09:45:56+08:00",
+      "sha256": "0bbb7a9a4a6e6eb2a3653fd92f31d250e6b2670e64ed8d56bcbec0a919d21696"
+    }
+  },
+  "link_caps": {
+    "objects_per_camera": {
+      "formula": "R_link / (N_cam * f * (r + h))",
+      "inputs": [
+        "results/wire_bytes.json::link",
+        "results/wire_bytes.json::envelope_bytes"
+      ],
+      "assumptions": {
+        "frame_rate_hz": 30.0,
+        "cameras": [
+          3,
+          6,
+          12
+        ],
+        "record_bytes": [
+          32,
+          192
+        ],
+        "h_envelope_bytes": 16.0
+      },
+      "value": {
+        "3": {
+          "32": 2604.1666666666665,
+          "192": 600.9615384615385
+        },
+        "6": {
+          "32": 1302.0833333333333,
+          "192": 300.4807692307692
+        },
+        "12": {
+          "32": 651.0416666666666,
+          "192": 150.2403846153846
+        }
+      },
+      "paper_reported": {
+        "6": {
+          "32": 1302,
+          "192": 300
+        },
+        "12": {
+          "32": 651,
+          "192": 150
+        }
+      },
+      "manifest_value": "6 cam: 1,302 (32 B) / 300 (192 B); 12 cam: 651 (32 B) / 150 (192 B); 3 cam: 2,604 (32 B) / 601 (192 B)",
+      "note": "R_link is wire_bytes.json::link = 11.25 MB/s, which already contains the 0.90 effective-payload factor; 0.90 is not applied again."
+    }
+  },
+  "receiver_thresholds": {
+    "by_cameras": {
+      "formula": "saturation_n = S_baseline^{-1}(1 / (N_cam * f)); receiver cost is per object, so the value does not depend on record length",
+      "inputs": [
+        "results/capacity_map.json::workloads.W2 5x100 @30Hz.receiver.32.saturation_n",
+        "results/capacity_map.json::workloads.R-p99  6x30 @30Hz.receiver.32.saturation_n",
+        "results/capacity_map.json::workloads.W3 8x200 @30Hz.receiver.32.saturation_n",
+        "results/capacity_map.json::workloads.W4 12x300 @30Hz.receiver.32.saturation_n"
+      ],
+      "assumptions": {
+        "variant": "json_greedy (baseline)",
+        "frame_rate_hz": 30.0
+      },
+      "value": {
+        "5": 297.64595256557004,
+        "6": 262.36346703754305,
+        "8": 218.26036012750927,
+        "12": 174.1572532174755
+      },
+      "paper_alignment": {
+        "5": {
+          "paper": 297.6,
+          "computed": 297.64595256557004,
+          "abs_diff": 0.04595256557001903,
+          "tolerance": 0.1,
+          "passes": true
+        },
+        "6": {
+          "paper": 262.4,
+          "computed": 262.36346703754305,
+          "abs_diff": 0.03653296245693127,
+          "tolerance": 0.1,
+          "passes": true
+        },
+        "8": {
+          "paper": 218.2,
+          "computed": 218.26036012750927,
+          "abs_diff": 0.06036012750928421,
+          "tolerance": 0.1,
+          "passes": true
+        },
+        "12": {
+          "paper": 174.2,
+          "computed": 174.1572532174755,
+          "abs_diff": 0.042746782524488935,
+          "tolerance": 0.1,
+          "passes": true
+        }
+      },
+      "record_length_invariance": {
+        "checked_record_bytes": [
+          32,
+          96,
+          192
+        ],
+        "all_equal": true
+      },
+      "manifest_value": "5 cam 297.6; 6 cam 262.4; 8 cam 218.2; 12 cam 174.2 (baseline json_greedy, independent of record length)",
+      "note": "Raw fields are capacity_map.json workloads.*.receiver.{32,96,192}.saturation_n; the three record lengths carry identical values."
+    },
+    "by_variant_at_8cam": {
+      "formula": "bin_greedy threshold = invert piecewise-linear service_model.bracket.curves.bin_greedy at 1/(N_cam * f)",
+      "inputs": [
+        "results/service_model.json::bracket.curves.bin_greedy.n",
+        "results/service_model.json::bracket.curves.bin_greedy.us"
+      ],
+      "assumptions": {
+        "variant": "bin_greedy",
+        "cameras": 8,
+        "frame_rate_hz": 30.0,
+        "budget_us": 4166.666666666667
+      },
+      "value": {
+        "bin_greedy": 250.1901164222152
+      },
+      "paper_alignment": {
+        "bin_greedy": {
+          "paper": 250.2,
+          "computed": 250.1901164222152,
+          "abs_diff": 0.009883577784790987,
+          "tolerance": 0.1,
+          "passes": true
+        }
+      },
+      "manifest_value": "bin_greedy 250.2",
+      "note": "Solved value, not a directly measured point."
+    },
+    "by_variant_at_12cam": {
+      "formula": "json_greedy: capacity_map inversion at 1/(12 f); bin_greedy: invert piecewise-linear service_model curve at 1/(12 f)",
+      "inputs": [
+        "results/capacity_map.json::workloads.W4 12x300 @30Hz.receiver.32.saturation_n",
+        "results/service_model.json::bracket.curves.bin_greedy.n",
+        "results/service_model.json::bracket.curves.bin_greedy.us"
+      ],
+      "assumptions": {
+        "cameras": 12,
+        "frame_rate_hz": 30.0,
+        "budget_us": 2777.777777777778
+      },
+      "value": {
+        "json_greedy": 174.1572532174755,
+        "bin_greedy": 199.7756627155804
+      },
+      "paper_alignment": {
+        "json_greedy": {
+          "paper": 174.2,
+          "computed": 174.1572532174755,
+          "abs_diff": 0.042746782524488935,
+          "tolerance": 0.1,
+          "passes": true
+        },
+        "bin_greedy": {
+          "paper": 199.8,
+          "computed": 199.7756627155804,
+          "abs_diff": 0.0243372844196017,
+          "tolerance": 0.1,
+          "passes": true
+        },
+        "max_abs_diff": 0.042746782524488935,
+        "tolerance": 0.1,
+        "passes": true
+      },
+      "manifest_value": "json_greedy 174.2 (174.157); bin_greedy 199.8 (199.776); max abs(delta) vs Table 4.2 = 0.043",
+      "note": "The 174.2 / 199.8 values are the Table 4.2 twelve-camera row; the stored values are the unrounded inversions."
+    }
+  },
+  "crossover_record_bytes": {
+    "formula": "r* = R_link / (N_cam * f * n*) - h, solved against the 12-camera receiver threshold n*",
+    "inputs": [
+      "results/derived_fields.json::receiver_thresholds.by_variant_at_12cam.value",
+      "results/wire_bytes.json::link",
+      "results/wire_bytes.json::envelope_bytes"
+    ],
+    "assumptions": {
+      "cameras": 12,
+      "frame_rate_hz": 30.0,
+      "h": 16.0
+    },
+    "value": {
+      "json_greedy": 163.43553554428863,
+      "bin_greedy": 140.42546031490565
+    },
+    "paper_alignment": {
+      "json_greedy": {
+        "paper": 163.4,
+        "computed": 163.43553554428863,
+        "abs_diff": 0.03553554428862071,
+        "tolerance": 0.1,
+        "passes": true
+      },
+      "bin_greedy": {
+        "paper": 140.4,
+        "computed": 140.42546031490565,
+        "abs_diff": 0.0254603149056436,
+        "tolerance": 0.1,
+        "passes": true
+      }
+    },
+    "manifest_value": "json_greedy 163.44 B; bin_greedy 140.43 B",
+    "note": "Solved values, not directly measured points."
+  },
+  "implementation_mean_range": {
+    "formula": "min/max over variants of joint_per_variant.variants.*.joint_mean",
+    "inputs": [
+      "results/joint_per_variant.json::variants.bin_greedy.joint_mean",
+      "results/joint_per_variant.json::variants.bin_grid.joint_mean",
+      "results/joint_per_variant.json::variants.json_greedy.joint_mean"
+    ],
+    "value": {
+      "by_variant": {
+        "bin_greedy": 0.3141,
+        "bin_grid": 0.3231,
+        "json_greedy": 0.7715
+      },
+      "joint_mean_min": 0.3141,
+      "joint_mean_max": 0.7715,
+      "ratio_max_over_min": 2.4562241324418976,
+      "joint_p99_max_over_impl": 2.307,
+      "joint_max_over_impl": 3.703
+    },
+    "manifest_value": "0.3141%-0.7715% (ratio 2.46x); p99 max 2.307%; max 3.703%",
+    "note": "This is the implementation spread of the joint mean receiver load, not a single 95% CI; per-implementation CIs are in joint_per_variant.variants.*.joint_mean_ci."
+  },
+  "margin_at_mean": {
+    "formula": "margin_x = 100 / joint_mean_pct(variant)",
+    "inputs": [
+      "results/joint_per_variant.json::variants.bin_greedy.joint_mean",
+      "results/joint_per_variant.json::variants.bin_grid.joint_mean",
+      "results/joint_per_variant.json::variants.json_greedy.joint_mean"
+    ],
+    "value": {
+      "by_variant": {
+        "bin_greedy": 318.3699458771092,
+        "bin_grid": 309.50170225936245,
+        "json_greedy": 129.61762799740765
+      },
+      "min_x": 129.61762799740765,
+      "max_x": 318.3699458771092
+    },
+    "manifest_value": "129.6x-318.4x (json_greedy 129.6x; bin_greedy 318.4x)",
+    "note": "Arithmetic from the stored joint means; no separate measurement."
+  },
+  "implementation_envelope_at_measured_n": {
+    "formula": "max_variant(median_us at n) / min_variant(median_us at n)",
+    "inputs": [
+      "results/microbench_v2.json::agg.*.median_us"
+    ],
+    "assumptions": {
+      "n": [
+        1,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        300
+      ],
+      "variants": [
+        "json_greedy",
+        "bin_greedy",
+        "bin_grid"
+      ],
+      "statistic": "cross-session median (agg.*.median_us)"
+    },
+    "value": {
+      "by_n": {
+        "1": 3.0833333333333335,
+        "4": 2.546218487394958,
+        "8": 2.6616161616161618,
+        "16": 2.873529411764706,
+        "32": 2.5758323057953145,
+        "64": 2.44188984335523,
+        "128": 2.7685553000209073,
+        "300": 4.285995867111747
+      },
+      "min_x": 2.44188984335523,
+      "max_x": 4.285995867111747
+    },
+    "manifest_value": "2.44x-4.29x over the eight measured sizes (minimum at n=64, maximum at n=300)",
+    "note": "The 2.44-4.29x envelope quoted in Section 4.1."
+  },
+  "table_4_4_joint_link_pct": {
+    "formula": "u_link_pct = 100 * f * joint_sum * (r + h) / R_link",
+    "inputs": [
+      "results/nuscenes_joint.json::joint_sum.mean",
+      "results/nuscenes_joint.json::joint_sum.p99",
+      "results/nuscenes_joint.json::joint_sum.max",
+      "results/wire_bytes.json::link",
+      "results/wire_bytes.json::envelope_bytes"
+    ],
+    "assumptions": {
+      "frame_rate_hz": 30.0,
+      "record_bytes": [
+        32,
+        192
+      ],
+      "joint_sum_is_across_six_cameras": true
+    },
+    "value": {
+      "R-mean": {
+        "joint_sum_per_keyframe": 37.22,
+        "32": 0.476416,
+        "192": 2.0644693333333333
+      },
+      "R-p99": {
+        "joint_sum_per_keyframe": 117.0,
+        "32": 1.4976,
+        "192": 6.4896
+      },
+      "R-max": {
+        "joint_sum_per_keyframe": 179,
+        "32": 2.2912,
+        "192": 9.928533333333334
+      }
+    },
+    "paper_reported": {
+      "R-mean": {
+        "32": 0.5,
+        "192": 2.1
+      },
+      "R-p99": {
+        "32": 1.5,
+        "192": 6.5
+      },
+      "R-max": {
+        "32": 2.3,
+        "192": 9.9
+      }
+    },
+    "paper_alignment": {
+      "cells": {
+        "R-mean": {
+          "32": {
+            "paper": 0.5,
+            "computed": 0.476416,
+            "abs_diff": 0.023583999999999994,
+            "tolerance": 0.05,
+            "passes": true
+          },
+          "192": {
+            "paper": 2.1,
+            "computed": 2.0644693333333333,
+            "abs_diff": 0.03553066666666682,
+            "tolerance": 0.05,
+            "passes": true
+          }
+        },
+        "R-p99": {
+          "32": {
+            "paper": 1.5,
+            "computed": 1.4976,
+            "abs_diff": 0.0023999999999999577,
+            "tolerance": 0.05,
+            "passes": true
+          },
+          "192": {
+            "paper": 6.5,
+            "computed": 6.4896,
+            "abs_diff": 0.010399999999999743,
+            "tolerance": 0.05,
+            "passes": true
+          }
+        },
+        "R-max": {
+          "32": {
+            "paper": 2.3,
+            "computed": 2.2912,
+            "abs_diff": 0.008799999999999919,
+            "tolerance": 0.05,
+            "passes": true
+          },
+          "192": {
+            "paper": 9.9,
+            "computed": 9.928533333333334,
+            "abs_diff": 0.028533333333333744,
+            "tolerance": 0.05,
+            "passes": true
+          }
+        }
+      },
+      "max_abs_diff": 0.03553066666666682,
+      "tolerance": 0.05,
+      "passes": true
+    },
+    "manifest_value": "R-mean (37.2): 0.5% / 2.1%; R-p99 (117): 1.5% / 6.5%; R-max (179): 2.3% / 9.9% (32 B / 192 B)",
+    "note": "Observed joint rows use the joint object sum per keyframe (117 / 179 across six cameras), NOT the capacity_map single-camera proxy rows at n=30/77."
+  }
+}

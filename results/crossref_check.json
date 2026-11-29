@@ -1,35 +1,18 @@
 {
- "10.1109/TNET.2021.3106937": {
-  "title": "Adaptive Configuration Selection and Bandwidth Allocation for Edge-Based Video Analytics",
+ "10.1145/3447993.3483274": {
+  "title": "Flexible high-resolution object detection on edge devices with tunable latency",
   "authors": [
-   "Sheng Zhang",
-   "Can Wang",
-   "Yibo Jin",
-   "Jie Wu",
-   "Zhuzhong Qian",
-   "Mingjun Xiao",
-   "Sanglu Lu"
+   "Shiqi Jiang",
+   "Zhiqi Lin",
+   "Yuanchun Li",
+   "Yuanchao Shu",
+   "Yunxin Liu"
   ],
-  "venue": "IEEE/ACM Transactions on Networking",
-  "volume": "30",
-  "issue": "1",
-  "page": "285-298",
-  "year": 2022
- },
- "10.1145/3230543.3230574": {
-  "title": "Chameleon",
-  "authors": [
-   "Junchen Jiang",
-   "Ganesh Ananthanarayanan",
-   "Peter Bodik",
-   "Siddhartha Sen",
-   "Ion Stoica"
-  ],
-  "venue": "Proceedings of the 2018 Conference of the ACM Special Interest Group on Data Communication",
+  "venue": "Proceedings of the 27th Annual International Conference on Mobile Computing and Networking",
   "volume": null,
   "issue": null,
-  "page": "253-266",
-  "year": 2018
+  "page": "559-572",
+  "year": 2021
  },
  "10.1145/3387514.3405874": {
   "title": "Reducto",
@@ -47,20 +30,124 @@
   "page": "359-376",
   "year": 2020
  },
- "10.1145/3447993.3483274": {
-  "title": "Flexible high-resolution object detection on edge devices with tunable latency",
+ "10.1145/3230543.3230574": {
+  "title": "Chameleon",
   "authors": [
-   "Shiqi Jiang",
-   "Zhiqi Lin",
-   "Yuanchun Li",
-   "Yuanchao Shu",
-   "Yunxin Liu"
+   "Junchen Jiang",
+   "Ganesh Ananthanarayanan",
+   "Peter Bodik",
+   "Siddhartha Sen",
+   "Ion Stoica"
   ],
-  "venue": "Proceedings of the 27th Annual International Conference on Mobile Computing and Networking",
+  "venue": "Proceedings of the 2018 Conference of the ACM Special Interest Group on Data Communication",
   "volume": null,
   "issue": null,
-  "page": "559-572",
-  "year": 2021
+  "page": "253-266",
+  "year": 2018
+ },
+ "10.1145/3767308.3836001": {
+  "title": "DenseScout: Algorithm-System Co-design for Budgeted Tiny Object Selection on Edge Platforms",
+  "authors": [
+   "Zhouzhi Xiong",
+   "Zimo Zeng",
+   "Yi Chen",
+   "Shuqi Xu",
+   "Yunfeng Yan",
+   "Donglian Qi"
+  ],
+  "venue": "Proceedings of the 34th ACM International Conference on Multimedia",
+  "volume": null,
+  "issue": null,
+  "page": "12377-12385",
+  "year": 2026
+ },
+ "10.1109/TNET.2021.3106937": {
+  "title": "Adaptive Configuration Selection and Bandwidth Allocation for Edge-Based Video Analytics",
+  "authors": [
+   "Sheng Zhang",
+   "Can Wang",
+   "Yibo Jin",
+   "Jie Wu",
+   "Zhuzhong Qian",
+   "Mingjun Xiao",
+   "Sanglu Lu"
+  ],
+  "venue": "IEEE/ACM Transactions on Networking",
+  "volume": "30",
+  "issue": "1",
+  "page": "285-298",
+  "year": 2022
+ },
+ "10.1145/3715133": {
+  "title": "RA-MOSAIC : Resource Adaptive Edge AI Optimization over Spatially Multiplexed Video Streams",
+  "authors": [
+   "Ila Gokarn",
+   "Yigong Hu",
+   "Tarek Abdelzaher",
+   "Archan Misra"
+  ],
+  "venue": "ACM Transactions on Multimedia Computing, Communications, and Applications",
+  "volume": "21",
+  "issue": "9",
+  "page": "1-25",
+  "year": 2025
+ },
+ "10.1109/ICC52391.2025.11161618": {
+  "title": "Accelerating Real-Time Multi-View Edge Video Analytics with Spatial-Temporal Correlation",
+  "authors": [
+   "Jiachen Sun",
+   "Nan Wang",
+   "Yinglei Teng"
+  ],
+  "venue": "ICC 2025 - IEEE International Conference on Communications",
+  "volume": null,
+  "issue": null,
+  "page": "850-855",
+  "year": 2025
+ },
+ "10.1109/SEC.2018.00016": {
+  "title": "VideoEdge: Processing Camera Streams using Hierarchical Clusters",
+  "authors": [
+   "Chien-Chun Hung",
+   "Ganesh Ananthanarayanan",
+   "Peter Bodik",
+   "Leana Golubchik",
+   "Minlan Yu",
+   "Paramvir Bahl",
+   "Matthai Philipose"
+  ],
+  "venue": "2018 IEEE/ACM Symposium on Edge Computing (SEC)",
+  "volume": null,
+  "issue": null,
+  "page": "115-131",
+  "year": 2018
+ },
+ "10.1109/TMC.2024.3459409": {
+  "title": "Argus: Enabling Cross-Camera Collaboration for Video Analytics on Distributed Smart Cameras",
+  "authors": [
+   "Juheon Yi",
+   "Utku Günay Acer",
+   "Fahim Kawsar",
+   "Chulhong Min"
+  ],
+  "venue": "IEEE Transactions on Mobile Computing",
+  "volume": "24",
+  "issue": "1",
+  "page": "117-134",
+  "year": 2025
+ },
+ "10.1109/ACCESS.2024.3355815": {
+  "title": "Edge Computing Resource Management for Cross-Camera Video Analytics: Workload and Model Adaptation",
+  "authors": [
+   "Huan-Ting Chen",
+   "Yao Chiang",
+   "Hung-Yu Wei"
+  ],
+  "venue": "IEEE Access",
+  "volume": "12",
+  "issue": null,
+  "page": "12098-12109",
+  "year": 2024
  },
  "10.1109/WACV61041.2025.00599": {
   "title": "Bandwidth-Efficient Communication Modelling for Autonomous Vehicle Collaborative Perception",

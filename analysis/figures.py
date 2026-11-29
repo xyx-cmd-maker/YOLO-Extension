@@ -1,137 +1,233 @@
-﻿"""figures.py — 从 results/*.json 生成论文图（英文标签，避免缺字库）。
+"""figures.py — publication figures for the gateway-capacity paper.
 
-输出： results/figures/fig1_link_util.png
-      results/figures/fig2_binding_frontier.png
-      results/figures/fig3_phase_effect.png
-      results/figures/fig4_truncation.png
+Rebuilt 2026-11-29 around a single visual language (analysis/figstyle.py):
+Okabe--Ito palette, fixed colour/marker per implementation, no in-figure
+titles (the paper caption carries them), 8 pt serif body, 7 pt ticks,
+light value-axis grid, 600 dpi PNG + vector PDF.
+
+Outputs (results/figures/):
+    fig1_link_util           per-camera capacity vs record size, 3/6/12 cameras
+    fig2_binding_frontier    receiver load vs objects per camera, 3 variants
+    fig3_phase_effect        p99 / frame period, aligned vs staggered
+    fig4_truncation          W4 utilisation and p99 vs per-camera cap
+    fig5_real_density        nuScenes counts + assumed-cost sweep
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import figstyle as fs  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
 RES = os.path.join(ROOT, "results")
 FIG = os.path.join(RES, "figures")
 os.makedirs(FIG, exist_ok=True)
+
+fs.apply()
 
 with open(os.path.join(RES, "capacity_map.json"), encoding="utf-8") as f:
     cap = json.load(f)
 with open(os.path.join(RES, "gateway_sim.json"), encoding="utf-8") as f:
     sim = json.load(f)
 
-WORKLOADS = list(cap["workloads"].keys())
-SHORT = [w.split()[0] for w in WORKLOADS]
 
-# --- 出版样式（scientific-visualization：无衬线、≥7 pt、色盲友好、300 dpi + 矢量） ---
-plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
-    "font.size": 8,
-    "axes.labelsize": 9,
-    "axes.titlesize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 7.5,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-})
-# Okabe-Ito 子集（色盲安全）
-C_BLUE, C_ORANGE, C_GREEN, C_RED, C_GREY = "#0072B2", "#E69F00", "#009E73", "#D55E00", "#666666"
-
-
-def _save(fig, name: str, dpi: int = 300) -> None:
-    """PNG（300 dpi）+ PDF（矢量），供投稿与审阅各取所需。"""
-    fig.savefig(os.path.join(FIG, name + ".png"), dpi=dpi)
-    fig.savefig(os.path.join(FIG, name + ".pdf"))
-    plt.close(fig)
+def _log_minor() -> LogLocator:
+    return LogLocator(base=10.0, subs=np.arange(2, 10), numticks=100)
 
 
 def fig1_link_util() -> None:
-    """100BASE-T1 上的链路占用：32 B vs 192 B。
+    """Capacity frontier: objects per camera against per-record bytes.
 
-    2026-11-29 重画：旧版是 5 种链路 × 8 工况的 log10 热图，标题写 "red = binding"
-    但色标并不以 100% 为中心，且只有 32 B——无法支撑 §4.3「首个瓶颈随记录长度切换」。
-    现只画 100BASE-T1 的两条记录长度，并把 100% 画成参考线。
+    Two budgets on one axis, as the caption and Sec. 4.3 require.  The link
+    admits
+
+        n_link(r) = R_link / (N_cam * f * (r + 16)),
+
+    where R_link is the 100BASE-T1 *effective payload* rate.  The
+    wire_bytes.json string is explicit that 11.25 MB/s already includes the
+    0.90 efficiency factor, so applying 0.90 again would give 1172 instead
+    of the paper's 1302 at six cameras and 32 B.
+
+    The receiver threshold does not depend on the record size, so it is a
+    horizontal line.  capacity_map.json stores the baseline (json_greedy)
+    threshold per camera count; the bin_greedy threshold is inverted from
+    service_model.json with the same piecewise-linear rule and matches
+    Table 4.2.  Both twelve-camera thresholds are drawn; the six-camera
+    baseline value is printed for the record but not drawn, because a
+    full-width six-camera line would cross the twelve-camera curve at
+    r ~ 103 B, an intersection that pairs nothing.
     """
-    u32 = [cap["workloads"][w]["link_util"]["32"]["100BASE-T1"] * 100 for w in WORKLOADS]
-    u192 = [cap["workloads"][w]["link_util"]["192"]["100BASE-T1"] * 100 for w in WORKLOADS]
-    xs = np.arange(len(WORKLOADS))
-    w = 0.38
-    fig, ax = plt.subplots(figsize=(7.0, 3.4))
-    b1 = ax.bar(xs - w / 2, u32, w, label="32 B records", color=C_BLUE)
-    b2 = ax.bar(xs + w / 2, u192, w, label="192 B records", color=C_ORANGE)
+    with open(os.path.join(RES, "wire_bytes.json"), encoding="utf-8") as f:
+        wb = json.load(f)
+    with open(os.path.join(RES, "service_model.json"), encoding="utf-8") as f:
+        sm = json.load(f)
+    m = re.search(r"([0-9.]+)\s*MB/s", wb["link"])
+    if m is None:
+        raise ValueError(f"no MB/s rate in wire_bytes.json: {wb['link']!r}")
+    r_link = float(m.group(1)) * 1e6      # B/s, already 90 % of line rate
+    envelope = 16.0
+    hz = 30.0
+
+    # receiver thresholds: identical across record lengths, one per N_cam
+    recv = {}
+    for w, v in cap["workloads"].items():
+        values = [v["receiver"][k]["saturation_n"] for k in v["receiver"]]
+        assert all(x == values[0] for x in values), (w, values)
+        if values[0] is None:
+            continue
+        key = (int(v["n_cam"]), float(v["hz"]))
+        if key in recv:
+            assert abs(recv[key] - values[0]) < 1e-9, (w, key, recv[key], values[0])
+        recv[key] = values[0]
+    thr6, thr12 = recv[(6, 30)], recv[(12, 30)]
+
+    r = np.linspace(32.0, 192.0, 241)
+    cams = ((3, fs.SKY, (0, (1.0, 1.4))),
+            (6, fs.BLUE, (0, (5.0, 2.0))),
+            (12, fs.BLUE_DARK, "-"))
+    caps = {(n, rr): r_link / (n * hz * (rr + envelope))
+            for n in (3, 6, 12) for rr in (32.0, 192.0)}
+    cam_color = {3: fs.SKY, 6: fs.BLUE, 12: fs.BLUE_DARK}
+
+    fig, ax = plt.subplots(figsize=(fs.COL1, 2.00), layout="constrained")
+    for n, color, ls in cams:
+        ax.plot(r, r_link / (n * hz * (r + envelope)), color=color, ls=ls,
+                lw=0.9, label=f"{n} cameras", zorder=3)
+
+    # endpoint markers, with only the two caps named in the caption
+    for n in (6, 12):
+        for rr in (32.0, 192.0):
+            ax.plot([rr], [caps[(n, rr)]], marker="o", ms=2.8,
+                    color=cam_color[n], ls="none", zorder=4)
+    ax.text(33.5, caps[(6, 32.0)] * 1.035, f"{caps[(6, 32.0)]:.0f}",
+            ha="left", va="bottom", fontsize=6.2, color=fs.BLUE)
+    ax.text(190.5, caps[(12, 192.0)] * 0.968, f"{caps[(12, 192.0)]:.0f}",
+            ha="right", va="top", fontsize=6.2, color=fs.BLUE_DARK)
+
+    # Two twelve-camera receiver thresholds: json_greedy from capacity_map,
+    # bin_greedy inverted from the measured curve in service_model with the
+    # paper's piecewise-linear rule (no extrapolation; budget 1/(N f)).
+    budget_12 = 1e6 / (12 * hz)
+
+    def _invert(cv, budget):
+        n = np.asarray(cv["n"], dtype=float)
+        us = np.asarray(cv["us"], dtype=float)
+        if budget > us[-1]:
+            return None
+        i = int(np.searchsorted(us, budget))
+        return float(n[i - 1] + (budget - us[i - 1])
+                     * (n[i] - n[i - 1]) / (us[i] - us[i - 1]))
+
+    thr_bin = _invert(sm["bracket"]["curves"]["bin_greedy"], budget_12)
+    assert thr_bin is not None and abs(thr_bin - 199.8) < 0.1, thr_bin
+    assert abs(_invert(sm["bracket"]["curves"]["json_greedy"], budget_12)
+               - thr12) < 1e-6
+
+    ax.axhline(thr12, color=fs.VERMILION, ls="-", lw=0.8, zorder=2,
+               label="receiver 12 cam, json")
+    ax.axhline(thr_bin, color=fs.VERMILION, ls=(0, (4, 2)), lw=0.8, zorder=2,
+               label="receiver 12 cam, bin")
+
+    # both switch points on the twelve-camera link curve; no extra label at
+    # single-column width (the caption and Sec. 4.3 give 140.4 / 163.4 B)
+    r_json = r_link / (12 * hz * thr12) - envelope
+    r_bin = r_link / (12 * hz * thr_bin) - envelope
+    for rr, thr in ((r_bin, thr_bin), (r_json, thr12)):
+        ax.plot([rr], [thr], marker="o", ms=3.6, mfc="white", mec=fs.DARK,
+                mew=0.8, ls="none", zorder=6)
+
     ax.set_yscale("log")
-    ax.set_ylim(0.1, 400)
-    ax.axvline(4.5, color=C_GREY, ls=":", lw=0.8)
-    ax.text(2.2, 260, "synthetic envelope", ha="center", fontsize=7, color=C_GREY)
-    ax.text(6.2, 260, "observed density", ha="center", fontsize=7, color=C_GREY)
-    ax.axhline(100, color=C_GREY, ls="--", lw=1)
-    ax.text(len(WORKLOADS) - 0.4, 110, "capacity (100%)", ha="right", va="bottom",
-            fontsize=7, color=C_GREY)
-    for bars in (b1, b2):
-        for r in bars:
-            h = r.get_height()
-            ax.text(r.get_x() + r.get_width() / 2, h * 1.12, f"{h:.3g}",
-                    ha="center", va="bottom", fontsize=6)
-    ax.set_xticks(xs)
-    ax.set_xticklabels(SHORT, fontsize=8)
-    ax.set_ylabel("link utilization (%, log)")
-    ax.set_title("Payload load on 100BASE-T1 for the eight workloads", fontsize=9)
-    ax.legend(frameon=False, loc="upper left")
-    fig.tight_layout()
-    _save(fig, "fig1_link_util")
+    ax.set_xlim(29, 196)
+    ax.set_ylim(120, 3400)
+    ax.set_xticks([32, 64, 96, 128, 160, 192])
+    ax.xaxis.set_minor_locator(MultipleLocator(16))
+    ax.set_yticks([250, 500, 1000, 2000, 3000])
+    ax.set_yticklabels(["250", "500", "1000", "2000", "3000"])
+    ax.set_xlabel(r"record size $r$ (bytes)")
+    ax.set_ylabel("objects per camera (capacity)")
+    fs.grid(ax, axis="y")
+    ax.legend(loc="upper right", fontsize=6.5, labelspacing=0.18,
+              handlelength=1.4, handletextpad=0.35, borderaxespad=0.15)
+    fs.save(fig, os.path.join(FIG, "fig1_link_util"))
+
+    print(f"fig1 R_link={r_link / 1e6:.2f} MB/s (no extra 0.90)")
+    for n in (3, 6, 12):
+        print(f"  {n:2d} cams  r=32: {caps[(n, 32.0)]:7.2f}   "
+              f"r=192: {caps[(n, 192.0)]:7.2f}")
+    print(f"  receiver thresholds: 6 cams {thr6:.3f}, "
+          f"12 cams json {thr12:.3f}, bin_greedy {thr_bin:.3f}")
+    print(f"  switches (12 cams): json r={r_json:.2f} B, "
+          f"bin_greedy r={r_bin:.2f} B")
 
 
 def fig2_frontier() -> None:
-    """容量前沿：6 相机 / 30 Hz / 1 核下，接收端负载随每相机对象数变化。
+    """Receiver load at six cameras / 30 Hz / one core for the three variants.
 
-    2026-11-29 重设计：log-log 折线 + 100% 上限线 + 实测密度竖线 + 交点标注。
-    直接回答"在哪个 n 上 bind"，而不是让读者自己用 c* 做除法。
+    Log--log curves with the measured knots marked; the density band is a
+    very faint fill rather than a block of colour.
     """
-    sm = json.load(open(os.path.join(RES, "service_model.json"), encoding="utf-8"))
+    with open(os.path.join(RES, "service_model.json"), encoding="utf-8") as f:
+        sm = json.load(f)
     curves = sm["bracket"]["curves"]
     ns = np.arange(1, 301)
-    styles = {"json_greedy": ("-", C_RED, "json+greedy (baseline)"),
-              "bin_greedy": ("--", C_ORANGE, "bin+greedy"),
-              "bin_grid": ("-.", C_GREEN, "bin+grid")}
-    fig, ax = plt.subplots(figsize=(6.4, 3.7))
-    for v, cv in curves.items():
-        ls, col, lab = styles[v]
+
+    fig, ax = plt.subplots(figsize=(fs.COL1, 2.00), layout="constrained")
+    ax.axvspan(0.9, 77, color=fs.SKY, alpha=0.05, lw=0, zorder=0)
+    ax.axvline(77, color=fs.SKY, lw=0.75, ls=(0, (2, 2)), zorder=1)
+
+    for v in ("json_greedy", "bin_greedy", "bin_grid"):
+        cv = curves[v]
+        st = fs.IMPL[v]
         S = np.interp(ns, cv["n"], cv["us"])
-        ax.plot(ns, 6 * 30 * S * 1e-6 * 100, ls, color=col, lw=1.7, label=lab)
+        ax.plot(ns, 6 * 30 * S * 1e-6 * 100, color=st["color"], ls=st["ls"],
+                lw=0.9, label=v, zorder=3)
+        ax.plot(cv["n"], 6 * 30 * np.asarray(cv["us"]) * 1e-6 * 100,
+                ls="none", marker=st["marker"], ms=3.0, color=st["color"],
+                zorder=4)
+
+    ax.axhline(100, color=fs.DARK, ls=(0, (4, 2)), lw=0.75, zorder=2)
+    ax.text(1.05, 112, "one core", fontsize=6.2, va="bottom", color=fs.DARK)
+    ax.text(65, 170, r"$n \leq 77$ observed", fontsize=6.2, va="center",
+            ha="right", color=fs.DARK)
+
+    # baseline capacity threshold, inverted from the measured curve
+    ax.plot([262.4], [100], marker="o", ms=3.6, mfc="white",
+            mec=fs.VERMILION, mew=0.9, ls="none", zorder=6)
+    ax.annotate("262", xy=(262.4, 100), xytext=(262.4, 128),
+                ha="center", va="bottom", fontsize=6.2, color=fs.VERMILION)
+
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.axvspan(1, 77, color=C_BLUE, alpha=0.07, lw=0)
-    ax.axhline(100, color="black", ls=":", lw=1)
-    ax.text(1.08, 122, "capacity (one core)", fontsize=7.5)
-    ax.text(8.5, 2100, "observed density ($n\\leq$ 77)", fontsize=7, color=C_BLUE)
-    ax.plot([262.4], [100], "o", color=C_RED, ms=7, mfc="white", mew=1.5, zorder=5)
-    ax.annotate("262", xy=(262.4, 100), xytext=(300, 150), fontsize=7.5, color=C_RED,
-                ha="center", va="bottom")
-    ax.text(1.08, 4.5, "at $n$ = 300:  bin+greedy 99.7% (unresolved),  bin+grid 28%",
-            fontsize=6.5, color=C_GREY)
-    ax.set_xlim(1, 340)
-    ax.set_ylim(0.05, 4000)
-    ax.set_xlabel("objects per camera per frame, $n$")
-    ax.set_ylabel("receiver load (% of one core, log)")
-    ax.set_title("Six cameras at 30 Hz: receiver load against object count", fontsize=9)
-    ax.legend(frameon=False, loc="lower right")
-    fig.tight_layout()
-    _save(fig, "fig2_binding_frontier")
+    ax.set_xlim(0.9, 330)
+    ax.set_ylim(0.05, 320)
+    ax.xaxis.set_minor_locator(_log_minor())
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel(r"objects per camera per frame, $n$")
+    ax.set_ylabel("receiver load (% of one core)")
+    fs.grid(ax, axis="y")
+    ax.legend(loc="lower right", fontsize=6.5, labelspacing=0.18,
+              handlelength=1.4, handletextpad=0.35, borderaxespad=0.15)
+    fs.save(fig, os.path.join(FIG, "fig2_binding_frontier"))
 
 
 def fig3_phase_effect() -> None:
-    """相位对齐 vs 错开：p99 延迟按帧周期归一化，1.0 = 期限。
+    """p99 latency normalised by the frame period, aligned vs staggered.
 
-    2026-11-29 重画：旧版画 p50（毫秒），而期限是尾事件——W3 的 3.4% 错过在 p50 上
-    根本看不见，等于用中位数图冒充尾部证据。现改为 p99/帧周期，并把 1.0 画成期限线。
+    Dumbbells rather than bars: the shift produced by staggering is the
+    message, and the deadline is a single line.
     """
     runs = sim["runs"]
     keys = []
@@ -139,107 +235,169 @@ def fig3_phase_effect() -> None:
         k = (r["workload"], r["record_bytes"])
         if k not in keys:
             keys.append(k)
-    labels, pa, ps, ma, ms = [], [], [], [], []
+    rows = []
     for (w, rb) in keys:
-        a = next(r for r in runs if r["workload"] == w and r["record_bytes"] == rb and r["phase"] == "aligned")
-        s = next(r for r in runs if r["workload"] == w and r["record_bytes"] == rb and r["phase"] == "staggered")
+        a = next(r for r in runs if r["workload"] == w
+                 and r["record_bytes"] == rb and r["phase"] == "aligned")
+        s = next(r for r in runs if r["workload"] == w
+                 and r["record_bytes"] == rb and r["phase"] == "staggered")
         if max(a["recv_util"], s["recv_util"]) >= 1.0:
-            continue  # 饱和工况另图讨论（W4 两种相位都是 100% 错过）
+            continue          # saturated: discussed in fig4, not here
         if max(a["recv_util"], s["recv_util"]) < 0.10:
-            continue  # 负载 <10% 时 p99/T 近 0，画进来只会稀释对比
-        labels.append(f"{w.split()[0]}\n{rb} B")
-        pa.append(a["lat_p99_ms"] / a["frame_period_ms"])
-        ps.append(s["lat_p99_ms"] / s["frame_period_ms"])
-        ma.append(a["deadline_miss_frac"] * 100)
-        ms.append(s["deadline_miss_frac"] * 100)
-    xs = np.arange(len(labels))
-    w = 0.38
-    fig, ax = plt.subplots(figsize=(7.2, 3.5))
-    ba = ax.bar(xs - w / 2, pa, w, label="phase-aligned", color=C_RED)
-    bs = ax.bar(xs + w / 2, ps, w, label="phase-staggered", color=C_BLUE)
-    ax.axhline(1.0, color=C_GREY, ls="--", lw=1)
-    ax.text(-0.45, 1.03, "frame deadline", ha="left", va="bottom",
-            fontsize=7, color=C_GREY)
-    for bars, miss in ((ba, ma), (bs, ms)):
-        for r, mv in zip(bars, miss):
-            top = max(r.get_height(), 0.02)
-            txt = f"{mv:.1f}% missed" if mv > 0 else "0%"
-            ax.text(r.get_x() + r.get_width() / 2, top * 1.06, txt, ha="center",
-                    va="bottom", fontsize=6,
-                    color=C_ORANGE if mv > 0 else C_GREY)
-    ax.set_xticks(xs)
-    ax.set_xticklabels(labels, fontsize=7.5)
-    ax.set_ylabel("p99 latency / frame period")
-    ax.set_ylim(0, max(pa + ps) * 1.35)
-    ax.set_title("Phase staggering removes deadline misses below receiver saturation", fontsize=9)
-    ax.legend(frameon=False, loc="upper left")
-    fig.tight_layout()
-    _save(fig, "fig3_phase_effect")
+            continue          # p99/T ~ 0 at very light load
+        rows.append((f"{w.split()[0]}, {rb} B",
+                     a["lat_p99_ms"] / a["frame_period_ms"],
+                     s["lat_p99_ms"] / s["frame_period_ms"],
+                     a["deadline_miss_frac"] * 100))
+    rows.sort(key=lambda r: r[1], reverse=True)
+
+    y = np.arange(len(rows))[::-1]
+    fig, ax = plt.subplots(figsize=(fs.COL2, 2.95), layout="constrained")
+    for yv, (_, al, st, _miss) in zip(y, rows):
+        ax.plot([st, al], [yv, yv], color="#CFCFCF", lw=1.4, zorder=1,
+                solid_capstyle="round")
+    ax.plot([r[1] for r in rows], y, ls="none", marker="o", ms=5.0,
+            color=fs.VERMILION, zorder=3)
+    ax.plot([r[2] for r in rows], y, ls="none", marker="o", ms=5.0,
+            mfc="white", mec=fs.DARK, mew=1.0, zorder=3)
+
+    ax.axvline(1.0, color=fs.DARK, ls=(0, (4, 2)), lw=0.8, zorder=0)
+    for yv, (_, al, _st, miss) in zip(y, rows):
+        if miss > 0:
+            ax.text(al, yv + 0.20, f"{miss:.1f}% missed", ha="center",
+                    va="bottom", fontsize=6.3, color=fs.VERMILION)
+
+    handles = [
+        Line2D([], [], ls="none", marker="o", ms=4.6, color=fs.VERMILION,
+               label="phase-aligned"),
+        Line2D([], [], ls="none", marker="o", ms=4.6, mfc="white",
+               mec=fs.DARK, mew=1.0, label="phase-staggered"),
+        Line2D([], [], ls=(0, (4, 2)), color=fs.DARK, lw=0.8,
+               label="frame deadline (1.0)"),
+    ]
+    ax.legend(handles=handles, loc="lower right")
+
+    ax.set_yticks(y)
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlim(0, 1.62)
+    ax.set_ylim(-0.35, 3.95)
+    ax.set_xticks(np.arange(0, 1.5, 0.2))
+    ax.set_xlabel("p99 latency / frame period")
+    fs.grid(ax, axis="x", alpha=0.18)
+    fs.save(fig, os.path.join(FIG, "fig3_phase_effect"))
+    for yv, r in zip(y, rows):
+        print(f"fig3 {r[0]:12s} aligned={r[1]:.3f} staggered={r[2]:.3f} "
+              f"miss={r[3]:.1f}%")
 
 
 def fig4_truncation() -> None:
+    """W4: receiver utilisation and p99 latency against the per-camera cap.
+
+    Two stacked-in-parallel panels share the cap axis, so the 100 % crossing
+    and the latency cliff can be read against the same q* rule.  The
+    infeasible side is a very faint wash, not a grey block.
+    """
     tr = [r for r in sim["truncation"] if r["workload"].startswith("W4")]
     if not tr:
         return
     tr.sort(key=lambda r: r["cap"])
-    caps = [r["cap"] for r in tr]
-    util = [r["recv_util"] * 100 for r in tr]
-    p99 = [r["lat_p99_ms"] for r in tr]
-    fig, ax1 = plt.subplots(figsize=(6.4, 3.4))
-    ax1.plot(caps, util, "o-", color=C_BLUE, label="receiver utilization")
-    ax1.axhline(100, color=C_GREY, ls="--", lw=1)
-    # 解析反解值（不是从扫描点插值出来的）：S(q*)=1/(N f)
-    q_star = 174.2
-    ax1.axvline(q_star, color=C_RED, ls=":", lw=1)
-    ax1.text(q_star + 4, ax1.get_ylim()[1] * 0.55,
-             f"$q^\\ast$ = {q_star:.0f}\n(inverted from the measured curve)",
-             fontsize=7, color=C_RED)
-    ax1.set_xlabel("per-camera object cap $q$ (records kept per frame)")
-    ax1.set_ylabel("receiver utilization (%)")
-    ax1.set_ylim(0, max(util) * 1.08)
-    ax2 = ax1.twinx()
-    ax2.plot(caps, p99, "s--", color=C_ORANGE, label="p99 latency")
-    ax2.set_yscale("log")
-    ax2.set_ylabel("p99 latency (ms, log)")
-    ax2.spines["right"].set_visible(True)
-    ax1.set_title("W4 (12 cameras x 300 objects, 32 B): capping each camera at $q^\\ast$ reaches the capacity boundary",
-                  fontsize=9)
-    fig.tight_layout()
-    _save(fig, "fig4_truncation")
+    caps = np.array([r["cap"] for r in tr], dtype=float)
+    util = np.array([r["recv_util"] for r in tr]) * 100.0
+    p99 = np.array([r["lat_p99_ms"] for r in tr])
+    deadline = tr[0]["frame_period_ms"]
+    q_star = 174.2                      # analytic inversion, as in the old plot
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(fs.COL2, 3.20), layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.10)
+
+    ax1.axhspan(100, 225, color=fs.VERMILION, alpha=0.05, lw=0, zorder=0)
+    ax1.plot(caps, util, "-o", color=fs.VERMILION, lw=1.2, ms=4.0, zorder=3)
+    ax1.axhline(100, color=fs.DARK, ls=(0, (4, 2)), lw=0.8, zorder=2)
+    ax1.axvline(q_star, color=fs.DARK, ls=(0, (2, 2)), lw=0.8, zorder=1)
+    ax1.text(18, 104, "capacity (100 %)", fontsize=6.2, color=fs.DARK,
+             va="bottom")
+    ax1.text(q_star - 6, 150, r"$q^\ast$ = 174", fontsize=6.4, color=fs.DARK,
+             va="center", ha="right")
+    ax1.set_xlim(0, 320)
+    ax1.set_ylim(0, 225)
+    ax1.set_xticks(np.arange(0, 301, 50))
+    ax1.set_yticks(np.arange(0, 201, 50))
+    ax1.set_xlabel(r"per-camera object cap $q$")
+    ax1.set_ylabel("receiver utilisation (%)")
+    fs.grid(ax1, axis="y")
+
+    ax2.semilogy(caps, p99, "-s", color=fs.VERMILION, lw=1.2, ms=3.8,
+                 zorder=3)
+    ax2.axhline(deadline, color=fs.DARK, ls=(0, (4, 2)), lw=0.8, zorder=2)
+    ax2.axvline(q_star, color=fs.DARK, ls=(0, (2, 2)), lw=0.8, zorder=1)
+    ax2.text(18, deadline * 1.22, f"frame deadline ({deadline:.1f} ms)",
+             fontsize=6.2, color=fs.DARK, va="bottom")
+    ax2.set_xlim(0, 320)
+    ax2.set_ylim(0.1, 1e5)
+    ax2.set_xticks(np.arange(0, 301, 50))
+    ax2.set_xlabel(r"per-camera object cap $q$")
+    ax2.set_ylabel("p99 latency (ms)")
+    fs.grid(ax2, axis="y")
+
+    fs.tag(ax1, "(a)")
+    fs.tag(ax2, "(b)")
+    fs.save(fig, os.path.join(FIG, "fig4_truncation"))
+    print("fig4 q*=", q_star, "deadline=", deadline,
+          "util=", np.round(util, 2), "p99=", p99)
 
 
 def fig5_real_density() -> None:
-    """(a) 真实 nuScenes 目标数分布；(b) 假设每对象成本 c 的敏感性扫描。
-
-    2026-11-29 修订：(a) 改 log y 以显示尾部；(b) 扫描扩到 1000 us/对象，
-    使 binding 点（c ≈ 864 us，含 200 us/消息固定开销）真正出现在图上。
-    (b) 是**假设成本**扫描，不是实测曲线。
-    """
+    """(a) nuScenes per-camera counts; (b) assumed per-object cost sweep."""
     npz = os.path.join(RES, "nuscenes_counts.npz")
     if not os.path.exists(npz) or not sim.get("real_cost"):
         return
-    d = np.load(npz, allow_pickle=False)
-    counts = d["counts"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4))
-    ax1.hist(counts, bins=range(0, int(counts.max()) + 2), color=C_BLUE, alpha=0.9)
-    ax1.set_yscale("log")
-    ax1.set_xlabel("objects per camera per frame (nuScenes keyframes)")
-    ax1.set_ylabel("camera frames (log)")
-    ax1.set_title(f"mean {counts.mean():.1f}, p99 {np.percentile(counts, 99):.0f}, "
-                  f"max {counts.max():.0f}", fontsize=9)
-    ax1.grid(alpha=0.3, axis="y")
+    counts = np.load(npz, allow_pickle=False)["counts"]
+    mean = float(counts.mean())
+    p99 = float(np.percentile(counts, 99))
+    cmax = int(counts.max())
 
-    cs = [r["c_us"] for r in sim["real_cost"]]
-    util = [r["recv_util"] * 100 for r in sim["real_cost"]]
-    ax2.plot(cs, util, "o-", color=C_RED)
-    ax2.axhline(100, color=C_GREY, ls="--", lw=1)
-    ax2.text(cs[-1], 104, "capacity", ha="right", va="bottom", fontsize=7, color=C_GREY)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(fs.COL2, 3.20), layout="constrained",
+        gridspec_kw={"width_ratios": [1.08, 1.0]})
+    fig.get_layout_engine().set(w_pad=0.12)
+
+    ax1.hist(counts, bins=np.arange(0, cmax + 2), color=fs.SKY,
+             edgecolor="white", linewidth=0.2)
+    for x in (mean, p99, cmax):
+        ax1.axvline(x, color=fs.DARK, ls=(0, (3, 2)), lw=0.7, zorder=3)
+    for x, lab, side in ((mean, f"mean {mean:.1f}", "left"),
+                         (p99, f"p99 {p99:.0f}", "left"),
+                         (cmax, f"max {cmax:.0f}", "right")):
+        ax1.text(x + (0.7 if side == "left" else -0.7), 1.05e5, lab,
+                 fontsize=6.2, ha=side, va="bottom", color="#111111")
+    ax1.set_yscale("log")
+    ax1.set_xlim(-1, 83)
+    ax1.set_ylim(0.75, 3.0e5)
+    ax1.set_xticks(np.arange(0, 81, 20))
+    ax1.set_xlabel("objects per camera per frame")
+    ax1.set_ylabel("camera frames")
+    fs.grid(ax1, axis="y")
+
+    cs = np.array([r["c_us"] for r in sim["real_cost"]], dtype=float)
+    util = np.array([r["recv_util"] for r in sim["real_cost"]]) * 100.0
+    ax2.plot(cs, util, "-o", color=fs.MAGENTA, lw=1.2, ms=3.8, mfc="white",
+             mew=0.9, zorder=3)
+    ax2.axhline(100, color=fs.DARK, ls=(0, (4, 2)), lw=0.8, zorder=2)
+    ax2.text(cs[0] + 15, 104, "one core (100 %)", fontsize=6.2, color=fs.DARK,
+             va="bottom")
+    ax2.set_xlim(0, 1050)
+    ax2.set_ylim(0, 132)
+    ax2.set_xticks(np.arange(0, 1001, 200))
+    ax2.set_yticks(np.arange(0, 126, 25))
     ax2.set_xlabel(r"assumed per-object cost $c$ ($\mu$s)")
-    ax2.set_ylabel("receiver utilization (%)")
-    ax2.set_title("receiver binds at $c\\approx$864 $\\mu$s (observed mean density)", fontsize=9)
-    ax2.grid(alpha=0.3, axis="y")
-    fig.tight_layout()
-    _save(fig, "fig5_real_density")
+    ax2.set_ylabel("receiver load (% of one core)")
+    fs.grid(ax2, axis="y")
+
+    fs.tag(ax1, "(a)")
+    fs.tag(ax2, "(b)")
+    fs.save(fig, os.path.join(FIG, "fig5_real_density"))
+    print(f"fig5 counts mean={mean:.3f} p99={p99:.1f} max={cmax}")
 
 
 if __name__ == "__main__":
@@ -250,4 +408,4 @@ if __name__ == "__main__":
     fig5_real_density()
     for n in sorted(os.listdir(FIG)):
         p = os.path.join(FIG, n)
-        print(f"{n:32s} {os.path.getsize(p):8d} B")
+        print(f"{n:32s} {os.path.getsize(p):9d} B")

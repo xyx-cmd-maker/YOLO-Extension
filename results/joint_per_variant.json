@@ -1,7 +1,28 @@
 {
  "generated_by": "analysis/joint_per_variant.py",
+ "role": "sole producer of receiver-load numbers for joint_per_variant.json and nuscenes_joint.json",
  "note": "zero-object camera frames are charged the measured S(0), not S(1)",
- "source_matrix": "results/nuscenes_joint.npz (34,149 keyframes x 6 cameras, 850 scenes)",
+ "uniform_proxy": "6 * S(mean(M)) with the continuous mean; no rounding of the mean object count",
+ "inputs": {
+  "matrix": {
+   "path": "results/nuscenes_joint.npz",
+   "bytes": 1006327,
+   "mtime": "2026-11-29T14:12:08",
+   "sha256": "eec25bac1095b894ba4374856e37cf2d09b77a706b7044e4b809ea4a89121907"
+  },
+  "service_model": {
+   "path": "results/service_model.json",
+   "bytes": 4166,
+   "mtime": "2026-11-29T09:50:07",
+   "sha256": "04bb13da046dd3a25ac2d4bb817fff3ef26c923ff2d7bc4a6fd77cf1a59aeceb"
+  },
+  "empty_pilot": {
+   "path": "results/microbench_empty_pilot.json",
+   "bytes": 848,
+   "mtime": "2026-11-29T11:29:50",
+   "sha256": "cdaa7e30d63e59e639dfdd1739ee406a345ec8b98ecc0edd6ad0b77d3a6b7485"
+  }
+ },
  "per_camera_mean": 6.203432,
  "bootstrap_reps": 1000,
  "variants": {
@@ -56,5 +77,12 @@
    "uniform_proxy": 0.7675,
    "ratio_mean_over_uniform": 1.0053
   }
+ },
+ "implementation_mean_range": {
+  "note": "spans implementation-specific means; this is NOT a single 95% CI. Per-implementation CIs are in variants.<name>.joint_mean_ci",
+  "joint_mean_min": 0.3141,
+  "joint_mean_max": 0.7715,
+  "joint_p99_max_over_impl": 2.307,
+  "joint_max_over_impl": 3.703
  }
 }

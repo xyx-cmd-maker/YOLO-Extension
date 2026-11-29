@@ -1,9 +1,9 @@
 {
  "generated_by": "analysis/nuscenes_joint.py",
+ "matrix_source": "results/nuscenes_joint.npz (--from-npz)",
  "keyframes_used": 34149,
  "keyframes_with_all_six": 34149,
  "scenes": 850,
- "bootstrap_reps": 1000,
  "per_camera_mean": 6.203,
  "joint_sum": {
   "mean": 37.22,
@@ -19,6 +19,7 @@
   "max": 77
  },
  "receiver_load_pct": {
+  "computed_by": "analysis/joint_per_variant.py",
   "joint_mean": 0.7715,
   "joint_mean_ci": [
    0.7416,
@@ -33,7 +34,73 @@
   "uniform_proxy_at_mean": 0.7675,
   "ratio_joint_mean_over_uniform": 1.0053,
   "s0_us": 2.7,
-  "note": "recomputed 2026-11-29 with measured S(0); supersedes the earlier S(1) fallback"
+  "note": "zero-object frames charged the measured S(0); supersedes any earlier S(1) fallback"
  },
- "link_load_pct_32B": 0.476
+ "link_load_pct_32B": 0.476,
+ "field_owners": {
+  "keyframes_used": "analysis/nuscenes_joint.py",
+  "keyframes_with_all_six": "analysis/nuscenes_joint.py",
+  "scenes": "analysis/nuscenes_joint.py",
+  "joint_sum": "analysis/nuscenes_joint.py",
+  "joint_max_per_frame": "analysis/nuscenes_joint.py",
+  "link_load_pct_32B": "analysis/nuscenes_joint.py",
+  "receiver_load_pct": "analysis/joint_per_variant.py"
+ },
+ "receiver_load_by_variant": {
+  "bin_greedy": {
+   "s0_us": 2.1,
+   "joint_mean": 0.3141,
+   "joint_mean_ci": [
+    0.3036,
+    0.3244
+   ],
+   "joint_p99": 0.917,
+   "joint_p99_ci": [
+    0.81,
+    1.059
+   ],
+   "joint_max": 1.565,
+   "uniform_proxy": 0.3087,
+   "ratio_mean_over_uniform": 1.0174
+  },
+  "bin_grid": {
+   "s0_us": 2.1,
+   "joint_mean": 0.3231,
+   "joint_mean_ci": [
+    0.3109,
+    0.3346
+   ],
+   "joint_p99": 0.973,
+   "joint_p99_ci": [
+    0.894,
+    1.097
+   ],
+   "joint_max": 1.551,
+   "uniform_proxy": 0.3173,
+   "ratio_mean_over_uniform": 1.0181
+  },
+  "json_greedy": {
+   "s0_us": 2.7,
+   "joint_mean": 0.7715,
+   "joint_mean_ci": [
+    0.7416,
+    0.8015
+   ],
+   "joint_p99": 2.307,
+   "joint_p99_ci": [
+    2.088,
+    2.588
+   ],
+   "joint_max": 3.703,
+   "uniform_proxy": 0.7675,
+   "ratio_mean_over_uniform": 1.0053
+  }
+ },
+ "implementation_mean_range": {
+  "note": "spans implementation-specific means; this is NOT a single 95% CI. Per-implementation CIs are in variants.<name>.joint_mean_ci",
+  "joint_mean_min": 0.3141,
+  "joint_mean_max": 0.7715,
+  "joint_p99_max_over_impl": 2.307,
+  "joint_max_over_impl": 3.703
+ }
 }

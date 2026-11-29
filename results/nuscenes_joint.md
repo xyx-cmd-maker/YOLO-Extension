@@ -2,15 +2,11 @@
 
 - keyframes: 34149（六相机齐全 34149），scenes: 850
 - 单相机均值: 6.203
+- 矩阵来源: results/nuscenes_joint.npz (--from-npz)
 
 | 量 | mean | median | p90 | p99 | p99.9 | max |
 |---|---:|---:|---:|---:|---:|---:|
 | 联合 sum（六相机同帧对象总数） | 37.22 | 32.0 | 70.0 | 117.0 | 147.0 | 179 |
 
-| 接收端占用（%） | 值 | 95% CI（scene bootstrap） |
-|---|---:|---|
-| 联合 sum 的均值 | 0.811 | [0.783, 0.838] |
-| 联合 sum 的 p99 | 2.307 | [2.087, 2.601] |
-| 联合 sum 的最大帧 | 3.703 | — |
-| uniform 代理 6·S(mean) | 0.747 | — |
-| 比值 joint_mean / uniform | 1.0859 | — |
+接收端占用（receiver load）不在此表：它由 `analysis/joint_per_variant.py` 按实现逐条写入
+`results/joint_per_variant.md`，并回填本 JSON 的 `receiver_load_pct`。
