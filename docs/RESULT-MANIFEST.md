@@ -48,3 +48,16 @@ predate the renumbering and are kept so that the figures remain reproducible.
 | projection multiplicity audit | `results/projection_multiplicity_audit.json` | `views_per_annotation` |
 | 8-gram overlap with the JoI paper = 0 | `results/selfoverlap_joi.json` | `shared_8grams` |
 | citation metadata | `results/crossref_check.json` | per DOI |
+
+## Additional field-level mappings (added 2026-11-29, closes the manifest gap)
+
+| Claim | File | Field |
+|---|---|---|
+| 204,894 camera frames | `results/nuscenes_joint.json` | `keyframes_used` × 6 |
+| 1,271,046 in-image projections | `results/nuscenes_trace.json` | `totals.projections` |
+| 37,257 empty camera frames (18.18%) | `results/nuscenes_joint.npz` | `counts == 0`, over 204,894 |
+| link caps 1,302 / 651 / 300 / 150 | `results/capacity_map.json` | `link_caps` |
+| margin 130–320× at the mean density | derived: 100 / `joint_per_variant.json` `variants.*.joint_mean` | arithmetic, not stored |
+| 2.44–4.29× implementation envelope | `results/microbench_v2.json` | `agg.*.median_us` ratio, computed in `analysis/arm_vs_amd64.py` |
+| 38.9% cross-session outlier | `results/microbench_v2.json` | `agg.bin_greedy|1.spread_pct` |
+| threshold 262.4 / 174.2 / 199.8 / 297.6 | `results/capacity_map.json` | `workloads.*.saturation_n` |

@@ -10,8 +10,9 @@ import sys
 import zlib
 from pathlib import Path
 
-PDF = Path(r"D:\Deepseek Harness\profile\个人作品集\journal of imaging"
-           r"\Fixed-Budget Reallocation in YOLO Detection An Oracle Diagnostic of Worst-Image.pdf")
+PDF = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
+    r"D:\Deepseek Harness\profile\个人作品集\journal of imaging"
+    r"\Fixed-Budget Reallocation in YOLO Detection An Oracle Diagnostic of Worst-Image.pdf")
 
 
 def streams(data: bytes):
