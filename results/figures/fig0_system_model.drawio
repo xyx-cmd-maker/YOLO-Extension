@@ -34,6 +34,9 @@
         <mxCell id="cam_t2" value="detector" style="text;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Times New Roman;fontSize=9.779;fontColor=#333333;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="6" y="61" width="66" height="12" as="geometry"/>
         </mxCell>
+        <mxCell id="cam_ell" value="…" style="text;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Times New Roman;fontSize=11.176;fontColor=#333333;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="94" y="28" width="11" height="15" as="geometry"/>
+        </mxCell>
         <mxCell id="rec3" value="" style="rounded=0;whiteSpace=nowrap;html=1;strokeColor=#999999;strokeWidth=0.698519;fillColor=#FFFFFF;" vertex="1" parent="1">
           <mxGeometry x="223" y="40" width="56" height="16" as="geometry"/>
         </mxCell>

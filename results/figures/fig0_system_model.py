@@ -186,6 +186,7 @@ def build():
            owner="cam0")
     f.text("cam_t2", 6, CY + 19, "detector", 7, DARK, "center", width=66, h=12,
            owner="cam0")
+    f.text("cam_ell", 94, 28, "…", 8, DARK, "left", width=11)
 
     # one object-list message per frame: camera -> record stack
     f.line("a_msg", [(90, 60), (198, 60)], arrow=True, arrow_size=3.0)
