@@ -32,7 +32,7 @@ PAPER_FILES = [
     "MANUSCRIPT.md", "CONFERENCE.md",
     "00-abstract.md", "01-introduction.md", "02-related-work.md", "03-methods.md",
     "04-results.md", "05-discussion.md", "06-limitations.md", "07-conclusion.md",
-    "COVER-LETTER-TCE.md",
+    "COVER-LETTER-TCE.md", "SUBMIT-CHECKLIST.md",
 ]
 LATEX_FILES = [
     "main.tex", "main2col.tex", "main_conf.tex", "body.tex", "body2col.tex",
@@ -357,13 +357,13 @@ def cold_start(tag: str) -> dict:
     tmp = Path(tempfile.mkdtemp(prefix=f"dsh-coldstart-{tag}-"))
     dst = tmp / PKG.name
     shutil.copytree(PKG, dst, copy_function=shutil.copy2)
-    out = {"dir": str(dst), "tag": tag}
+    out = {"dir": str(dst), "tag": tag, "gates": {}}
     for script, expect in (("analysis/check_manifest.py", "PASS"), ("analysis/citation_gate.py", "PASS")):
         r = subprocess.run([PY, script], cwd=dst, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=2400)
         stdout = r.stdout or ""
         tail = [ln for ln in stdout.strip().splitlines() if ln.strip()][-3:]
-        out[script] = {"returncode": r.returncode, "tail": tail, "expect": expect}
+        out["gates"][script] = {"returncode": r.returncode, "tail": tail, "expect": expect}
         print(f"cold start [{tag}] {script}: rc={r.returncode} :: {' | '.join(tail)}")
     return out
 
@@ -392,10 +392,11 @@ def main() -> int:
         print(f"zip: {z}  {size:,} B  {h}")
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
         cold2 = cold_start("zip-src")  # same tree; the zip is not extracted by this script
-        res["cold_start"] += cold2
+        res["cold_start"].append(cold2)
     (ROOT / "audit" / "handoff-task16.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print("wrote audit/handoff-task16.json")
-    return 0 if all(v["returncode"] == 0 for c in res["cold_start"] for k, v in c.items() if isinstance(v, dict)) else 1
+    ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
