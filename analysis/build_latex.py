@@ -492,8 +492,9 @@ def rewrite_refs(s: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-def read_source() -> tuple[str, str, str, str, str, str, str]:
-    raw = SRC.read_text(encoding="utf-8").replace("\ufeff", "")
+def read_source(path: Path | None = None) -> tuple[str, str, str, str, str, str, str]:
+    src = SRC if path is None else Path(path)
+    raw = src.read_text(encoding="utf-8").replace("\ufeff", "")
     lines = raw.split("\n")
 
     i_abs = next(i for i, l in enumerate(lines) if re.match(r"^#\s+Abstract\b", l, re.I))
@@ -527,7 +528,7 @@ NUM_HEAD = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+(.*)$")
 HEAD = re.compile(r"^(#{1,3})\s+(.*?)\s*$")
 
 
-def prepare_body(body: str) -> tuple[str, list[dict], list[dict]]:
+def prepare_body(body: str, figures: list | None = None) -> tuple[str, list[dict], list[dict]]:
     """Return (markdown with placeholders, tables, headings)."""
     lines = body.split("\n")
 
@@ -627,7 +628,7 @@ def prepare_body(body: str) -> tuple[str, list[dict], list[dict]]:
         add_float(base, token)
 
     fig_delay: dict[str, int] = {"3": 6}
-    for tag, fname, wide, caption in FIGURES:
+    for tag, fname, wide, caption in (FIGURES if figures is None else figures):
         if tag in FIG_ANCHOR:
             ref = first_ref(FIG_ANCHOR[tag])
         else:
@@ -708,7 +709,7 @@ PREAMBLE = r"""\documentclass[10pt,journal]{IEEEtran}
 """
 
 
-def postprocess(tex: str, tables: list[dict]) -> str:
+def postprocess(tex: str, tables: list[dict], figures: list | None = None) -> str:
     # hand-written numbers -> \ref must run while "§" is still a character;
     # esc() turns it into \S{} and would hide every section reference.
     tex = rewrite_refs(tex)
@@ -720,7 +721,7 @@ def postprocess(tex: str, tables: list[dict]) -> str:
     # floats
     for ti, t in enumerate(tables):
         tex = tex.replace(f"ZZTABLE{ti}ZZ", table_tex(t))
-    for tag, fname, wide, caption in FIGURES:
+    for tag, fname, wide, caption in (FIGURES if figures is None else figures):
         tex = tex.replace("ZZFIG" + tag + "ZZ", figure_tex(tag, fname, wide, caption))
     tex = tex.replace("ZZBARRIERZZ", r"\FloatBarrier")
 
@@ -781,16 +782,18 @@ def compile_pdf(stem: str, tex_source: str) -> dict:
     }
 
 
-def build(two_col: bool = False) -> dict:
+def build(two_col: bool = False, source: Path | None = None,
+          classopt: str | None = None, figures: list | None = None,
+          stem_override: str | None = None) -> dict:
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
     OUT.mkdir(parents=True, exist_ok=True)
 
-    title, authors, affil, corr, abstract, idx_terms, body = read_source()
+    title, authors, affil, corr, abstract, idx_terms, body = read_source(source)
     (OUT / "abstract.txt").write_text(abstract, encoding="utf-8")
-    md, tables, headings = prepare_body(body)
+    md, tables, headings = prepare_body(body, figures=figures)
     (OUT / ("body2col.md" if two_col else "body.md")).write_text(md, encoding="utf-8")
 
     tmp = OUT / ("_pandoc_2col.tex" if two_col else "_pandoc.tex")
@@ -799,7 +802,11 @@ def build(two_col: bool = False) -> dict:
          "-f", "markdown", "-t", "latex", "--wrap=preserve", "-o", str(tmp)],
         check=True,
     )
-    body_tex = postprocess(tmp.read_text(encoding="utf-8"), tables)
+    body_tex = postprocess(tmp.read_text(encoding="utf-8"), tables, figures)
+    if classopt == "conference":
+        # one reference size down; the wrapper token is emitted once for the
+        # whole reference block and never anywhere else.
+        body_tex = body_tex.replace("{\\footnotesize", "{\\scriptsize", 1)
     tmp.unlink(missing_ok=True)
     body_name = "body2col.tex" if two_col else "body.tex"
     (OUT / body_name).write_text(body_tex, encoding="utf-8")
@@ -815,18 +822,45 @@ def build(two_col: bool = False) -> dict:
                     "\\setlength{\\tabw}{3.5in}\n"
                     "\\setlength{\\figw}{3.5in}\n")
         stem = "main"
+    if stem_override:
+        stem = stem_override
+
+    preamble = PREAMBLE
+    if classopt:
+        preamble = preamble.replace("[10pt,journal]", f"[10pt,{classopt}]", 1)
+    if classopt == "conference":
+        # A six-page limit is spent on content, not on float gutters; IEEEtran's
+        # defaults are tuned for a journal column and waste ~40 pt over five
+        # floats. The reference block also drops one size.
+        preamble += (
+            "\\setlength{\\textfloatsep}{8pt plus 1pt minus 1pt}\n"
+            "\\setlength{\\floatsep}{7pt plus 1pt minus 1pt}\n"
+            "\\setlength{\\intextsep}{7pt plus 1pt minus 1pt}\n"
+            "\\setlength{\\dbltextfloatsep}{8pt plus 1pt minus 1pt}\n"
+            "\\setlength{\\dblfloatsep}{7pt plus 1pt minus 1pt}\n"
+        )
+
+    # IEEEtran conference papers want the \IEEEauthorblockN / \IEEEauthorblockA
+    # form; a bare \\-separated block is set in a fixed-width box and overfulls.
+    if esc(authors).lstrip().startswith(r"\IEEEauthorblockN"):
+        author_tex = "\\author{" + esc(authors) + esc(affil) + esc(corr) + "}"
+        m = re.search(r"\\IEEEauthorblockN\{([^{}]*)\}", esc(authors))
+        meta_author = m.group(1) if m else ""
+    else:
+        author_tex = (f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
+                      f"\\normalsize {esc(corr)}}}")
+        meta_author = esc(authors)
 
     main_tex = (
-        PREAMBLE
+        preamble
         + geometry
         + f"\\title{{{esc(title)}}}\n"
-        + f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
-        + f"\\normalsize {esc(corr)}}}\n"
+        + author_tex + "\n"
         + "\\maketitle\n"
         # Metadata for the submission PDF: IEEE's own checks and most
         # submission portals read the Info dictionary, and pdfTeX leaves it
         # empty unless hyperref is told otherwise.
-        + "\\hypersetup{pdftitle={" + esc(title) + "},pdfauthor={" + esc(authors)
+        + "\\hypersetup{pdftitle={" + esc(title) + "},pdfauthor={" + esc(meta_author)
         + "},pdfsubject={Object-list gateway capacity for multi-camera automotive perception}"
         + ",pdfkeywords={" + esc(idx_terms) + "}}\n"
         + "\\begin{abstract}\n" + abstract + "\n\\end{abstract}\n"
