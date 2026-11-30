@@ -1,0 +1,2197 @@
+Article
+
+Fixed-Budget Reallocation in YOLO Detection: An Oracle
+Diagnostic of Worst-Image Recall
+Yuxuan Xia 1 and Ziming Zeng 1, *
+
+                                       1   Shenzhen Polytechnic University, No. 7098 Liuxian Avenue, Nanshan District, Shenzhen 518055, Guangdong,
+                                           China; xiayuxuan@mail.szpu.edu.cn (Y.X.); zzm1983@szpu.edu.cn (Z.Z.)
+                                       *   Correspondence: zzm1983@szpu.edu.cn
+
+
+                                       Abstract                                                                                                       1
+
+
+                                       Detectors emit a bounded number of boxes per image, usually one constant: COCO sweeps                          2
+
+                                       maxDets = [1, 10, 100], LVIS fixes max_dets = 300. Images differ in count, so a fixed bound is                 3
+
+                                       slack on sparse and binding on dense ones. Given a fixed total of boxes, does redistributing                   4
+
+                                       them between images help? We show that it is a distributional rather than an overall                           5
+
+                                       performance intervention. Our allocation is proportional to each image’s annotated object                      6
+
+                                       count, so it is an oracle diagnostic, not a deployable policy. On validation it raises worst-                  7
+
+                                       image recall by 5.3 to 10.9 points over three seeds and both heads, but the micro-averaged                     8
+
+                                       recall difference is +1.30 to +1.49 points, equivalence within the prespecified ±1.0-point                     9
+
+                                       margin is not established, and mean recall falls 6.2 to 6.8 points. On test-dev the worst-                    10
+
+                                       image change is +0.000 for both heads, with the same detection-limited image remaining                        11
+
+                                       worst. It changes which image is worst rather than lifting every image: after reallocation                    12
+
+                                       the uniform-quota worst image is replaced by a different one. The cost is graded: the                         13
+
+                                       sparsest 5% lose 24.2 points, the 5–25% band loses 22.6, the densest quartile gains 10.3,                     14
+
+                                       and the 50–75% band is nearly flat (−0.7). Once the budget exceeds the label-count cap                        15
+
+                                       everywhere the two allocations coincide and the comparison is vacuous.                                        16
+
+
+
+                                       Keywords: object detection; output budget; budget reallocation; worst-case recall; detection                  17
+
+                                       evaluation protocol; VisDrone                                                                                 18
+
+
+
+
+                                       1. Introduction                                                                                               19
+
+
+                                             A detector’s output budget is the largest number of boxes it may emit for an image. It is               20
+
+                                       rarely treated as a scientific choice. The COCO evaluation protocol sweeps maxDets = [1,                      21
+
+                                       10, 100] [1]; the LVIS protocol fixes max_dets = 300 [2]; the reference implementations                       22
+
+                                       in common use default to 300. In each case a single constant is applied to every image in                     23
+
+                                       the benchmark, whatever those images contain.                                                                 24
+
+                                             That constant is not innocuous, and the observation is not new. Dave et al. [3] raised                  25
+
+                                       the detections-per-image limit on LVIS from 300 to 10,000 and reported that mean average                      26
+Received:
+Revised:
+                                       precision rises from 22.6 to 26.1, with the average precision for rare categories rising from                 27
+
+
+Accepted:                              12.6 to 19.8. The same intervention leaves COCO essentially unchanged at 37.4 to 37.5,                        28
+
+Published:                             which they attribute to COCO’s smaller vocabulary. The first-place entry in the 2021                          29
+
+Copyright: © 2026 by the authors.      LVIS challenge reports a consistent effect on a different metric, with boundary AP rising                     30
+
+Submitted to J. Imaging for possible   from 44.1 to 45.3 as the per-image limit increases from 300 to 1,000, and notes that the                      31
+open access publication under the
+                                       competition rules imposed no limit at all [4]. Oksuz et al. [5] report from a third direction                 32
+terms and conditions of the Creative
+                                       that localisation recall precision responds to detections-per-image, although in their setting                33
+Commons Attribution (CC BY) license.
+                                       average precision and oLRP move in opposite directions, so the two metrics do not agree                       34
+
+
+
+
+Version November 24, 2026 submitted to J. Imaging                                                        https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                             2 of 21
+
+
+
+                                   on the sign of the change. Ultralytics issue #25992 [6] records an aggregate ceiling of the          35
+
+                                   same kind: at the default limit, the fraction of annotated objects recoverable by construction       36
+
+                                   is 23.6% on the benchmark discussed there.                                                           37
+
+                                         Those reports are consistent with a fixed output budget being able to bind. All of them        38
+
+                                   act by raising the limit, which gives every image more boxes. None asks what follows                 39
+
+                                   when the limit is genuinely fixed, which is the situation in any deployed system with a              40
+
+                                   hard quota. A concrete case is a downlink that can carry a fixed number of boxes per frame           41
+
+                                   for a whole camera array, so that boxes spent on one camera are boxes denied to another.             42
+
+                                   If the budget is fixed and the constraint binds, the distribution across images becomes a            43
+
+                                   free parameter: the same total number of boxes can be spread evenly, concentrated on                 44
+
+                                   dense images, or allocated in any other way. Whether that freedom is worth exercising is             45
+
+                                   an open question. The evaluation literature treats the output budget as a protocol constant          46
+
+                                   rather than an allocatable resource, and the allocation literature that would supply the             47
+
+                                   machinery addresses other budgets: compute or patch selection rather than emitted boxes              48
+
+                                   [7], or a decision-theoretic value of perception compute under a budget-constrained oracle           49
+
+                                   with uniform inference as the baseline [8]. Two lines do reallocate a per-sample capacity,           50
+
+                                   but of computation rather than emitted boxes: content-aware detectors give each image a              51
+
+                                   data-dependent compute budget [9], and computation reallocation moves backbone FLOPs                 52
+
+                                   across resolutions [10]. In retrieval and recommendation, a fixed output window has been             53
+
+                                   formalised as a deterministic ceiling on achievable ranking quality [11,12], but there the           54
+
+                                   window is per query or per user, leaving no room for redistribution.                                 55
+
+                                         We therefore ask a narrow question. Given a fixed total number of boxes to distribute          56
+
+                                   across an image set, does reallocating it change the worst-image recall, and what does the           57
+
+                                   change cost? We answer with a measurement rather than a method. The proportional                     58
+
+                                   allocation we compare against is a GT-proportional rule with a per-image cap, obtained by            59
+
+                                   integer water-filling, and we claim nothing new for it [13,14]. What we contribute is the            60
+
+                                   magnitude of the effect on a real detector, the distribution of its cost across the images, and      61
+
+                                   the regime in which the comparison is vacuous.                                                       62
+
+                                         We evaluate this on VisDrone2019-DET [15] with YOLO26n [16], whose two prediction              63
+
+                                   heads give two settings within one detector, and we train three seeds. Reallocating a                64
+
+                                   fixed total budget raises worst-image recall by 5.3 to 10.9 points on validation, but on             65
+
+                                   test-dev the worst-image change is +0.000 for both heads, with the same detection-limited            66
+
+                                   image remaining worst; the test-dev micro change is +0.61 (one-to-many) and +0.83 (one-to-           67
+
+                                   one) points. Other detector families, including two-stage region-based detectors [17] and            68
+
+                                   transformer-based set predictors [18], differ in how they produce and rank boxes; mobile-            69
+
+                                   GPU deployments add further constraints [19]. We therefore scope the measurement to                  70
+
+                                   one family and state that boundary explicitly.                                                       71
+
+                                         Three results constrain how that gain should be read.                                          72
+
+                                         Contributions. This paper makes three contributions. First, it provides a corrected-           73
+
+                                   matcher, six-run measurement of how a fixed total box budget redistributes image-level               74
+
+                                   recall on VisDrone2019-DET with YOLO26n. Second, it separates the change in the worst-               75
+
+                                   image value from the change in the worst-image identity and quantifies both under                    76
+
+                                   sequence-level resampling and on test-dev. Third, it bounds the practical reading with a             77
+
+                                   prediction-count-only diagnostic and class-aware precision, and it identifies the regime in          78
+
+                                   which the comparison is structurally vacuous.                                                        79
+
+                                         First, the intervention is distributional rather than absolute, and we use the word            80
+
+                                   operationally: the reallocation changes the identity and the distribution of image-level             81
+
+                                   recall rather than producing a uniform improvement, so a higher minimum does not imply               82
+
+                                   that every image, or the average image, improves. It changes which image attains the                 83
+
+                                   minimum; some images gain, others lose. When we trace the identity of the worst image                84
+
+
+
+
+                                                                                             https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                              3 of 21
+
+
+
+                                   under both allocations, the uniform allocation consistently pins a dense image as the worst           85
+
+                                   case, and reallocation replaces it with a different one. Mean per-image recall therefore falls        86
+
+                                   even as the minimum rises.                                                                            87
+
+                                        Second, the total box count is conserved and the cost is graded. Micro-averaged recall           88
+
+                                   changes by +1.30 to +1.49 points across the six seed-by-head runs; equivalence within                 89
+
+                                   the pre-specified ±1.0-point margin is not established (Methods), and the test-dev micro              90
+
+                                   changes are +0.61 and +0.83 points, also not tested for equivalence. The cost falls unevenly:         91
+
+                                   the sparsest 5% lose 24.2 points, the 5–25% band loses 22.6, the densest quartile gains 10.3,         92
+
+                                   and the 50–75% band is nearly flat (−0.7); mean per-image recall falls by 6.2 to 6.8 points.          93
+
+                                   A practitioner who adopts per-image allocation to protect the worst case will redistribute            94
+
+                                   recall towards images that already contained the most objects.                                        95
+
+                                        Third, the boundary of the effect is structural, not empirical. Once the budget exceeds          96
+
+                                   the annotated count on every image, the label-count cap binds everywhere and the two                  97
+
+                                   allocations coincide exactly; we verify this by exact comparison of the two quota vectors.            98
+
+                                   Any "zero gain" measured there is an identity, and we report it as such rather than as                99
+
+                                   evidence about the allocation.                                                                        100
+
+                                        This work sits between three literatures that do not meet. Detection evaluation treats           101
+
+                                   the per-image output limit as a protocol constant, and the reports that show it can bind act by       102
+
+                                   raising it, which gives every image more boxes rather than moving boxes between images                103
+
+                                   [3–5]. Resource-allocation work in detection budgets compute or input regions rather than             104
+
+                                   emitted outputs, and has already argued that allocation should be judged against a budget-            105
+
+                                   constrained oracle with uniform inference as a baseline [7,8]. Information retrieval and              106
+
+                                   recommendation formalise a fixed output window as a hard ceiling on achievable ranking                107
+
+                                   quality [11,12], but the window there is fixed per query or per user, so no redistribution is         108
+
+                                   possible. What has been missing is a measurement of what redistribution actually buys,                109
+
+                                   and at whose expense.                                                                                 110
+
+                                        Two things follow for practice. First, worst-image recall is an extreme order statistic          111
+
+                                   governed by whichever image happens to be worst, so treating it as a deployment objective             112
+
+                                   moves the loss onto the images with the fewest objects rather than reducing it. Second,               113
+
+                                   before per-image allocation is adopted, the budget should be checked against what the                 114
+
+                                   detector can actually emit: if the budget is not binding, the allocation question does not            115
+
+                                   arise, and a comparison run there will return zero for structural reasons. We report these            116
+
+                                   results for one detector on one benchmark, and we state the scope explicitly rather than              117
+
+                                   generalising.                                                                                         118
+
+
+
+                                   2. Materials and Methods                                                                              119
+
+
+                                   2.1. Detector and training                                                                            120
+
+
+                                         We used YOLO26n as implemented in Ultralytics 8.4.177. YOLO26 is an end-to-                     121
+
+                                   end detector with two parallel heads over the same backbone: a one-to-many head that                  122
+
+                                   produces dense predictions and requires non-maximum suppression, and a one-to-one                     123
+
+                                   head that produces a fixed set of predictions and requires none. The one-to-one head is the           124
+
+                                   head used at deployment; we report both, since the choice of head changes the allocation              125
+
+                                   result by 3.0 points.                                                                                 126
+
+                                         Training used the Ultralytics default optimiser with mosaic augmentation at 1.0,                127
+
+                                   disabled for the final 10 epochs, translation 0.1, scale 0.5, horizontal flip 0.5, and HSV jitter     128
+
+                                   (h 0.015, s 0.7, v 0.4). Mixup, copy-paste, and rotation were disabled to keep the recipe             129
+
+                                   comparable to the published VisDrone anchor. Early stopping was disabled so that the                  130
+
+                                   full 100-epoch curve is available. Data-loader workers were set to 0, which is required on            131
+
+                                   Windows: with workers > 0 the validation pass deadlocks during worker spawn.                          132
+
+
+
+
+                                                                                              https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                 4 of 21
+
+
+
+                                   2.2. Evaluation protocol                                                                                 133
+
+
+                                         Detection quality is reported as precision at an intersection-over-union threshold of              134
+
+                                   0.5, both class-agnostic and class-aware. We do not report AP: per-image quota truncation                135
+
+                                   changes the evaluated detection set, so a quota-truncated AP is not directly comparable to               136
+
+                                   a standard benchmark AP, and the AP implementation was not independently validated.                      137
+
+                                   Precision is therefore a detection-quality diagnostic, not a replacement for AP. The valida-             138
+
+                                   tion split was used for all development; the test-dev split entered only the pre-specified               139
+
+                                   decision rule, which is evaluated separately on both splits and takes the more conservative              140
+
+                                   result. Both splits are processed through the same label-informed pipeline, so neither is an             141
+
+                                   independent deployment test. Predictions were generated at confidence 0.001 with IoU 0.7,                142
+
+                                   matching the COCO and LVIS sweeps.                                                                       143
+
+                                         For the budget experiments, the detector is run once with max_det set to the largest               144
+
+                                   budget in the sweep. Smaller budgets are then obtained by truncating each image’s                        145
+
+                                   predictions to its top qi by confidence. This is exact rather than approximate: we verified              146
+
+                                   on 40 images across eight budgets and both heads that truncating a large-max_det run                     147
+
+                                   reproduces running at the small max_det directly, with 40/40 images matching and a                       148
+
+                                   maximum coordinate deviation of 0.0. Because the equivalence holds, each budget costs no                 149
+
+                                   additional inference.                                                                                    150
+
+                                         A full-resolution pass over all 548 validation images at once exhausts GPU memory,                 151
+
+                                   so the scan is run in chunks that are merged afterwards; the merge is checked against                    152
+
+                                   annotation counts recomputed from the label files, and any mismatch aborts the merge.                    153
+
+
+
+                                   2.3. True-positive assignment and matcher version                                                        154
+
+
+                                        True positives are assigned by a class-agnostic greedy matcher at an intersection-over-             155
+
+                                   union threshold of 0.5. Predictions are processed in descending confidence, and ties in                  156
+
+                                   confidence are broken by the original prediction index, so the order is deterministic. At each           157
+
+                                   step the prediction is compared against the ground-truth boxes that are still unmatched                  158
+
+                                   and is assigned to the one with the highest intersection over union; if that value is at least           159
+
+                                   0.5 the prediction counts as a true positive and the box becomes unavailable, otherwise                  160
+
+                                   the prediction counts as a false positive and no further ground-truth box is tried. This last            161
+
+                                   clause is the substantive difference from the matcher used in our earlier runs, which selected           162
+
+                                   the best-overlapping box among all annotations and then discarded the prediction if that                 163
+
+                                   box was already taken. The earlier behaviour under-counts true positives whenever the                    164
+
+                                   best-overlapping box for a prediction has been consumed by a higher-confidence prediction                165
+
+                                   while a second, still-unmatched box would have met the threshold. The six validation                     166
+
+                                   comparisons reported in Table 1, one per seed-by-head combination at ρ = 0.5, and the                    167
+
+                                   corrected test-dev results in Section 2.11 were computed with the corrected matcher, whose               168
+
+                                   source file is src/eval/budget_scan.py (SHA-256 04C59D98...DF959E8).                                     169
+
+
+
+                                   2.4. Allocation                                                                                          170
+
+
+                                         For a total budget S = ρ · ∑i ni , the uniform allocation gives every image the same               171
+
+                                   quota c, chosen by bisection as the largest value for which ∑i min(c, ni , pi ) ≤ S. The                 172
+
+                                   proportional allocation is defined through the budget rather than directly: we bisect the                173
+
+                                   multiplier a and give image i the quota min(⌈ a · ni ⌉, ni , pi ) for the largest a whose total          174
+
+                                   spend ∑i min(qi , ni , pi ) does not exceed S. Writing the quota directly as min(⌈ρ · ni ⌉, ni , pi )    175
+
+                                   would overspend, because the ceiling is applied per image; on the validation split at ρ = 0.5            176
+
+                                   it exceeds S by 0.70% and changes 135 of 548 quotas. Quotas are rounded up to integers,                  177
+
+                                   and the spend of an allocation is ∑i min(qi , ni , pi ). Every quota is capped at min(ni , pi ) by       178
+
+                                   construction: the pi term because the detector cannot emit more boxes than it predicts,                  179
+
+                                   and the ni term because this paper studies the label-count-capped regime, in which each                  180
+
+
+
+
+                                                                                                 https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                              5 of 21
+
+
+
+                                   image may be allocated at most as many boxes as it has annotated objects. That second                 181
+
+                                   cap is a modelling choice and not a property of the detector: because predictions are                 182
+
+                                   ranked by confidence, a box beyond the first ni can still be the first to match a previously          183
+
+                                   unmatched object, so the cap removes output slots that could in principle raise recall. For           184
+
+                                   every reported B ≤ 70 the global budget is fully spendable, and the worst image is not at             185
+
+                                   the cap below B = 70; individual images whose annotated count falls below the uniform                 186
+
+                                   quota do reach the cap, and at B ≥ 100 the cap saturates the whole allocation; the saturation         187
+
+                                   there is therefore label-count saturation, not exhaustion of the detector’s prediction capacity.      188
+
+                                   Hence qi ≤ min(ni , pi ) holds for every image at every budget we report, so this spend               189
+
+                                   equals the number of boxes the detector actually emits, ∑i min(qi , pi ); we checked the two          190
+
+                                   sums agree exactly at every swept budget, on both heads, with a maximum difference of                 191
+
+                                   zero boxes, where pi is the number of predictions the detector emitted for image i. The               192
+
+                                   three allocations are compared only when their spends agree to within 1%. Because ni is the           193
+
+                                   annotated count, the proportional allocation is an oracle: it measures what redistribution            194
+
+                                   could buy if each image’s object count were known in advance, not a deployable policy.                195
+
+                                        The proportional rule is the classical max-min fair rule for the total-spend constraint,         196
+
+                                   and we use it as a baseline rather than as an optimum of the recall objective: which                  197
+
+                                   image ends up worst depends on where the detector’s errors fall, not only on how many                 198
+
+                                   boxes each image receives. That maximisation is a max-min fair allocation problem, and                199
+
+                                   progressive water-filling is its standard solution [13]; we do not claim the optimisation             200
+
+                                   as a new result. The per-image caps, the integer rounding and the top-up step mean the                201
+
+                                   result is a capped proportional allocation rather than an exact max-min fair rule, and                202
+
+                                   the quotas are set from object counts rather than from recall, so the allocation is not the           203
+
+                                   solution that directly maximises the worst-image recall we evaluate. What we report is                204
+
+                                   its behaviour when the constraint is the number of boxes a detector may emit, and the                 205
+
+                                   empirical consequences of that setting, which neither the optimisation literature nor the             206
+
+                                   detection-evaluation literature addresses.                                                            207
+
+
+
+                                   2.5. Prediction-proportional allocation                                                               208
+
+
+                                         The proportional allocation above uses the annotated object count ni , which is not             209
+
+                                   available at inference time; it therefore measures what redistribution could buy if each              210
+
+                                   image’s object count were known in advance, and it is an oracle rather than a policy. To ask          211
+
+                                   what the proportional rule would do if the allocation signal were the detector’s own output           212
+
+                                   rather than the label count, we replace ni with the number of predictions the detector                213
+
+                                   emits for that image once, at the largest budget in the sweep, pi . This signal is available at       214
+
+                                   inference; the top-up below is not, so the resulting pipeline is label-informed throughout            215
+
+                                   and is not a deployable policy. The same bisection, the same integer rounding, and the                216
+
+                                   same top-up are applied, so the only change is the allocation signal.                                 217
+
+                                         On the one-to-many head the prediction-proportional variant recovers 53% to 78% of              218
+
+                                   the oracle gain in worst-image recall (+5.72, +6.55 and +4.24 points for seeds 42, 43 and 44,         219
+
+                                   against +8.33, +8.38 and +8.01 for the oracle), and it does so at roughly half the macro cost         220
+
+                                   (−3.44, −3.49 and −3.83 points against −6.36, −6.57 and −6.87). On the one-to-one head                221
+
+                                   it recovers almost none of the gain (+0.32 points), which is what the positional account              222
+
+                                   predicts: on that head the worst image is already close to its ceiling under the uniform              223
+
+                                   quota, so reallocation has little to replace. Because pi exceeds ni on every image in our             224
+
+                                   records, the prediction-based signal is a noisy proxy for the oracle one, and the gap between         225
+
+                                   the two rows is the price of not knowing the object count.                                            226
+
+
+
+
+                                                                                              https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                              6 of 21
+
+
+
+                                   2.6. Spend audit                                                                                      227
+
+
+                                        Because two different sums are both called spend in this literature, we report both for          228
+
+                                   every condition: the target total budget S, the nominal quota total ∑i qi , the number of boxes       229
+
+                                   actually emitted E(q) = ∑i min(qi , pi ), and the annotation-capped sum ∑i min(qi , ni , pi ).        230
+
+                                   Across the forty-two reported combinations, covering all three seeds, the two sums agree              231
+
+                                   exactly, so no reported number depends on which one is used; the per-condition values are             232
+
+                                   in Supplementary Table S11 and in results/tables/spend-audit.json. In the spendable                   233
+
+                                   conditions the emitted count matches the target to within 0.006%. At B = 100 and B = 300              234
+
+                                   the emitted count is pinned at ∑i ni = 38,759 rather than at ∑i pi = 299,100, which is the            235
+
+                                   direct evidence that the saturation there comes from the label-count cap and not from the             236
+
+                                   detector’s prediction capacity. No quota ever exceeds its annotated count, because the cap            237
+
+                                   is imposed by construction, and on these records pi > ni on all 548 images, so the ni term            238
+
+                                   is always the binding one.                                                                            239
+
+
+
+                                   2.7. Budget convention and top-up                                                                     240
+
+
+                                        Two conventions are easy to misread, so we state them explicitly. First, B is the total          241
+
+                                   budget divided by the number of images, S = B · N. It is an average per-image budget, not             242
+
+                                   a cap on any single image: the uniform allocation fixes one quota c for every image, so an            243
+
+                                   image whose capacity exceeds c can never receive more, but the proportional allocation can            244
+
+                                   give an image several times B when that image is dense. At B = 70 on the validation split             245
+
+                                   the largest quota is 206 boxes under the uniform allocation and 312 under the proportional            246
+
+                                   one, against an average of 70. Second, integer bisection alone usually underspends S by               247
+
+                                   a few boxes. We therefore add a deterministic top-up: while the spend is below S, one                 248
+
+                                   box is added to the image whose next prediction carries the highest marginal true-positive            249
+
+                                   gain. That gain is read off the label matches, so the top-up is label-informed; it is applied         250
+
+                                   identically to every allocation, which keeps the comparison internally valid, but it means            251
+
+                                   no allocation in this paper is a deployable policy. The top-up changes the quota of 0.4%              252
+
+                                   of images at B = 2, 8.9% at B = 25 and 1.1% at B = 70; it is applied identically to every             253
+
+                                   allocation, so it cannot favour one over another. Without it the two spends would differ              254
+
+                                   and the comparison would confound where boxes go with how many are spent.                             255
+
+
+
+                                   2.8. Top-up ablation                                                                                  256
+
+
+                                         The main text reports the oracle top-up, which reads true-positive matches from                 257
+
+                                   the annotations. To test whether the reported gain depends on that choice, we repeated                258
+
+                                   every ρ condition without any top-up. The no-top-up arm is the only alternative whose                 259
+
+                                   implementation and per-image records are preserved; two further label-free top-up rules               260
+
+                                   that we had explored are not reported here, because their implementations were not                    261
+
+                                   retained and their numerical records cannot be traced to code. Across ρ = 0.40 to 0.70, both          262
+
+                                   allocations satisfy the N1 spend condition under the no-top-up configuration (shortfall               263
+
+                                   relative to S: 0.19 to 0.45% for the uniform allocation, 0.00 to 0.10% for the proportional one),     264
+
+                                   and the oracle arm lies within 0.01% of S. At these eight conditions the worst-image gain is          265
+
+                                   identical with and without the top-up (difference 0.0000 points in every case), whereas the           266
+
+                                   micro-recall gain is 0.09 to 0.21 points lower with the top-up (1.38 versus 1.51 points at ρ =        267
+
+                                   0.5 on the one-to-many head). At ρ = 0.30 the no-top-up arm under-spends S by 2.75% and               268
+
+                                   is therefore not a valid control there. Within the spend-matched conditions, the reported             269
+
+                                   worst-image gain therefore does not depend on the true-positive information used by the               270
+
+                                   top-up step. This comparison concerns the top-up step only: the allocation itself uses the            271
+
+                                   annotated object count ni , so no allocation in this paper is label-free. Per-condition values        272
+
+                                   are in Supplementary Table S6.                                                                        273
+
+
+
+
+                                                                                              https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                              7 of 21
+
+
+
+                                   2.9. Table 1 reconstruction                                                                           274
+
+
+                                        Table 1 was reconstructed deterministically from six corrected per-image true-positive           275
+
+                                   prefix records, one per seed-by-head combination. Each record contains 548 image-level                276
+
+                                   entries with the annotated object count ni , the number of predictions pi emitted at the              277
+
+                                   largest budget, and the cumulative true-positive count for every prefix length up to 600.             278
+
+                                   For each combination we set S = ρ ∑i ni with ρ = 0.5. The uniform quota is the largest                279
+
+                                   integer c with ∑i min(c, ni , pi ) ≤ S; the proportional quota is min(⌈ ani ⌉, ni , pi ) for the      280
+
+                                   largest multiplier a under the same spend constraint; and no top-up was applied, so the               281
+
+                                   printed arm is the no-top-up allocation. True positives were read from the prefix at the              282
+
+                                   quota, and micro-averaged, mean per-image and worst-image recall follow from them. The                283
+
+                                   reconstruction reproduces all 36 printed values to the reported precision. The corrected              284
+
+                                   matcher source, the six records, their SHA-256 manifests and the reconstruction script are            285
+
+                                   provided as the Table 1 reconstruction package (Supplementary Information). The original              286
+
+                                   execution command log and the temporary script that first produced the summary file                   287
+
+                                   were not retained; the reconstruction therefore establishes numerical reproducibility from            288
+
+                                   the preserved records, not a replay of the original execution. Each record does carry the             289
+
+                                   checkpoint hash, the prediction-asset hash, the matcher source hash, the configuration and            290
+
+                                   the git commit, including the fact that the matcher file was modified but uncommitted at              291
+
+                                   run time.                                                                                             292
+
+
+
+                                   2.10. Analysis plan and decision rule                                                                 293
+
+
+                                       The decision rule, the threshold values, the budget fraction ρ = 0.5, and the statistic           294
+
+                                   were specified in an internal analysis plan dated 15 October 2026. The plan was not                   295
+
+                                   publicly registered. The rule uses the absolute point gain, with 10- and 5-point exploratory          296
+
+                                   bands, and is separate from the ±1.0-point TOST margin; it is not a confirmatory test. Full           297
+
+                                   timestamp evidence, the revision history of the plan, the spend condition N1, and the                 298
+
+                                   implementation self-test are reported in Supplementary Note S2.                                       299
+
+
+
+                                   2.11. Test-set evaluation and label dependence                                                        300
+
+
+                                        The decision rule was specified in the internal plan and evaluates the criterion sepa-           301
+
+                                   rately on the validation and on the test-dev split, with the more conservative of the two             302
+
+                                   results governing the decision. Test-dev was not used to tune any method, allocation                  303
+
+                                   parameter or threshold. That evaluation is nonetheless not an independent test of a de-               304
+
+                                   ployable policy: the deterministic top-up step used on test-dev is the same one used on               305
+
+                                   validation, and it reads true-positive matches from the test-dev annotations to decide which          306
+
+                                   image receives the next box. Every allocation analysed here, on both splits, is therefore an          307
+
+                                   oracle-style diagnostic rather than a deployable procedure. The test-dev predictions were             308
+
+                                   re-run with the corrected matcher for both heads. The worst-image change is +0.000 for                309
+
+                                   both heads: the same image (8 annotated objects) remains worst under both allocations                 310
+
+                                   and has zero recall under both quotas, even though the quota vectors differ on 1,568 of               311
+
+                                   1,610 images (one-to-many) and 1,569 (one-to-one). The micro-recall change is +0.61 points            312
+
+                                   (one-to-many) and +0.83 points (one-to-one); equivalence is not established for either. The           313
+
+                                   corrected test-dev result therefore confirms a detection-limited zero, not a quota-limited            314
+
+                                   gain.                                                                                                 315
+
+
+
+                                   2.12. Sensitivity to the label-count cap                                                              316
+
+
+                                        Because the ni term is a modelling choice rather than a detector property, we repeated           317
+
+                                   the whole ρ sweep with that term removed: quotas were re-derived with only the prediction             318
+
+                                   cap pi , spend was counted as the boxes actually emitted, ∑i min(qi , pi ), and true positives        319
+
+                                   were still capped at ni because no image can yield more. Removing the label-count cap                 320
+
+
+
+
+                                                                                              https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                             8 of 21
+
+
+
+                                   raises the worst-image gain at every one of the ten conditions, by 0.63 to 3.78 points,              321
+
+                                   and raises the micro-recall change by 1.80 to 4.49 points; the per-condition values are in           322
+
+                                   Supplementary Table S5 and in results/tables/gt-cap-sensitivity.json. The main                       323
+
+                                   text reports the capped numbers, so every gain quoted there is a conservative estimate               324
+
+                                   specific to the label-count-capped convention, and the positional conclusion does not                325
+
+                                   depend on that cap.                                                                                  326
+
+
+
+                                   2.13. Statistical analysis                                                                           327
+
+
+                                         Uncertainty in the worst-image gain is estimated by a paired sequence-level block              328
+
+                                   bootstrap. The validation images are grouped by the sequence identifier encoded in the               329
+
+                                   filename, giving 76 clusters; we resample sequences with replacement, pool their images,             330
+
+                                   recompute both allocations on the resampled set, and evaluate the paired difference on that          331
+
+                                   same set. We use 10,000 resamples and a fixed seed (20261123), and report 95% percentile             332
+
+                                   intervals. Because a cluster bootstrap of a minimum is a non-smooth functional, these                333
+
+                                   intervals are descriptive rather than ordinary normal-theory confidence intervals. An                334
+
+                                   image-level bootstrap with the same seed is retained only as a sensitivity comparison; it is         335
+
+                                   narrower and is not the primary uncertainty estimate.                                                336
+
+                                         Three qualifications belong with those intervals. First, what they quantify is resam-          337
+
+                                   pling uncertainty under the stated sequence grouping, with the detector held fixed; they do          338
+
+                                   not quantify training-seed uncertainty. The three seeds are a finite check on model random-          339
+
+                                   ness rather than a random-effects sample, so we report each seed’s estimate and interval             340
+
+                                   separately and give the spread across seeds as a descriptive range. Second, the 76 sequence          341
+
+                                   groups are inferred from the filename prefix; this is an assumption about the sampling unit,         342
+
+                                   not a proof of statistical independence, and sequences of unequal size (1–35 images) are             343
+
+                                   resampled as clusters. Third, the worst-image identity is not stable under resampling: the           344
+
+                                   same image is the worst in both arms in at most 0.3% of sequence resamples. The minimum              345
+
+                                   is therefore an extreme order statistic whose identity should not be interpreted as a stable         346
+
+                                   property of a particular image.                                                                      347
+
+                                         For the ten ρ-sweep conditions we report a descriptive resampling quantity rather              348
+
+                                   than a significance test. For each condition, the fraction of bootstrap resamples with a             349
+
+                                   non-positive worst-image gain lies between 0.0001 and 0.0054; the complementary fraction             350
+
+                                   is the proportion of resamples with a positive gain under the stated image-resampling pro-           351
+
+                                   cedure, not a population-level probability. These fractions are not null-calibrated p values:        352
+
+                                   they are not used to reject any hypothesis, and we do not apply a family-wise correction             353
+
+                                   such as Holm’s step-down procedure [20], whose validity presupposes null-calibrated p                354
+
+                                   values. They show only how often the sign of the measured gain changes under image re-               355
+
+                                   sampling. The per-condition values are in results/tables/fwer-and-equivalence.json                   356
+
+                                   and Supplementary Table S4.                                                                          357
+
+                                         A claim that reallocating leaves total recall equivalent would be a claim of equivalence,      358
+
+                                   not a failure to detect a difference, and we test it as such. The equivalence margin is pre-         359
+
+                                   specified at 1.0 percentage point (src/eval/stats.py, rationale in docs/decisions.md);               360
+
+                                   it was fixed before these measurements and is not chosen to fit them. For the six corrected-         361
+
+                                   matcher runs at ρ = 0.5 the point estimate of that change is +1.30 to +1.49 points, with a           362
+
+                                   paired standard error of 0.68 to 0.70 points; the per-run estimates, 90% confidence intervals        363
+
+                                   and TOST p values are in Supplementary Table S13. Against the pre-specified 1.0-point                364
+
+                                   margin none of the six passes: the two one-sided tests give p between 0.670 and 0.761,               365
+
+                                   far above 0.05, because every point estimate already exceeds the margin. We therefore                366
+
+                                   report that equivalence is not established, which is not evidence of a difference. The group-        367
+
+                                   wise TOST results are provided in Supplementary Table S13. We therefore do not claim                 368
+
+                                   equivalence at that margin and report the observed range instead. Had the test statistic             369
+
+
+
+
+                                                                                             https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                               9 of 21
+
+
+
+                                   been scaled wrongly, it would have returned p near zero and a spurious equivalence claim;              370
+
+                                   the margin is in points, so the per-image contributions enter the test in those units.                 371
+
+                                        Two cautions apply to the interpretation. The bootstrap quantifies sampling variability           372
+
+                                   over images; it does not capture variability over training runs, and the results here come             373
+
+                                   from three seeds. And the worst-image recall is an extreme order statistic, so it is governed          374
+
+                                   by the few images with the largest or smallest object counts. Both cautions are the reason             375
+
+                                   the confidence intervals in Table 1 extend past the pre-specified threshold.                           376
+
+
+
+                                   2.14. Image and annotation counts                                                                      377
+
+
+                                        The Images column of Supplementary Table S8 counts images that carry at least one                 378
+
+                                   annotated object, which is the population any recall statistic is defined over. COCO val2017           379
+
+                                   and train2017 contain a further 48 and 1,021 images with no annotations; these enter                   380
+
+                                   no recall and change no reported fraction, so they are excluded from N and from every                  381
+
+                                   per-image table in this paper.                                                                         382
+
+
+
+                                   2.15. Data                                                                                             383
+
+
+                                        VisDrone2019-DET is a publicly available aerial detection benchmark with 6,471 train-             384
+
+                                   ing, 548 validation, and 1,610 test-dev images across ten classes, distributed under CC                385
+
+                                   BY-NC-SA 3.0 for academic use. Its per-image object counts range from 1 to 461. COCO                   386
+
+                                   2017 and CrowdHuman are used only through their annotation files, since Supplementary                  387
+
+                                   Table S8 depends on label distributions alone; no images from either benchmark were                    388
+
+                                   downloaded, and no model was trained on them. CrowdHuman object counts use boxes                       389
+
+                                   tagged person, matching the default of the reference conversion script; ignored regions are            390
+
+                                   excluded in a reported variant.                                                                        391
+
+
+
+                                   2.16. Computational reproducibility                                                                    392
+
+
+                                         Training and evaluation run records include a provenance block: a fingerprint of                 393
+
+                                   the Python sources under src/ (a SHA-256 digest truncated to its first 16 hexadecimal                  394
+
+                                   characters), the git commit, branch and dirty state, the full argument set, and the weight             395
+
+                                   hashes. The statistical analyses are separate released scripts that read the stored per-               396
+
+                                   image prediction records; they are not covered by that fingerprint. The dependency                     397
+
+                                   set is pinned in requirements.lock.txt, generated by pip freeze in the environment                     398
+
+                                   that produced the results. The repository also ships scripts/check_all.py, which runs                  399
+
+                                   the repository’s available consistency checks, including independent recomputation of                  400
+
+                                   the reported confidence intervals and resampling-based positive-gain fractions from the                401
+
+                                   currently archived per-image prediction records; the self-tests for the statistical routines and       402
+
+                                   for the decision rule are part of that suite, and the numerical self-checks against independent        403
+
+                                   recomputation are recorded in Supplementary Note S1. The repository location and licence               404
+
+                                   are given in the Data availability statement. A large language model was used to assist with           405
+
+                                   code implementation, literature search, and language editing; the research question, the               406
+
+                                   experimental design, the allocations compared, and all numerical results and conclusions               407
+
+                                   are the authors’ own. The released analysis scripts allow the reported confidence intervals            408
+
+                                   and resampling-based positive-gain fractions to be recomputed from the currently archived              409
+
+                                   per-image prediction records using the specified resampling seed.                                      410
+
+
+
+                                   3. Results                                                                                             411
+
+
+                                   3.1. R0. Output-budget utilisation varies by up to 8.5-fold across detection benchmarks                412
+
+
+                                        A detector’s output budget is the maximum number of boxes it may emit per image.                  413
+
+                                   In practice this budget is a fixed constant: the COCO evaluation protocol sweeps maxDets               414
+
+                                   = [1, 10, 100] [1], the LVIS protocol fixes max_dets = 300 [2], and the Ultralytics YOLO               415
+
+
+
+
+                                                                                               https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                                                                                                                      10 of 21
+
+
+
+                                   implementation defaults to max_det = 300 [16]. Whether that is reasonable depends on ni ,                                                                                                                      416
+
+                                   because a fixed budget binds only on images whose count exceeds it.                                                                                                                                            417
+
+                                         We therefore computed, for six benchmark splits, three quantities that depend only on                                                                                                                    418
+
+                                   the label distribution and not on any model: the mean per-image object count, the budget                                                                                                                       419
+
+                                   utilisation util( B) = ∑i min( B, ni )/( B · N ), and the fraction of images whose count exceeds                                                                                                               420
+
+                                   the budget, frac(ni > B). Supplementary Table S8 reports them and Figure 1 shows them                                                                                                                          421
+
+                                   as curves.                                                                                                                                                                                                     422
+
+
+                                    a                                                                                           b
+                                                             100                                  VisDrone-DET val (aerial)
+                                                                                                  highD (aerial highway)                                            100
+
+
+
+
+                                                                                                                                Utilisation Σmin(B, ni)/(B N) (%)
+                                                                                                                                                                                                                         budget fully absorbed
+                                                                                                  CrowdHuman train (ground)
+                                                                                                  COCO val2017 (ground)
+                                                              80
+                                    Images with ni > B (%)
+
+
+
+
+                                                                                                                                                                     80
+
+
+                                                              60
+                                                                                                                                                                     60
+
+
+                                                              40                                                                                                     40
+
+
+
+                                                              20                                                                                                     20            VisDrone-DET val (aerial)
+                                                                                                                                                                                   highD (aerial highway)
+                                                                                                                                                                                   CrowdHuman train (ground)
+                                                                                                                                                                                   COCO val2017 (ground)
+                                                               0                                                                                                      0
+                                                                          1                   2                             3                                                  1                                     2
+                                                                     10                  10                            10                                                 10                                    10
+                                                                   Output budget B (boxes per image)                                                                                        Output budget B (boxes per image)
+
+                                   Figure 1. Per-image annotated object counts across detection benchmarks.a, Percentage of images
+                                   whose object count ni exceeds a budget B. b, Fraction of the permitted budget the annotations can
+                                   absorb, ∑i min( B, ni )/( B · N ). Colours, line styles and marker shapes all distinguish the curves,
+                                   which remain separable in grayscale. N = 548 (VisDrone val), 15,000 (CrowdHuman train), 4,952
+                                   (COCO val2017), and 1,498,984 (highD, one frame of a recording counted as one image). These are
+                                   exact label counts, so no error bars are shown.
+                                        At B = 100, utilisation spans 0.074 to 0.630 and the fraction of images on which the                                                                                                                      423
+
+                                   budget binds spans 0.000 to 0.195. The ordering is not an artefact of that budget: it is                                                                                                                       424
+
+                                   unchanged at B = 50 and B = 200. The ordering follows the mean object count, not the                                                                                                                           425
+
+                                   domain. highD and VisDrone validation are both aerial, yet their mean counts differ by a                                                                                                                       426
+
+                                   factor of 2.7 and their utilisation by 2.4, so the split is by density rather than by whether                                                                                                                  427
+
+                                   the camera flies. The largest object count does not predict utilisation either. CrowdHuman                                                                                                                     428
+
+                                   contains images with 391 annotated people, more than any VisDrone validation image                                                                                                                             429
+
+                                   (317), yet only 2.1% of CrowdHuman images exceed a budget of 100, against 19.5% of                                                                                                                             430
+
+                                   VisDrone validation images.                                                                                                                                                                                    431
+
+                                        Two cautions apply. CrowdHuman flags ignore regions per box; excluding them                                                                                                                               432
+
+                                   lowers the mean object count by 3.8% and frac(ni > 100) from 0.021 to 0.018, leaving the                                                                                                                       433
+
+                                   ordering unchanged. Supplementary Table S8 bounds the room a reallocation has; whether                                                                                                                         434
+
+                                   recall changes depends on the detector, not the labels.                                                                                                                                                        435
+
+
+
+                                   3.2. R1. Reallocation is positional: worst-image recall rises while mean per-image recall falls                                                                                                                436
+
+
+                                        To test whether the budget is better distributed than by a uniform constant, we trained                                                                                                                   437
+
+                                   YOLO26n on VisDrone2019-DET and evaluated on the 548-image validation split, for                                                                                                                               438
+
+                                   three seeds. For a fixed total budget S = ρ · ∑i ni with ρ = 0.5, we compared three                                                                                                                            439
+
+                                   allocations of the same total: a uniform quota qi = min(c, ni , pi ) with c chosen so that                                                                                                                     440
+
+                                   ∑i min(c, ni , pi ) = S; a quota proportional to the true object count (an oracle, see Methods),                                                                                                               441
+
+                                   qi = min(⌈ a · ni ⌉, ni , pi ) with a the largest multiplier whose spend stays within S; and                                                                                                                   442
+
+                                   an adaptive variant that caps each quota at pi alone rather than at min(ni , pi ). Here pi is                                                                                                                  443
+
+                                   the number of boxes the detector can emit for image i, which caps the quota. Quotas are                                                                                                                        444
+
+                                   integers. At ρ = 0.5 the two arms spend 19,325 and 19,376 boxes of the nominal S = 19,379.5,                                                                                                                   445
+
+                                   a pairwise difference of 0.26% and a largest deviation from S of 0.28%.                                                                                                                                        446
+
+
+
+
+                                                                                                                                                                                     https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                     11 of 21
+
+
+
+                                   Table 1. Allocation of a fixed output budget at ρ = 0.5, VisDrone2019-DET validation (N = 548). The
+                                   arm is the no-top-up allocation; its values were reconstructed deterministically from the corrected
+                                   per-image true-positive prefix records, as described in Methods and implemented in the Table 1
+                                   reconstruction package (Supplementary Information). Worst-image recall is mini TPi /ni ; mean per-
+                                   image recall is the unweighted mean of TPi /ni over images. Rows are seed-by-head conditions;
+                                   U = uniform, P = proportional, and ∆ = P − U in points. Sequence-level intervals are reported in
+                                   the text and in Supplementary Table S14. True positives are assigned with the corrected matcher of
+                                   Section 2.3 (class-agnostic, IoU threshold 0.5, unmatched boxes only); ρ = 0.5 and N = 548 images per
+                                   seed. Differences are computed from unrounded values before rounding.
+
+                                   Run               Worst recall                   Micro recall                   Macro recall
+                                              U        P         ∆         U         P         ∆           U          P           ∆
+                                   s42 o2m 11.67       20.00     +8.33     40.75     42.25     +1.49       50.41      43.99       −6.42
+                                   s42 o2o 11.36       16.67     +5.31     40.12     41.58     +1.46       49.25      43.04       −6.21
+                                   s43 o2m 11.99       20.37     +8.38     40.82     42.17     +1.35       50.63      44.03       −6.60
+                                   s43 o2o 11.67       20.00     +8.33     40.28     41.58     +1.30       49.51      43.27       −6.24
+                                   s44 o2m 11.99       20.00     +8.01     41.07     42.48     +1.40       50.96      44.19       −6.77
+                                   s44 o2o 11.36       22.22     +10.87    40.57     41.89     +1.32       50.02      43.57       −6.45
+
+
+                                         On validation, proportional allocation raises worst-image recall by 5.31 to 10.87 points                447
+
+                                   across the three seeds and both heads (Figure 2), and Figure 3 resolves the change image by                   448
+
+                                   image. Replacing the label count with the detector’s own prediction count as the allocation                   449
+
+                                   signal recovers part of this gain at about half the mean cost (Methods; Supplementary                         450
+
+                                   Table S2). The gain is not a general improvement: mean per-image recall falls by 6.21 to                      451
+
+                                   6.77 points on the same comparisons, so the intervention raises the minimum by lowering                       452
+
+                                   the average. Micro-averaged recall changes by 1.30 to 1.49 percentage points across the                       453
+
+                                   six seed-by-head runs. Under the sequence-level bootstrap the intervals are wider than                        454
+
+                                   the image-level intervals: the one-to-many seed-42 gain is [0.35, 12.49] points, and the                      455
+
+                                   one-to-one seed-42 gain is [−2.12, 12.07] points, which includes zero. The image-level                        456
+
+                                   intervals in Table 1 are retained only as a sensitivity comparison. At the same quotas,                       457
+
+                                   class-agnostic precision rises from 80.5–82.4% (uniform) to 83.2–85.0% (proportional), and                    458
+
+                                   class-aware precision rises from 71.8–73.4% to 74.2–76.0%; on test-dev the corresponding                      459
+
+                                   class-aware values are 64.7–65.3% and 65.7–65.9%. These are precision diagnostics at IoU                      460
+
+                                   0.5, not AP, and they do not establish equivalence of aggregate recall.                                       461
+
+                                         Label-free diagnostic. A prediction-count-only allocation is reported separately from                   462
+
+                                   the oracle experiment. We fix a nominal per-image budget B0 = 70 and define the total                         463
+
+                                   budget from predictions alone, S = ∑i min( B0 , pi ); quotas are apportioned by the largest-                  464
+
+                                   remainder (Hamilton) rule in proportion to pi and capped at pi , so ∑i qi = S exactly for                     465
+
+                                   every run. No annotated count, true-positive match, or recall value enters the allocation.                    466
+
+                                   Under this prediction-defined budget, prediction-proportional allocation changes worst-                       467
+
+                                   image recall from 20.19% to 27.53% and micro recall from 54.19% to 57.59% at seed 42 on                       468
+
+                                   the one-to-many head; across the six seed-by-head runs the changes are +0.44 to +7.34                         469
+
+                                   points (worst) and +1.83 to +3.51 points (micro). These numbers are not comparable to the                     470
+
+                                   ρ = 0.5 oracle budget, because the total differs and is set by the detector’s output count; the               471
+
+                                   analysis also assumes one high-max_det pass. It is a label-free diagnostic, not a deployable                  472
+
+                                   system.                                                                                                       473
+
+                                         The complete six-run comparison at B0 = 70 is given in Table 3.                                         474
+
+                                         Intermediate oracle blend. A pre-specified convex blend, qi = round(0.5qU              P
+                                                                                                                        i + 0.5qi )              475
+
+                                   followed by the same budget-neutral adjustment, gives worst-image recall 19.9–22.5 points,                    476
+
+                                   micro recall 41.7–42.6 points, and macro recall 47.5–49.0 points across the six runs, compared                477
+
+                                   with 11.4–12.0, 40.1–41.1, and 49.3–51.0 for uniform and 16.7–22.2, 41.6–42.5, and 43.0–44.2                  478
+
+
+
+
+                                                                                                   https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                                                                                                                                                                                                12 of 21
+
+
+
+                                   for pure proportional. It is an oracle diagnostic sensitivity analysis, not a new algorithm;                                                                                                                                                                                             479
+
+                                   its purpose is to show the trade-off between the worst-image gain and the macro cost.                                                                                                                                                                                                    480
+
+
+
+                                      a                                                                                                                                                                                 b
+                                                                                                                                                                                                                                                                 uniform
+                                                                                      12            budget binds                                                                                                                                                 proportional
+                                                                                                                                                                                                                                                     30
+                                                                                                                                                                      one-to-many
+                                                                                      10
+                                                                                                                                                                      one-to-many, not spendable
+
+
+
+
+                                                          Δ worst-image recall (pp)
+
+
+
+
+                                                                                                                                                                                                                            Worst-image recall (%)
+                                                                                                                                                                      one-to-one                                                                     25
+                                                                                                                                                                                                                                                                  Δ = +8.33 pp
+                                                                                       8                                                                              one-to-one, not spendable
+                                                                                                                                                                                                                                                                                20.00                Δ = +5.31 pp
+                                                                                                                                                                                                                                                     20
+                                                                                       6
+                                                                                                                                                                                                                                                                                                                   16.67
+
+                                                                                       4                                                                                                                                                             15
+                                                                                                                                                             B ≥ 70                                                                                              11.67                              11.36
+                                                                                       2
+                                                                                                                                                                                detector binds                                                       10
+
+                                                                                       0
+                                                                                                                                                                                                                                                      5
+                                                                                      −2
+
+                                                                                                                                                                                                                                                      0
+                                                                                                                        10
+                                                                                                                             1
+                                                                                                                                                                 10
+                                                                                                                                                                      2                                                                                            one-to-many                         one-to-one
+                                                                                                                                                                                                                                                                     (ρ = 0.5)                          (ρ = 0.5)
+                                                                                                                   Output budget B (boxes per image)
+
+                                   Figure 2. Gain in worst-image recall from reallocating a fixed output budget, in percentage points.a,
+                                   Gain against budget B for both prediction heads; faint crosses mark budgets above which the budget
+                                   cannot be spent in full, so the two allocations coincide and the comparison is an identity rather than
+                                   a measurement. The horizontal axis is the average per-image budget. b, The same comparison at
+                                   the pre-specified budget fraction ρ = 0.5, shown separately for the two prediction heads, so that
+                                   its horizontal axis is the head and not the budget; only the extreme budgets of panel a are budget
+                                   separations, and this panel is not one of them. N = 548 throughout; these are exact counts, so no error
+                                   bars are shown. The seed-42 budget sweep was recomputed with the corrected matcher; the curve
+                                   plotted here uses that corrected sweep, and values at ρ = 0.5 agree with Table 1.
+                                      a                                                                                                                                                             b
+                                                               100                         B = 25 (budget binds)                                    Δ = +11.15 pp                                                       100                          B = 70 (detector binds)                                Δ = +0.00 pp
+
+                                                                                                                                         uniform                                                                                                                                             uniform
+                                                                                                                                         proportional                                                                                                                                        proportional
+                                                                        80                                                               worst image, quota below ni                                                     80                                                                  worst image, quota below ni
+                                                                                                                                         worst image, quota at ni                                                                                                                            worst image, quota at ni
+                                   Per-image recall (%)
+
+
+
+
+                                                                                                                                                                                                 Per-image recall (%)
+
+
+
+
+                                                                        60                                                                                                                                               60
+
+
+
+                                                                        40                                                                                                                                               40
+
+
+                                                                                                                                                                              ni=317, quota=27
+                                                                        20                                                                                                    recall=8.20%                               20
+                                                                                                                                                                                                                                                                                            ni=12, quota=12 = ni
+                                                                                                                                 ni=31, quota=11                                                                                                     17 images at min(ni, pi)               recall=25.00%
+                                                                                                                                  recall=19.35%                                                                                                      yet recall < 45%
+                                                                                 0                                                                                                                                          0
+
+                                                                                                0                       1                                2                                                                                                0                             1                    2
+                                                                                           10                      10                               10                                                                                               10                           10                    10
+                                                                                                               Annotated objects ni                                                                                                                                        Annotated objects ni
+
+                                   Figure 3. What the reallocation does at the level of individual images.a, b, Per-image recall against
+                                   object count ni under a uniform quota (grey) and proportional allocation (vermillion) at B = 25
+                                   and B = 70. Both panels are descriptive; budget-level degeneracy status is reported separately in
+                                   Supplementary Table S10. Connectors join the two allocations for images whose recall changes by
+                                   more than two points. Circles and squares mark the worst image under each allocation, labelled with
+                                   its object count, quota and recall; a coloured outline means its quota reached the imposed label-count
+                                   cap ni , not that the detector ran out of predictions. (The per-image ceiling min(ni , pi ) equals ni
+                                   throughout these records, because a prediction count pi below the annotated count ni never occurs;
+                                   the outline condition is therefore the binding one.) Green crosses in b mark images that reached
+                                   ni under both allocations yet stay below 45% recall, which is why, under this label-count-capped
+                                   convention, the gain there is exactly zero. N = 548 in both panels. The panel was regenerated from
+                                   the corrected per-image records; values agree with Table 1.
+                                        All budget-sweep values in this section, and in Figures 2 to 4, were recomputed with                                                                                                                                                                                                481
+
+                                   the corrected matcher for the seed-42 runs. At B = 25 the one-to-many gain is +11.15 and                                                                                                                                                                                                 482
+
+                                   the one-to-one gain +8.24 points; at B = 50 they are +5.04 and +3.93 points. The direction of                                                                                                                                                                                            483
+
+                                   the effect is stable across the sweep, but the magnitude remains seed-dependent, which                                                                                                                                                                                                   484
+
+                                   is why we report ranges and why the confidence intervals extend past the pre-specified                                                                                                                                                                                                   485
+
+
+
+
+                                                                                                                                                                                                                                                https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                                                                13 of 21
+
+
+
+                                   threshold. The corrected sweep records are part of the MR-1 evidence set; Figures 2 and 4                                                                486
+
+                                   use the corrected values.                                                                                                                                487
+
+
+
+                                   3.3. R2. The cost of the reallocation falls on the sparsest images                                                                                       488
+
+
+                                        Because the total box count is conserved, only the distributional consequences matter.                                                              489
+
+                                   Table 2 breaks the per-image recall change down by object-count band, for the one-to-many                                                                490
+
+                                   head at ρ = 0.5 (Figure 4).                                                                                                                              491
+
+
+
+
+                                     a                                                                                     b
+                                                          sparsest band holds only 27 images:
+                                                          interval spans 12.16 pt but excludes zero
+                                          sparsest 5%
+                                              (n = 27)
+
+
+                                               5–25%
+                                             (n = 110)
+
+
+                                              25–50%
+                                             (n = 137)
+
+                                                                                                                                                                                  ρ = 0.5
+                                              50–75%                                                                                                               VisDrone val, N = 548
+                                             (n = 137)
+
+
+                                          densest 25%
+                                             (n = 137)           one-to-many                                                                                                 uniform
+                                                                 one-to-one                                                                                                  proportional
+
+                                                           −30          −20          −10              0        10              20     30     40      50      60         70           80
+                                                         Change in per-image recall (percentage points)                                    Mean per-image recall (%)
+
+
+                                   Figure 4. The cost of the reallocation by object-count band.a, Change in per-image recall, proportional
+                                   minus uniform, in percentage points, for each ni band; horizontal bars are 95% confidence intervals
+                                   from a paired percentile bootstrap over images within the band (10,000 resamples; the RNG is derived
+                                   per seed so that re-running one seed alone reproduces its row), and the vertical line marks zero change.
+                                   Because the band boundaries are fixed by the label distribution, the interval estimates the mean
+                                   cost of a band and not which images fall in it. Image counts per band are printed beside the labels.
+                                   Colours and symbols follow Figure 2: circles for the one-to-many head, squares for the one-to-one
+                                   head. b, Mean per-image recall under each allocation for the same bands; dashed connectors join the
+                                   two allocations within a band, so the horizontal length of a connector is the change plotted in a. Grey
+                                   circles mark the uniform allocation and vermillion triangles the proportional one. ρ = 0.5, VisDrone
+                                   validation, N = 548. Panel b shows the one-to-many head only; the one-to-one head appears in a. The
+                                   panel uses the corrected stable band membership and the corrected values of Table 2.
+
+                                   Table 2. Per-image recall by object-count band, VisDrone2019-DET validation, one-to-many head,
+                                   seed 42, ρ = 0.5. ∆ is proportional minus uniform, in points. Bands are formed by stable sorting on
+                                   ni and cutting at fixed ranks (0, 5, 25, 50, 75, 100%), with ties kept in the archived image order and
+                                   cuts at ⌊qN ⌋; the same membership is used for both arms and is stored per image. The 95% intervals
+                                   are paired percentile bootstrap intervals within band (10,000 resamples, seed 20261124). Values
+                                   are computed with the corrected matcher; they replace the earlier mixed-provenance table. The
+                                   densest-band value +10.35 differs from the previously quoted +10.07 because that number applied
+                                   corrected true positives to a different membership and quota set; a full stable re-cut gives +10.35.
+
+                                                                                                                                                                     95% interval
+                                           ni band                   Images                    ni range             Uniform Proportional                      ∆
+                                                                                                                                                                            for ∆
+                                                                                                                                                                               [−30.28,
+                                     sparsest 5%                               27                     1 to 9         76.85%           52.64%              −24.20
+                                                                                                                                                                               −18.12]
+                                                                                                                                                                               [−24.70,
+                                          5 to 25%                            110               10 to 39             68.75%           46.17%              −22.58
+                                                                                                                                                                               −20.48]
+                                                                                                                                                                               [−13.72,
+                                         25 to 50%                            137               40 to 65             56.85%           44.36%              −12.49
+                                                                                                                                                                               −11.33]
+                                                                                                                                                                                [−1.20,
+                                         50 to 75%                            137               65 to 93             44.46%           43.80%              −0.65
+                                                                                                                                                                                −0.13]
+                                                                                                                                                                                 [+9.37,
+                                    densest 25%                               137             93 to 317              30.00%           40.35%              +10.35
+                                                                                                                                                                                +11.33]
+
+
+
+
+                                                                                                                                    https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                   14 of 21
+
+
+
+                                   Table 3. Prediction-count-only allocation at a fixed nominal budget B0 = 70. The total budget
+                                   is S = ∑i min( B0 , pi ), computed from detector predictions only; quotas are apportioned by the
+                                   Hamilton rule in proportion to pi and capped at pi , so ∑i qi = S exactly. No annotated count, true-
+                                   positive match, or recall value enters the allocation. U = uniform prediction-defined allocation, P =
+                                   prediction-proportional; ∆ = P − U in points. These values are not comparable to the GT-derived
+                                   oracle budget of Table 1; the analysis assumes one high-max_det inference pass.
+
+                                   Run                       Worst recall                                   Micro recall
+                                                U            P              ∆              U                P               ∆
+                                   s42 o2m      20.19        27.53          +7.34          54.19            57.59           +3.40
+                                   s42 o2o      19.61        22.22          +2.61          52.98            54.91           +1.93
+                                   s43 o2m      19.87        25.28          +5.41          54.02            57.54           +3.51
+                                   s43 o2o      19.24        21.77          +2.52          53.14            55.13           +1.99
+                                   s44 o2m      19.56        20.00          +0.44          54.46            57.95           +3.49
+                                   s44 o2o      19.87        21.77          +1.89          53.80            55.64           +1.83
+
+
+                                         The gain is concentrated in the densest quartile (+10.35 points) and the loss in the                  492
+
+                                   sparsest images (−24.20 points). The sparsest band holds 27 images, so its interval is widest,              493
+
+                                   at 12.16 points, yet excludes zero: the cost is present in every one of the 10,000 resamples.               494
+
+                                   Every band’s interval excludes zero, and the interval ordering matches the band ordering,                   495
+
+                                   so under this scheme the gradient is not an artefact of band membership. In VisDrone,                       496
+
+                                   sparse images are those containing few and comparatively large objects: mean box area                       497
+
+                                   is 2.31×10− 2 of the frame in the sparsest 5% against 1.18×10− 3 in the densest quartile,                   498
+
+                                   and the Spearman correlation between object count and mean box area is −0.46 (Figure                        499
+
+                                   5). The shift is distributional: the 5th percentile rises 5.84 to 9.68 points while the median              500
+
+                                   falls (Figure 6, Supplementary Table S7). We deliberately do not infer object distance from                 501
+
+                                   this, because the benchmark provides no depth annotation and the relation between size                      502
+
+                                   and distance in aerial imagery also depends on camera tilt. Optimising worst-image recall                   503
+
+                                   therefore raises the recall of the dense images, which start from the lower baseline, and                   504
+
+                                   lowers that of the sparse images, which start from the higher baseline. Maximising the                      505
+
+                                   minimum is not the same objective as improving the worst case in the sense that matters                     506
+
+                                   for deployment.                                                                                             507
+
+
+
+
+                                                                                                   https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                                                                                                                      15 of 21
+
+
+
+                                                  a                                                                                                    b
+                                                                                                                one image                                                                              sparsest / densest = 19.62×
+                                                                      −1
+                                                                 10                                             median per count bin
+                                                                                                                                                                  0.025     27
+
+
+
+
+                                     Mean box area per image
+                                      (fraction of image area)
+
+
+
+
+                                                                                                                                       (fraction of image area)
+                                                                                                                                            Mean box area
+                                                                                                                                                                  0.020
+
+                                                                 10−2
+                                                                                                                                                                  0.015
+
+
+
+                                                                                                                                                                  0.010
+                                                                 10−3
+
+                                                                                                                                                                  0.005                     110
+
+                                                                            Spearman ρ = -0.460                                                                                                             137          137           137
+
+                                                                                                                                                                  0.000
+                                                                           100                     101              102                                                     1–9            10–39           40–65        65–93        93–317
+
+                                                                                      Annotated objects per image, ni                                                                  Object-count quintile (range of ni)
+
+
+                                   Figure 5. Sparse images hold larger objects.a, Mean annotation-box area per image against the
+                                   annotated object count ni , with the median per logarithmic count bin overlaid. b, Mean box area
+                                   for the sparsest 5% of images (27 images, ni 1-9) and the densest 25% (137 images, ni 93-317), the
+                                   same bands used in Figure 4; the number above each bar is the image count in that band. Areas are
+                                   normalised (YOLO wh, as a fraction of image area), so no image dimension enters the statistic. The
+                                   Spearman correlation between object count and mean box area is -0.4596, and the sparsest band’s
+                                   mean box area is 19.62 times the densest band’s. This is why a per-image quota costs the sparse
+                                   images most: when an image holds few but large objects, each box carries more of that image’s recall,
+                                   so a proportional allocation that reclaims that image’s boxes removes more recall than the same
+                                   number of boxes taken from a dense image with small objects. We deliberately do not infer object
+                                   distance, because VisDrone carries no depth annotation.
+
+                                      a                                                           one-to-many                               b                                                      one-to-one
+                                                          100                                                                                                     100
+
+
+                                                                 80                                                                                               80
+
+
+                                                                 60                                                                                               60
+                                    Recall (%)
+
+
+
+
+                                                                 40                                                                                               40
+
+
+                                                                 20                                                                                               20
+                                                                                                                      uniform                                                                                                    uniform
+                                                                                                                      proportional                                                                                               proportional
+                                                                 0                                                                                                 0
+                                                                      0          20           40           60        80          100                                    0         20              40               60           80            100
+                                                                                      Per-image recall percentile                                                                       Per-image recall percentile
+
+                                   Figure 6. Reallocation shifts the whole lower tail of the recall distribution.Quantile curves of per-
+                                   image recall under uniform (blue) and proportional (orange) allocation at ρ = 0.50, seed 42. a,
+                                   one-to-many head. b, one-to-one head. The orange curve lies above the blue one below roughly the
+                                   35th percentile and below it between the 40th and 95th, so the gain is a property of the lower tail
+                                   rather than of one image; the two allocations share the upper endpoint but their minimum recalls
+                                   differ, because reallocation moves the minimum to a different image. Dotted verticals mark the
+                                   minimum, 5th and 10th percentiles. N = 548 images per panel. Each curve is a quantile function of an
+                                   exact per-image count, so no error bars are shown.
+
+                                   3.4. R3. The gain depends on the budget fraction and does not clear the pre-specified threshold                                                                                                                  508
+
+                                   uniformly                                                                                                                                                                                                        509
+
+
+                                        We specified a decision rule in the internal analysis plan: the allocation line would                                                                                                                       510
+
+                                   be treated as a standalone contribution if the worst-image gain reached 10 points, as a                                                                                                                          511
+
+                                   component of a larger study between 5 and 10 points, and abandoned below 5 points. The                                                                                                                           512
+
+                                   rule used the absolute point gain rather than a ratio, because a ratio would have required a                                                                                                                     513
+
+                                   denominator that a real detector cannot attain. The threshold rule is an internal exploratory                                                                                                                    514
+
+                                   standard, not a confirmatory statistical test.                                                                                                                                                                   515
+
+
+
+
+                                                                                                                                                                            https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                            16 of 21
+
+
+
+                                        For seed 42, at the pre-specified budget fraction ρ = 0.5 the point estimates are +8.33         516
+
+                                   points on the one-to-many head and +5.31 on the one-to-one head, both inside the middle              517
+
+                                   band, and the 95% percentile intervals are [+5.86, +13.01] and [+1.93, +11.18] (Table 1). Both       518
+
+                                   intervals extend past the 10-point threshold at their upper limits, and neither is bounded           519
+
+                                   away from it, so the point estimate alone would understate the uncertainty. The measured             520
+
+                                   effect is therefore too uncertain to decide whether the allocation is worth reporting as a           521
+
+                                   standalone result, and we report it as a component while stating the uncertainty explicitly.         522
+
+                                        A no-top-up ablation is the only variant whose implementation and per-image records             523
+
+                                   are preserved; at the eight conditions where both arms satisfy N1, it leaves the worst-image         524
+
+                                   gain unchanged to four decimal places, while the micro-recall gain is 0.09 to 0.21 points            525
+
+                                   higher than with the top-up (Supplementary Table S6). The gain is not an artefact of the             526
+
+                                   budget fraction, but neither is it uniformly below the threshold; removing the label-count           527
+
+                                   cap raises it further (Supplementary Table S5). Sweeping ρ over {0.30, 0.40, 0.50, 0.60,             528
+
+                                   0.70} and both heads gives ten conditions spanning +4.25 to +10.21 points. The no-top-               529
+
+                                   up configuration at ρ = 0.30 spends 11,308 boxes against a target S = 11,627.7, while the            530
+
+                                   proportional arm spends 11,620, so the no-top-up arm falls 2.75% short of S (312 boxes;              531
+
+                                   the pairwise gap is 2.69% of the larger spend). That condition does not meet the 1% equal-           532
+
+                                   spend rule (N1) and is reported descriptively only. Eight of the ten fall in the middle              533
+
+                                   band; one condition reaches the standalone band: the one-to-many head at ρ = 0.40 gives              534
+
+                                   +10.21 points, which the pre-specified rule scores as A. The remaining condition, the one-           535
+
+                                   to-one head at ρ = 0.70, falls below 5 points and scores as C. The full sweep is reported in         536
+
+                                   Supplementary Table S1 and plotted against ρ in Supplementary Fig. S2; we do not report              537
+
+                                   the pre-specified value alone, and we do not claim that the threshold is never reached.              538
+
+
+
+                                   3.5. R3b. The effect is hump-shaped in the budget                                                    539
+
+
+                                         Supplementary Table S8 reports how much room a fixed budget leaves. That is a                  540
+
+                                   property of the labels; whether reallocating changes the worst-image recall is a property of         541
+
+                                   the detector, and the two come apart. To separate them we swept the average per-image                542
+
+                                   budget B from 2 to 500, holding the total spend identical across the two allocations at every        543
+
+                                   budget (relative difference between spends below 10^-4). Panel a of Figure 2 plots the same          544
+
+                                   gain against the budget. Actual emitted boxes match the target budget to within 0.006% in            545
+
+                                   every spendable condition and pin at Σn at the two saturated ones (Supplementary Table               546
+
+                                   S11). Of the 17 budgets, 12 are spendable: at B ≥ 100 neither allocation can spend the               547
+
+                                   budget, because the label-count cap saturates every quota, and those budgets are excluded            548
+
+                                   from the spendable sweep.                                                                            549
+
+                                         Three regimes appear, and we separate them by cause rather than by sign. At the                550
+
+                                   smallest budgets the gain is negative on the one-to-many head, because proportional                  551
+
+                                   rounding gives an image with two to twenty objects one box where uniform gives two, so               552
+
+                                   sparse images lose recall before dense ones gain. At intermediate budgets the gain peaks,            553
+
+                                   at 11.15 points when B = 25, and the between-seed spread is largest there: the one-to-one            554
+
+                                   head moves from +8.42 at B = 40 to +3.93 at B = 50, a range of 4.5 points across budgets             555
+
+                                   and 4.8 points across seeds at fixed budget. At B ≥ 70 the gain is exactly zero, but for two         556
+
+                                   different reasons: at B = 70 the two quota vectors differ while the worst image is the same          557
+
+                                   image at its cap under both, whereas at every budget from B = 100 to 500 (five values in             558
+
+                                   all) the two vectors are equal entry by entry and the comparison is an identity. Across the          559
+
+                                   sweep the total recall moves by at most 1.31 points, and across the budget fraction sweep            560
+
+                                   by at most 1.40 points. The full ρ sweep is reported in Supplementary Table S1.                      561
+
+
+
+
+                                                                                             https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                17 of 21
+
+
+
+                                   3.6. R4. A reproducible YOLO26n baseline on VisDrone2019-DET                                             562
+
+
+                                        The detector used throughout is YOLO26n [16], trained from COCO weights [1] on                      563
+
+                                   the VisDrone2019-DET training split [15] for 100 epochs at 640×640 with batch size 8 on                  564
+
+                                   a single 8 GB consumer GPU. For seed 42, peak validation mAP50 is 0.3436 at epoch 83                     565
+
+                                   and peak mAP50-95 is 0.1890 at epoch 82; the final-epoch values are 0.3385 and 0.1854. For               566
+
+                                   seed 43 the two peaks coincide at epoch 80, at 0.3407 and 0.1858, with final-epoch values                567
+
+                                   of 0.3365 and 0.1839. Seed 44 peaks at epoch 82, at 0.3421 and 0.1874, with final-epoch                  568
+
+                                   values of 0.3364 and 0.1838. The three seeds land within 0.3 points on mAP50 and 0.4 on                  569
+
+                                   mAP50-95, small relative to the between-seed spread of the allocation gain in R5b, and                   570
+
+                                   consistent with the effect being a property of how quotas interact with the label distribution           571
+
+                                   rather than of detector quality. Training takes 238 s per epoch. We report no comparison                 572
+
+                                   against a published YOLO26n baseline: those figures used a different batch size and no                   573
+
+                                   stated seed. The per-epoch curve, the environment lock, and the weight hashes are released               574
+
+                                   with the code, and the curves for all three seeds are plotted in Supplementary Fig. S1.                  575
+
+
+
+                                   3.7. R5. The gain is positional, and part of the zero-gain regime is structural                          576
+
+
+                                        Supplementary Table S8 bounds the room a reallocation has. Whether it is worth                      577
+
+                                   using that room depends on the detector, and on which image the minimum lands on.                        578
+
+                                   Supplementary Table S9 reports the measured gain; Supplementary Table S10 reports the                    579
+
+                                   two quantities that decide it: whether the two quota vectors coincide, and the identity of               580
+
+                                   the worst image under each allocation.                                                                   581
+
+                                        Three features of Supplementary Table S10 matter. At B = 100 and 300 the comparison                 582
+
+                                   is vacuous: the two quota vectors are equal entry by entry, which we verify by exact array               583
+
+                                   comparison rather than by inspecting the gain, so both allocations collapse to the same                  584
+
+                                   quota vector under the label-count cap and the measured zero is an identity. At B = 70                   585
+
+                                   the vectors differ on 314 of 548 images, yet the worst image is the same image under both                586
+
+                                   allocations (index 22, with 12 annotated objects) and has reached its cap under both, so its             587
+
+                                   recall is literally the same number and the minimum is taken over one unchanged value.                   588
+
+                                   Below B = 70 the gain is real and sign-varying: the largest is +11.15 points at B = 25, the              589
+
+                                   smallest is −2.84 at B = 10, and the sign is not uniform across heads at B = 6 and 10.                   590
+
+                                        The gain comes from the identity of the worst image changing. At B = 25 under a                     591
+
+                                   uniform quota the worst image is the densest one, with 317 annotated objects, held to 8.20%              592
+
+                                   recall; redistribution moves quota to it, and the minimum is then taken over a different                 593
+
+                                   image at 19.36%. Some images gain and others lose (densest quartile +10.07 points, sparsest              594
+
+                                   5% -24.20); what changes is which image is worst. This is why the gain disappears once                   595
+
+                                   no image’s quota is binding, and why the intervention should not be described as an                      596
+
+                                   improvement of a fixed worst case.                                                                       597
+
+
+
+                                   3.8. R5b. What replicates across seeds, and what does not                                                598
+
+
+                                         Two things replicate exactly and one does not. The allocation-side quantities are fixed            599
+
+                                   by the quota vector, which depends on ni and the budget and not on the network weights:                  600
+
+                                   at ρ = 0.5 the uniform worst-image recall is 11.67% for the one-to-many head on seed 42 and              601
+
+                                   11.99% on seed 43, and 11.36% and 11.67% respectively for the one-to-one head. The two                   602
+
+                                   heads are not interchangeable here. The same holds at B ≤ 15, where quotas of one or two                 603
+
+                                   boxes quantise per-image recall to multiples of 1/ni ; for the one-to-many head the gains                604
+
+                                   are identical across seeds at B = 2 and B = 6, while for the one-to-one head they already                605
+
+                                   differ, because the detector’s ordering no longer decides the minimum.                                   606
+
+                                         The zero-gain regime also replicates exactly, for the reasons given above: at B = 100              607
+
+                                   and 300 the two quota vectors are equal on all three seeds and both heads, and at B = 70                 608
+
+                                   the worst image is the same one at its cap in all four combinations.                                     609
+
+
+
+
+                                                                                                 https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                            18 of 21
+
+
+
+                                        The magnitudes do not replicate, and we report them as ranges. The between-seed                 610
+
+                                   spread reaches 4.8 points on the one-to-one head, where the gain at B = 50 runs from +3.93           611
+
+                                   on seed 42 to +8.69 on seed 44, and at B = 25 both heads lose 2 to 3 points from the first           612
+
+                                   seed to the second. Every magnitude in this paper is therefore a range over three seeds              613
+
+                                   and two heads, and the ranges are wide enough that a single-seed comparison at a single              614
+
+                                   budget could be made to show almost any effect within them.                                          615
+
+
+
+                                   4. Discussion                                                                                        616
+
+
+                                         This work began as an attempt to predict, per image, whether an output budget should           617
+
+                                   be reallocated. The prediction failed and we withdrew it. What survived is a measurement             618
+
+                                   of what reallocation buys, what it costs, and when the question is vacuous. We report both           619
+
+                                   halves, because the failure is informative about the shape of the problem.                           620
+
+                                         The failed attempt is worth stating precisely, because the same construction is natural.       621
+
+                                   We tried to decide, per image, whether the budget or the detector limited that image, by             622
+
+                                   comparing the worst image’s quota against the number of boxes it could physically emit.              623
+
+                                   The quantity is computable from stored predictions and needs no retraining. It is not                624
+
+                                   diagnostic, for two reasons. First, shuffling the detector’s confidence-ordered hit sequences        625
+
+                                   across images, which holds the label counts and the budget fixed while substituting another          626
+
+                                   detector, leaves the verdict unchanged in 198 of 200 draws and makes the gain non-positive           627
+
+                                   in each: the quantity tracks the labels, not the detector. Second, at seed 42 on the one-to-one      628
+
+                                   head, ten non-degenerate conditions at budgets 58 to 67 predict a gain that is measured              629
+
+                                   negative, down to −2.8 points; a counterexample, not a rate. The deeper reason is that               630
+
+                                   a detector emits at least as many predictions as an image has annotated objects, so the              631
+
+                                   prediction count cancels and the construction reduces to a statement about the labels alone,         632
+
+                                   the same class of quantity as the utilisation statistics we already argued are uninformative.        633
+
+                                   The only reliable test of such a quantity is to change the detector and see whether the              634
+
+                                   verdict follows.                                                                                     635
+
+                                         Under a uniform quota the densest image is pinned as the worst case; once the quota            636
+
+                                   is redistributed it no longer is, so the minimum falls on a different image. The 5th percentile      637
+
+                                   rises while the median falls: reallocation moves recall down the distribution rather than            638
+
+                                   creating it. Describing this as an improvement of the worst case would be arithmetically             639
+
+                                   accurate and substantively misleading, because the binding constraint moved rather than              640
+
+                                   relaxed.                                                                                             641
+
+                                         The conservation identity does not make total recall equivalent across allocations.            642
+
+                                   When the budget binds on every image, the identity fixes the spend; it is about boxes                643
+
+                                   emitted, not objects recovered, because the false-positive share of spent boxes rises with           644
+
+                                   the budget. The measured total-recall change at ρ = 0.5 is +1.30 to +1.49 points, and the            645
+
+                                   pre-specified TOST does not establish equivalence within ±1.0 point (p = 0.670 to 0.761). We         646
+
+                                   therefore do not describe total recall as unchanged, equivalent, or zero-sum. The defensible         647
+
+                                   statement is narrower: the allocation moves recall between images, and the images it moves           648
+
+                                   recall away from are the sparsest ones, which in VisDrone contain the fewest and largest             649
+
+                                   objects. Adopting worst-image recall as an objective therefore means, in this benchmark,             650
+
+                                   degrading the easiest images to improve the hardest. That is a defensible choice for some            651
+
+                                   applications and a poor one for others, but it should be made explicitly rather than inherited       652
+
+                                   from a metric name.                                                                                  653
+
+                                         The gain is bounded by the nature of the worst image. Because it replaces rather               654
+
+                                   than improves that image, the gain appeared on images for which additional detections                655
+
+                                   yielded additional true positives. On validation the worst image is quota-limited, so                656
+
+                                   the proportional allocation moves the minimum elsewhere. On test-dev both allocations                657
+
+                                   share the same worst image: the uniform quota already covers its 8 boxes and recovers                658
+
+
+
+
+                                                                                             https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                             19 of 21
+
+
+
+                                   none (Supplementary Table S3), while the vectors differ on 1,568 of 1,610 images for the              659
+
+                                   one-to-many head and 1,569 for the one-to-one head, and both spend 37,551 boxes. The                  660
+
+                                   worst-image gain is +0.000 on both heads; micro recall changes by +0.61 and +0.83 points,             661
+
+                                   with no equivalence test. The mechanism replicates while the aggregate statistic does not.            662
+
+                                         The experiment is offline: it measures how a fixed box budget is distributed over               663
+
+                                   stored images, not how a system allocates bandwidth, latency, buffer capacity, or camera              664
+
+                                   priority. No real-time multi-camera deployment claim is made.                                         665
+
+                                         Several limitations bound these claims. The results come from three training seeds of           666
+
+                                   one detector on one benchmark; the between-seed spread is material, reaching 4.8 points               667
+
+                                   on one head, so the magnitudes we report are ranges rather than points, including the                 668
+
+                                   24.2-point loss on the sparsest images, whose interval spans 12.16 points and still excludes          669
+
+                                   zero, and the 11.2-point peak gain. Sequence-level bootstrap widens the uncertainty further,          670
+
+                                   and the one-to-one seed-42 worst-image interval includes zero, so a uniform positive worst-           671
+
+                                   image gain is not established across all conditions. Above a per-image budget of about                672
+
+                                   100 the budget can no longer be spent in full, because the label-count cap saturates every            673
+
+                                   quota; for those conditions the two allocations coincide exactly, and we report them as               674
+
+                                   a structural identity rather than as evidence about allocation. CrowdHuman [21] object                675
+
+                                   counts depend on an annotation convention, with ignored regions optionally excluded; we               676
+
+                                   report both versions, and the cross-benchmark ordering is unchanged. The two heads we                 677
+
+                                   test are two settings of the same network rather than two independent implementations, so             678
+
+                                   the measurement rests on one detector family. AP is not reported, and the precision results           679
+
+                                   are class-agnostic and class-aware diagnostics at IoU 0.5 rather than a full ranking-sensitive        680
+
+                                   evaluation.                                                                                           681
+
+                                         Two directions follow. The measurement should be repeated on detectors whose                    682
+
+                                   per-image recall is flat in object count, since the positional gain is a property of the failure      683
+
+                                   profile, not the allocation. The objective also deserves scrutiny: worst-image recall is an           684
+
+                                   extreme order statistic whose sampling variability is governed by a handful of images,                685
+
+                                   which is why the intervals we report are wide relative to the effect. Lower quantiles of the          686
+
+                                   per-image recall distribution would trade the interpretability of a worst case for estimates a        687
+
+                                   finite benchmark can actually resolve.                                                                688
+
+
+
+                                   5. Conclusions                                                                                        689
+
+
+                                        We asked whether redistributing a fixed total number of detection boxes across images            690
+
+                                   changes image-level performance, and what that change costs. On VisDrone2019-DET                      691
+
+                                   with YOLO26n, a proportional allocation raises worst-image recall by 5.3 to 10.9 points               692
+
+                                   across three seeds and both prediction heads, but it does so by replacing the worst image             693
+
+                                   rather than improving it: mean per-image recall falls by 6.2 to 6.8 points, and the gain              694
+
+                                   reaches the lower tail while the median falls. Micro-averaged recall changes by only +1.30            695
+
+                                   to +1.49 points, and equivalence within the prespecified 1.0-point margin is not established.         696
+
+                                   The cost is concentrated in the sparsest images, which lose about 24.2 points, while the              697
+
+                                   densest quartile gains about 10.3 and the 50–75% band is nearly flat (−0.7). On test-dev              698
+
+                                   the worst-image change is +0.000 for both heads, with the same detection-limited image                699
+
+                                   remaining worst. Above a per-image budget of about 100 the two allocations coincide, so               700
+
+                                   the comparison becomes an identity. Sequence-level resampling widens the intervals and                701
+
+                                   leaves one condition’s worst-image interval including zero; the positive validation gain is           702
+
+                                   therefore a range, not a uniform result.                                                              703
+
+                                        These results are bounded by one detector, one benchmark, three training seeds, and an           704
+
+                                   oracle allocation that uses annotated object counts. They do not establish a new allocation           705
+
+                                   algorithm or a universal mechanism. What they do show is that the per-image output                    706
+
+                                   budget is a protocol choice with distributional consequences, and that a worst-image metric           707
+
+
+
+
+                                                                                              https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                    20 of 21
+
+
+
+                                   can improve while average performance falls. Evaluations that report only a worst-case                       708
+
+                                   gain, or only an aggregate, therefore miss the trade-off that budget redistribution creates.                 709
+
+
+                                   Supplementary Materials: The following supporting information is provided as a single integrated             710
+
+                                   document: Tables S1–S17, Figures S1 and S2, Notes S1 and S2, and the Table 1 reconstruction package          711
+
+                                   (ZIP). Table S14 reports sequence-level bootstrap intervals; Table S15 reports class-agnostic and            712
+
+                                   class-aware precision; Table S16 reports the label-free prediction-defined allocation; Table S17 reports     713
+
+                                   the intermediate oracle blend. Note S2 reports the analysis-plan and execution provenance.                   714
+
+
+                                   Author Contributions: Y.X.: Conceptualization, Software, Investigation, Formal analysis, Visualiza-          715
+
+                                   tion, Writing: original draft. Z.Z.: Funding acquisition, Supervision, Formal analysis, Writing: review      716
+
+                                   and editing. All authors have read and agreed to the published version of the manuscript.                    717
+
+
+                                   Funding: This research was funded by the Shenzhen Polytechnic University Research Fund (No.                  718
+
+                                   6023310004K) and the Research Projects of the Department of Education of Guangdong Province (No.             719
+
+                                   2025ZDZX3070). The funders had no role in the design of the study; in the collection, analyses, or           720
+
+                                   interpretation of data; in the writing of the manuscript; or in the decision to publish the results.         721
+
+
+                                   Institutional Review Board Statement: Not applicable.                                                        722
+
+
+                                   Informed Consent Statement: Not applicable.                                                                  723
+
+
+                                   Data Availability Statement: VisDrone2019-DET is public under CC BY-NC-SA 3.0 for academic use.              724
+
+                                   COCO 2017 and CrowdHuman are public as well; only their annotation files were used here, and                 725
+
+                                   neither their images nor any model trained on them contributes to a result. The public repository at         726
+
+                                   https://github.com/xyx-cmd-maker/yolo26-output-budget contains the earlier pipeline and, under               727
+
+                                   corrected-matcher/, the corrected matcher and the six corrected true-positive prefix records. The            728
+
+                                   matcher code is MIT-licensed; the records are derived from VisDrone2019-DET annotations and are              729
+
+                                   provided under CC BY-NC-SA 3.0, as stated in the repository’s DATA-LICENSE.md. No images or                  730
+
+                                   raw annotation files are included. The records support numerical reconstruction of the corrected             731
+
+                                   Table 1 values; they do not provide an end-to-end replay from raw images and weights. Corrected              732
+
+                                   test-dev predictions and raw per-image predictions are available from the corresponding author               733
+
+                                   upon reasonable request.                                                                                     734
+
+
+                                   Acknowledgments: During the preparation of this manuscript, the authors used ChatGPT 6.1 Sol                 735
+
+                                   (OpenAI) for code implementation assistance, literature search, and language editing. The authors            736
+
+                                   have reviewed and edited the output and take full responsibility for the content of this publication.        737
+
+
+                                   Conflicts of Interest: The funding sponsors had no role in the design of the study or in the collection of   738
+
+                                   data. They had no role in the analysis or interpretation of the results, in the writing of the manuscript,   739
+
+                                   or in the decision to publish it. The authors declare no other competing financial or personal interests.    740
+
+
+
+                                   References                                                                                                   741
+
+                                   1.    Lin, T.Y.; Maire, M.; Belongie, S.; Hays, J.; Perona, P.; Ramanan, D.; Dollár, P.; Zitnick, C.L.       742
+
+                                         Microsoft COCO: Common Objects in Context. In Proceedings of the Computer Vision – ECCV                743
+
+                                         2014, 2014, pp. 740–755. https://doi.org/10.1007/978-3-319-10602-1_48.                                 744
+
+                                   2.    Gupta, A.; Dollar, P.; Girshick, R. LVIS: A Dataset for Large Vocabulary Instance Segmentation.        745
+
+                                         In Proceedings of the Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern            746
+
+                                         Recognition (CVPR), 2019, pp. 5351–5359. https://doi.org/10.1109/CVPR.2019.00550.                      747
+
+                                   3.    Dave, A.; Dollár, P.; Ramanan, D.; Kirillov, A.; Girshick, R. Evaluating Large-Vocabulary              748
+
+                                         Object Detectors: The Devil is in the Details, 2021, [arXiv:cs.CV/2102.01066]. arXiv preprint          749
+
+                                         arXiv:2102.01066.                                                                                      750
+
+                                   4.    Fu, W.; Nie, C.; Sun, T.; Liu, J.; Zhang, T.; Liu, Y. LVIS Challenge Track Technical Report 1st        751
+
+                                         Place Solution: Distribution Balanced and Boundary Refinement for Large Vocabulary Instance            752
+
+                                         Segmentation, 2021, [arXiv:cs.CV/2111.02668]. arXiv preprint arXiv:2111.02668.                         753
+
+                                   5.    Oksuz, K.; Cam, B.C.; Kalkan, S.; Akbas, E. One Metric to Measure them All: Localisation Recall        754
+
+                                         Precision (LRP) for Evaluating Visual Detection Tasks. IEEE Transactions on Pattern Analysis and       755
+
+                                         Machine Intelligence 2022, 44, 9446–9463. https://doi.org/10.1109/TPAMI.2021.3130188.                  756
+
+
+
+
+                                                                                                    https://doi.org/10.3390/jimaging1010000
+Version November 24, 2026 submitted to J. Imaging                                                                                  21 of 21
+
+
+
+                                   6.    Ultralytics. Platform xView dataset makes most targets tiny and caps validation recall at 23.6%.     757
+
+                                         https://github.com/ultralytics/ultralytics/issues/25992, 2026. GitHub issue, Ultralytics             758
+
+                                         repository; accessed 14 November 2026.                                                               759
+
+                                   7.    Xiong, Z.; Zeng, Z.; Chen, Y.; Xu, S.; Yan, Y.; Qi, D. DenseScout: Algorithm-System Co-design        760
+
+                                         for Budgeted Tiny Object Selection on Edge Platforms. In Proceedings of the Proceedings of           761
+
+                                         the 34th ACM International Conference on Multimedia (MM), 2026, pp. 12377–12385. https:              762
+
+                                         //doi.org/10.1145/3767308.3836001.                                                                   763
+
+                                   8.    Pham Cong, H.; Luong, H.V.D. The Decision Value of Perception Compute, 2026,                         764
+
+                                         [arXiv:cs.CV/2609.35910]. arXiv preprint arXiv:2609.35910.                                           765
+
+                                   9.    Feng, J.; Hua, J.; Lai, B.; Huang, J.; Li, X.; Hua, X.s. Learning to Generate Content-Aware          766
+
+                                         Dynamic Detectors, 2020, [arXiv:cs.CV/2012.04265]. arXiv preprint arXiv:2012.04265.                  767
+
+                                   10.   Liang, F.; Lin, C.; Guo, R.; Sun, M.; Wu, W.; Yan, J.; Ouyang, W. Computation Reallocation for       768
+
+                                         Object Detection, 2019, [arXiv:cs.CV/1912.11234]. arXiv preprint arXiv:1912.11234.                   769
+
+                                   11.   Wang, Z. The Recall Ceiling of LLM Recommendation Reranking. In Proceedings of the Proceed-          770
+
+                                         ings of the 35th ACM International Conference on Information and Knowledge Management                771
+
+                                         (CIKM), 2026, pp. 4997–5007. https://doi.org/10.1145/3799682.3841132.                                772
+
+                                   12.   Buckley, C.; Voorhees, E.M. Retrieval Evaluation with Incomplete Information. In Proceedings         773
+
+                                         of the Proceedings of the 27th Annual International ACM SIGIR Conference on Research and             774
+
+                                         Development in Information Retrieval, 2004, pp. 25–32. https://doi.org/10.1145/1008992.1009          775
+
+                                         000.                                                                                                 776
+
+                                   13.   Bertsekas, D.P.; Gallager, R.G. Data Networks, 2nd ed.; Prentice Hall: Englewood Cliffs, NJ, 1992.   777
+
+                                   14.   Hardy, G.H.; Littlewood, J.E.; Pólya, G. Inequalities; Cambridge University Press: Cambridge,        778
+
+                                         1934.                                                                                                779
+
+                                   15.   Zhu, P.; Wen, L.; Du, D.; Bian, X.; Fan, H.; Hu, Q.; Ling, H. Detection and Tracking Meet Drones     780
+
+                                         Challenge. IEEE Transactions on Pattern Analysis and Machine Intelligence 2022, 44, 7380–7399.       781
+
+                                         https://doi.org/10.1109/TPAMI.2021.3119563.                                                          782
+
+                                   16.   Jocher, G.; Qiu, J.; Liu, M.; Lyu, S.; Akyon, F.C.; Kalfaoglu, M.E. Ultralytics YOLO26: Uni-         783
+
+                                         fied Real-Time End-to-End Vision Models, 2026, [arXiv:cs.CV/2606.03748]. arXiv preprint              784
+
+                                         arXiv:2606.03748.                                                                                    785
+
+                                   17.   Ren, S.; He, K.; Girshick, R.; Sun, J. Faster R-CNN: Towards Real-Time Object Detection with         786
+
+                                         Region Proposal Networks. IEEE Transactions on Pattern Analysis and Machine Intelligence 2017,       787
+
+                                         39, 1137–1149. https://doi.org/10.1109/TPAMI.2016.2577031.                                           788
+
+                                   18.   Carion, N.; Massa, F.; Synnaeve, G.; Usunier, N.; Kirillov, A.; Zagoruyko, S. End-to-End Object      789
+
+                                         Detection with Transformers. In Proceedings of the Computer Vision – ECCV 2020. Springer,            790
+
+                                         2020, Vol. 12346, Lecture Notes in Computer Science, pp. 213–229. https://doi.org/10.1007/978-3-     791
+
+                                         030-58452-8_13.                                                                                      792
+
+                                   19.   Guney, E.; Bayilmis, C.; Cakan, B. An Implementation of Real-Time Traffic Signs and Road             793
+
+                                         Objects Detection Based on Mobile GPU Platforms. IEEE Access 2022, 10, 86191–86203. https:           794
+
+                                         //doi.org/10.1109/ACCESS.2022.3198954.                                                               795
+
+                                   20.   Holm, S. A Simple Sequentially Rejective Multiple Test Procedure. Scandinavian Journal of            796
+
+                                         Statistics 1979, 6, 65–70.                                                                           797
+
+                                   21.   Shao, S.; Zhao, Z.; Li, B.; Xiao, T.; Yu, G.; Zhang, X.; Sun, J. CrowdHuman: A Benchmark for         798
+
+                                         Detecting Human in a Crowd, 2018, [arXiv:cs.CV/1805.00123]. arXiv preprint arXiv:1805.00123.         799
+
+
+
+
+                                                                                                   https://doi.org/10.3390/jimaging1010000
+

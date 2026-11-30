@@ -1,0 +1,149 @@
+{
+ "source": "paper\\MANUSCRIPT.md",
+ "checked": [
+  {
+   "ref": 5,
+   "doi": "10.1145/3447993.3483274",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3447993.3483274"
+  },
+  {
+   "ref": 6,
+   "doi": "10.1145/3387514.3405874",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3387514.3405874"
+  },
+  {
+   "ref": 7,
+   "doi": "10.1145/3230543.3230574",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3230543.3230574"
+  },
+  {
+   "ref": 8,
+   "doi": "10.1145/3767308.3836001",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3767308.3836001"
+  },
+  {
+   "ref": 10,
+   "doi": "10.1109/TNET.2021.3106937",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/9525630/"
+  },
+  {
+   "ref": 11,
+   "doi": "10.1145/3715133",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3715133"
+  },
+  {
+   "ref": 12,
+   "doi": "10.1109/ICC52391.2025.11161618",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/11161618/"
+  },
+  {
+   "ref": 13,
+   "doi": "10.1109/SEC.2018.00016",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/8567661/"
+  },
+  {
+   "ref": 14,
+   "doi": "10.1109/TMC.2024.3459409",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/10682605/"
+  },
+  {
+   "ref": 15,
+   "doi": "10.1109/ACCESS.2024.3355815",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/10403890/"
+  },
+  {
+   "ref": 16,
+   "doi": "10.1109/WACV61041.2025.00599",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/10943197/"
+  },
+  {
+   "ref": 17,
+   "doi": "10.1109/ICCITX70146.2026.11679903",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/11679903/"
+  },
+  {
+   "ref": 18,
+   "doi": "10.20944/preprints202611.1810.v1",
+   "status": "ok",
+   "detail": "https://www.preprints.org/manuscript/202611.1810/v1"
+  },
+  {
+   "ref": 19,
+   "doi": "10.1145/321738.321743",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/321738.321743"
+  },
+  {
+   "ref": 20,
+   "doi": "10.1109/ISCAS.2000.858698",
+   "status": "ok",
+   "detail": "http://ieeexplore.ieee.org/document/858698/"
+  },
+  {
+   "ref": 21,
+   "doi": "10.1145/1498765.1498785",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/1498765.1498785"
+  },
+  {
+   "ref": 22,
+   "doi": "10.1145/356733.356735",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/356733.356735"
+  }
+ ],
+ "arxiv": [
+  {
+   "ref": 3,
+   "arxiv": "1912.11234",
+   "resolves": true,
+   "title": "Computation Reallocation for Object Detection"
+  },
+  {
+   "ref": 4,
+   "arxiv": "2012.04265",
+   "resolves": true,
+   "title": "Learning to Generate Content-Aware Dynamic Detectors"
+  },
+  {
+   "ref": 9,
+   "arxiv": "2609.35910",
+   "resolves": true,
+   "title": "The Decision Value of Perception Compute"
+  }
+ ],
+ "no_doi": [
+  {
+   "ref": 1,
+   "entry": "[1] ISO 23150-1:2026"
+  },
+  {
+   "ref": 2,
+   "entry": "[2] ISO 23150-2:2026"
+  },
+  {
+   "ref": 3,
+   "entry": "[3] F. Liang et al."
+  },
+  {
+   "ref": 4,
+   "entry": "[4] J. Feng"
+  },
+  {
+   "ref": 9,
+   "entry": "[9] H. Pham Cong and H. V. D. Luong"
+  }
+ ]
+}
