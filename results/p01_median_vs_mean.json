@@ -1,0 +1,129 @@
+{
+  "ratios": {
+    "AMD64": {
+      "json_greedy|1": 1.0124015748031496,
+      "json_greedy|4": 1.010510496183206,
+      "json_greedy|8": 1.0080150334075724,
+      "json_greedy|16": 1.0078207040572793,
+      "json_greedy|32": 1.0081662472035793,
+      "json_greedy|64": 1.0159558131325017,
+      "json_greedy|128": 1.0041121231155778,
+      "json_greedy|300": 1.0057262334806705,
+      "bin_greedy|1": 1.1255384615384616,
+      "bin_greedy|4": 1.0226503759398495,
+      "bin_greedy|8": 1.0089685792349725,
+      "bin_greedy|16": 1.0074799035369775,
+      "bin_greedy|32": 1.0072998643147897,
+      "bin_greedy|64": 1.006802570093458,
+      "bin_greedy|128": 1.0030110578816118,
+      "bin_greedy|300": 1.0055151448101838,
+      "bin_grid|1": 1.0264473684210527,
+      "bin_grid|4": 1.014125,
+      "bin_grid|8": 1.0095733532934132,
+      "bin_grid|16": 1.0058254716981132,
+      "bin_grid|32": 1.0055135233918127,
+      "bin_grid|64": 1.0040966981132076,
+      "bin_grid|128": 1.0046162805338705,
+      "bin_grid|300": 1.002494960785751
+    },
+    "A78AE": {
+      "json_greedy|1": 1.0022012969588552,
+      "json_greedy|4": 1.0042216444672132,
+      "json_greedy|8": 1.0038343219011823,
+      "json_greedy|16": 1.004039411835603,
+      "json_greedy|32": 1.0033525250602715,
+      "json_greedy|64": 1.0022724860834196,
+      "json_greedy|128": 1.0018375272896876,
+      "json_greedy|300": 1.0007483819284888,
+      "bin_greedy|1": 1.0043563772048847,
+      "bin_greedy|4": 1.0038631308411214,
+      "bin_greedy|8": 1.0017317204301075,
+      "bin_greedy|16": 1.0033314229012336,
+      "bin_greedy|32": 1.0081842374194965,
+      "bin_greedy|64": 1.0020785578117883,
+      "bin_greedy|128": 1.0008947153031638,
+      "bin_greedy|300": 1.0008720675746585,
+      "bin_grid|1": 1.0053617537313433,
+      "bin_grid|4": 1.0028886300375166,
+      "bin_grid|8": 1.0022107340173638,
+      "bin_grid|16": 1.0020842776203966,
+      "bin_grid|32": 1.007488549546142,
+      "bin_grid|64": 1.0020841743576696,
+      "bin_grid|128": 1.0017093428878752,
+      "bin_grid|300": 1.0003467759385303
+    }
+  },
+  "verdict_flips": [],
+  "table_4_2": {
+    "5|json": {
+      "published": 297.6,
+      "mean_based": 295.91220231353486,
+      "ratio": 1.0057037110104599
+    },
+    "5|bin": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.0055151448101838
+    },
+    "5|grid": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.002494960785751
+    },
+    "6|json": {
+      "published": 262.4,
+      "mean_based": 260.9975605503297,
+      "ratio": 1.005373381447371
+    },
+    "6|bin": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.0055151448101838
+    },
+    "6|grid": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.002494960785751
+    },
+    "8|json": {
+      "published": 218.3,
+      "mean_based": 217.22267738516896,
+      "ratio": 1.0049595310572514
+    },
+    "8|bin": {
+      "published": 250.2,
+      "mean_based": 249.007224445179,
+      "ratio": 1.0047901242924926
+    },
+    "8|grid": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.002494960785751
+    },
+    "12|json": {
+      "published": 174.2,
+      "mean_based": 173.41172567116263,
+      "ratio": 1.0045456806671318
+    },
+    "12|bin": {
+      "published": 199.8,
+      "mean_based": 198.9928118089719,
+      "ratio": 1.0040563685878412
+    },
+    "12|grid": {
+      "published": null,
+      "mean_based": null,
+      "ratio": 1.002494960785751
+    }
+  },
+  "_generated_by": "audit/p01_median_vs_mean.py",
+  "_inputs": {
+    "AMD64": "results/microbench_v3_mean_amd64.json",
+    "A78AE": "results/rdk_v3_mean.json",
+    "published_runs": [
+      "results/microbench_v2.json",
+      "results/rdk_s100p_microbench_v2.json"
+    ]
+  },
+  "_caveat": "the re-run used CPython 3.12.10 / NumPy 2.5.4 (archived run: 3.12.15 / 2.5.2) and is 6-10% faster in absolute terms; only the within-cell ratio is used"
+}

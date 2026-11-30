@@ -1,4 +1,4 @@
-﻿"""microbench_receiver_v2.py — 接收端成本的**实现区间**（P0-E1）。
+"""microbench_receiver_v2.py — 接收端成本的**实现区间**（P0-E1）。
 
 动机（2026-11-29 审计 E7）：
     旧版只测了 JSON + 全对全贪心 + Python 循环。审计发现真实密度区间 66%
@@ -199,7 +199,17 @@ def bench(variant, n, reps, seed):
         ts.append(t1 - t0)
     ts.sort()
     med = statistics.median(ts) / 1000.0
+    # P0-1 (2026-11-30): the original run stored only the median and the p99, which
+    # left the median-vs-mean question unresolvable from the archived JSON. The mean,
+    # the sample standard deviation and the p95 are now recorded alongside them, so a
+    # later reader can decide whether the median is a fair stand-in for the mean
+    # service demand instead of having to assume it.
+    mean = statistics.fmean(ts) / 1000.0
+    sd = statistics.stdev(ts) / 1000.0 if len(ts) > 1 else 0.0
     return {"n": n, "median_us": med,
+            "mean_us": mean,
+            "sd_us": sd,
+            "p95_us": ts[int(0.95 * (len(ts) - 1))] / 1000.0,
             "p99_us": ts[int(0.99 * (len(ts) - 1))] / 1000.0,
             "us_per_object": med / n}
 
@@ -283,11 +293,17 @@ def main() -> None:
     agg = {}
     for v in VARIANTS:
         for n in OBJECT_SIZES:
-            vals = [r["median_us"] for r in all_rows if r["variant"] == v and r["n"] == n]
-            agg[f"{v}|{n}"] = {"median_us": statistics.median(vals),
-                               "min_us": min(vals), "max_us": max(vals),
-                               "spread_pct": (100.0 * (max(vals) - min(vals))
-                                              / statistics.median(vals)) if len(vals) > 1 else 0.0}
+            rows = [r for r in all_rows if r["variant"] == v and r["n"] == n]
+            vals = [r["median_us"] for r in rows]
+            cell = {"median_us": statistics.median(vals),
+                    "min_us": min(vals), "max_us": max(vals),
+                    "spread_pct": (100.0 * (max(vals) - min(vals))
+                                   / statistics.median(vals)) if len(vals) > 1 else 0.0}
+            if rows and "mean_us" in rows[0]:
+                for key in ("mean_us", "p95_us", "p99_us", "sd_us"):
+                    cell[key] = statistics.median([r[key] for r in rows])
+                cell["mean_over_median"] = cell["mean_us"] / cell["median_us"]
+            agg[f"{v}|{n}"] = cell
 
     print("\n### 表 E1a 三实现的接收端成本（median of sessions，us）\n")
     print("| n | json+greedy | bin+greedy | bin+grid | codec gain | assoc gain | grid/json |")

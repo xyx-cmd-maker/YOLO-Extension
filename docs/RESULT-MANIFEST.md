@@ -23,9 +23,9 @@ the submission is the `main2col.pdf` column, not the proof column.
 | Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 4 | 4 | System model |
 | Fig. 2 | `results/figures/fig5_real_density.pdf` | fig:4 | 8 | 8 | Workload measured on the nuScenes metadata |
 | Fig. 3 | `results/figures/fig6_binding_frontier.pdf` | fig:5 | 9 | 9 | Measured receiver service time |
-| Fig. 4 | `results/figures/fig1_link_util.pdf` | fig:1 | 10 | 9 | Link capacity and receiver capacity on the same axis |
-| Fig. 5 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 11 | 9 | Receiver load against objects per camera |
-| Fig. 6 | `results/figures/fig4_truncation.pdf` | fig:3 | 13 | 12 | Receiver utilisation |
+| Fig. 4 | `results/figures/fig1_link_util.pdf` | fig:1 | 11 | 10 | Link capacity and receiver capacity on the same axis |
+| Fig. 5 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 11 | 10 | Receiver load against objects per camera |
+| Fig. 6 | `results/figures/fig4_truncation.pdf` | fig:3 | 13 | 13 | Receiver utilisation |
 
 Supplementary Fig. S1 is `results/figures/fig3_phase_effect.pdf`; it is not in
 either PDF (main.pdf or main2col.pdf).

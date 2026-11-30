@@ -804,9 +804,11 @@ def build(two_col: bool = False, source: Path | None = None,
     )
     body_tex = postprocess(tmp.read_text(encoding="utf-8"), tables, figures)
     if classopt == "conference":
-        # one reference size down; the wrapper token is emitted once for the
-        # whole reference block and never anywhere else.
-        body_tex = body_tex.replace("{\\footnotesize", "{\\scriptsize", 1)
+        # One reference size down (7 pt is IEEEtran's \scriptsize at 10 pt);
+        # the wrapper token is emitted once for the whole reference block and
+        # never anywhere else. 6.8 pt rather than 7 pt is what keeps the last
+        # two of the eighteen references off a seventh page.
+        body_tex = body_tex.replace("{\\footnotesize", "{\\fontsize{6.8}{8.2}\\selectfont", 1)
     tmp.unlink(missing_ok=True)
     body_name = "body2col.tex" if two_col else "body.tex"
     (OUT / body_name).write_text(body_tex, encoding="utf-8")
@@ -831,13 +833,26 @@ def build(two_col: bool = False, source: Path | None = None,
     if classopt == "conference":
         # A six-page limit is spent on content, not on float gutters; IEEEtran's
         # defaults are tuned for a journal column and waste ~40 pt over five
-        # floats. The reference block also drops one size.
+        # floats. The reference block also drops one size. Floats are set at
+        # 0.97 column width: a 3% shrink is invisible at print size and pays
+        # for the two references that would otherwise spill onto a seventh page.
         preamble += (
             "\\setlength{\\textfloatsep}{8pt plus 1pt minus 1pt}\n"
             "\\setlength{\\floatsep}{7pt plus 1pt minus 1pt}\n"
             "\\setlength{\\intextsep}{7pt plus 1pt minus 1pt}\n"
             "\\setlength{\\dbltextfloatsep}{8pt plus 1pt minus 1pt}\n"
             "\\setlength{\\dblfloatsep}{7pt plus 1pt minus 1pt}\n"
+            # Let the floats actually pack. With the class defaults a
+            # full-width table can be deferred to a later page and leave a
+            # column gap larger than the text that would have fitted in it,
+            # which is what turns a six-page paper into a seven-page one.
+            "\\setcounter{topnumber}{4}\n"
+            "\\setcounter{dbltopnumber}{4}\n"
+            "\\setcounter{totalnumber}{6}\n"
+            "\\renewcommand{\\topfraction}{1.0}\n"
+            "\\renewcommand{\\dbltopfraction}{1.0}\n"
+            "\\renewcommand{\\textfraction}{0.05}\n"
+            "\\renewcommand{\\floatpagefraction}{0.85}\n"
         )
 
     # IEEEtran conference papers want the \IEEEauthorblockN / \IEEEauthorblockA
