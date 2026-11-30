@@ -185,6 +185,10 @@ def fig2_frontier() -> None:
     ns = np.arange(1, 301)
 
     fig, ax = plt.subplots(figsize=(fs.COL1, 2.00), layout="constrained")
+
+    # column-width placement scales the whole canvas; raise the tick
+    # labels so the printed size stays at or above 6 pt
+    ax.tick_params(axis="both", labelsize=6.8)
     ax.axvspan(0.9, 77, color=fs.SKY, alpha=0.05, lw=0, zorder=0)
     ax.axvline(77, color=fs.SKY, lw=0.75, ls=(0, (2, 2)), zorder=1)
 
