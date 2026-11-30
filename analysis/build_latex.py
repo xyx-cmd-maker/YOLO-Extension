@@ -823,6 +823,12 @@ def build(two_col: bool = False) -> dict:
         + f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
         + f"\\normalsize {esc(corr)}}}\n"
         + "\\maketitle\n"
+        # Metadata for the submission PDF: IEEE's own checks and most
+        # submission portals read the Info dictionary, and pdfTeX leaves it
+        # empty unless hyperref is told otherwise.
+        + "\\hypersetup{pdftitle={" + esc(title) + "},pdfauthor={" + esc(authors)
+        + "},pdfsubject={Object-list gateway capacity for multi-camera automotive perception}"
+        + ",pdfkeywords={" + esc(idx_terms) + "}}\n"
         + "\\begin{abstract}\n" + abstract + "\n\\end{abstract}\n"
         + "\\begin{IEEEkeywords}\n" + idx_terms + "\n\\end{IEEEkeywords}\n"
         + f"\\input{{{body_name.replace('.tex', '')}}}\n"
