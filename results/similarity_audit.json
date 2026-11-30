@@ -1,15 +1,15 @@
 {
-  "generated": "2026-11-30T22:13:54",
+  "generated": "2026-11-30T22:46:14",
   "method": "exact contiguous n-gram containment; normalisation identical to audit/_overlap2.py",
   "fix_vs_published": "MDPI line-number tokens stripped from results/joi_accepted_text.txt",
   "inputs": {
-    "manuscript_tokens": 11163,
+    "manuscript_tokens": 11307,
     "manuscript_ngrams": {
-      "4": 10724,
-      "5": 10955,
-      "8": 11123,
-      "12": 11149,
-      "20": 11144
+      "4": 10841,
+      "5": 11076,
+      "8": 11254,
+      "12": 11290,
+      "20": 11288
     },
     "self_sources": {
       "JoI accepted (J. Imaging), MDPI line numbers stripped": 12702,
@@ -25,7 +25,7 @@
       "source": "JoI accepted (J. Imaging), MDPI line numbers stripped",
       "tokens": 12702,
       "shared8": 47,
-      "pct_of_manuscript": 0.4225,
+      "pct_of_manuscript": 0.4176,
       "shared12": 25,
       "shared20": 3,
       "examples": [
@@ -42,10 +42,10 @@
     {
       "source": "ICLT short version (paper/CONFERENCE.md)",
       "tokens": 5362,
-      "shared8": 1454,
-      "pct_of_manuscript": 13.072,
-      "shared12": 976,
-      "shared20": 530,
+      "shared8": 1421,
+      "pct_of_manuscript": 12.6266,
+      "shared12": 952,
+      "shared20": 522,
       "examples": [
         "0.30 0.32 0.31 0.33 and 0.74 0.80 0.92",
         "0.31 0.32 and 0.77 of one core at",
@@ -61,15 +61,15 @@
   "external_coverage_manuscript": {
     "4": {
       "shared": 31,
-      "pct": 0.2891
+      "pct": 0.286
     },
     "5": {
       "shared": 15,
-      "pct": 0.1369
+      "pct": 0.1354
     },
     "8": {
       "shared": 3,
-      "pct": 0.027
+      "pct": 0.0267
     },
     "12": {
       "shared": 0,

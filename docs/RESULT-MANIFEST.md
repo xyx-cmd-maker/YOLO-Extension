@@ -10,24 +10,24 @@ row below names its formula, its input fields and its value.
 ## Figures — PDF numbering and page numbers are authoritative
 
 The final PDFs are `paper/latex/main.pdf` (16 pp., single-column proof) and
-`paper/latex/main2col.pdf` (14 pp., two-column submission version; 13 pp. before the
-Task-16 near-neighbour additions of 2026-11-30, and 14 pp. before the IEEE-style
-back-matter rewrite). The two page
+`paper/latex/main2col.pdf` (14 pp., two-column submission version). The No.16
+near-neighbour additions took the two-column build from 13 to 14 pp.; the No.17
+claim-boundary and consumer-electronics patch kept it at 14 pp. The two page
 columns below were parsed from the `\newlabel{fig:...}` lines in
 `paper/latex/main.aux` and `paper/latex/main2col.aux`, then re-extracted page by
 page with `pdftotext` on 2026-11-30. The LaTeX labels predate the renumbering and
-are **not** the PDF numbers. Figures 1–3 land on the same page in both builds;
-Page numbers below were re-read from `paper/latex/main.aux` and
-`paper/latex/main2col.aux` after the TCE restructuring (manifest revision
-2026-11-30). Figures 2–4 shift under the two-column float placement, so the
+are **not** the PDF numbers. Page numbers below were re-read from
+`paper/latex/main.aux` and `paper/latex/main2col.aux` after the No.17 wording
+patch (manifest revision 2, 2026-11-30). Figure 1 lands on the same page in
+both builds; Figures 2–4 shift under the two-column float placement, so the
 page to use for the submission is the `main2col.pdf` column, not the proof
 column.
 
 | PDF figure | File | LaTeX label | Single-column proof page (main.pdf) | Two-column submission page (main2col.pdf) | Caption anchor |
 |---|---|---|---|---|---|
 | Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 5 | 4 | System model |
-| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 10 | 8 | Link capacity and receiver capacity on the same axis |
-| Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 10 | 9 | Receiver load against objects per camera |
+| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 10 | 9 | Link capacity and receiver capacity on the same axis |
+| Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 11 | 9 | Receiver load against objects per camera |
 | Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 12 | 11 | Receiver utilisation |
 
 Supplementary Fig. S1 is `results/figures/fig3_phase_effect.pdf`; it is not in

@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-02-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-03-TCE-ICLT-2026-11-30"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -189,17 +189,24 @@ def write_docs() -> None:
         f"| `{n}` | {pg} | {sz} B | {tc} | `{h}` |" for n, pg, sz, tc, h in rows
     )
     ref28 = re.search(r"\[28\].{0,300}", ms)
-    status = "prepared" if "in preparation for" in ms else (
-        "submitted" if "submitted to the 2026 IEEE Consumer Life Link" in ms
-        else ("submitted" if "submitted to the 2026 IEEE Consumer Life Tech" in ms else "accepted?"))
+    ref28_text = ref28.group(0) if ref28 else ""
+    if "unpublished manuscript" in ref28_text:
+        status = "prepared (unpublished manuscript)"
+    elif "submitted for publication" in ref28_text:
+        status = "submitted (submitted for publication)"
+    elif "in Proc." in ref28_text:
+        status = "accepted (proceedings)"
+    else:
+        status = "unknown"
 
-    readme = f"""# HANDOFF-02 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-03 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-01-TCE-ICLT-2026-11-30`, which is **STALE** (its manuscripts are the 2026-11-30
-version: 14 pages, no near-neighbour comparisons, no IEEE-style prior-publication disclosure).
+**Supersedes:** `HANDOFF-02-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the No.17
+claim-boundary and consumer-electronics rewrite: old title, unconditional sourcing claims,
+`in preparation for` reference, and the pre-No.17 report). `HANDOFF-01` remains historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -223,28 +230,37 @@ version: 14 pages, no near-neighbour comparisons, no IEEE-style prior-publicatio
 
 Reference [28] currently reads (verbatim): `{ref28.group(0) if ref28 else 'NOT FOUND'}`
 Detected status token: **{status}**. The conference paper had **not** been submitted when this
-package was sealed; it is `in preparation for` ICLT 2026 (deadline 2026-12-10 by internal
-information). Before uploading to the Transactions, run `python analysis/iclt_status.py submitted`
-and rebuild — the letter and the manuscript change together, and `--check` must report `submitted`.
+package was sealed; the reference is the IEEE-style `unpublished manuscript` form, and Section I
+says it "has been prepared for" ICLT 2026. The public ICLT regular deadline (2026-10-30) and
+notification date (2026-11-15) have passed; 2026-12-10 is the author's internal date, not a public
+deadline. Before uploading to the Transactions, run `python analysis/iclt_status.py submitted` and
+rebuild — the letter and the manuscript change together, and `--check` must report `submitted`.
 
 ## 3. What the paper claims
 
-One sentence: *a multi-camera object-list gateway has two budgets that bind in parallel — bytes on
-the in-vehicle link and per-frame time in the receiver — and because record length enters only the
-link term, which budget binds first is a design variable that must be measured, not assumed.*
+One sentence: *a measurement-based, receiver-side capacity assessment for object-list gateways, in
+which the measured per-object decode-and-associate cost is mapped to camera count and objects per
+frame under a stated two-budget criterion, and the resulting nominal feasibility classification is
+shown to vary across the evaluated implementations and hosts.*
 
 The evidence is a measured per-object service cost of a decode-and-associate receiver on three
 implementations and three hosts (x86, cloud Arm64, six-core application-class Arm kit under
 PREEMPT_RT), inverted into camera count and objects per frame over a workload derived from 204,894
 annotated nuScenes camera views. At dataset densities the three implementations agree; in a
-synthetic twelve-camera, 300-object envelope the **verdict** differs between implementations. No
-measurement is taken on an automotive SoC, a production ECU or a vehicle, and the package states
-that in Section I, Section V, Section VI and the abstract.
+synthetic twelve-camera, 300-object envelope the **verdict** differs between implementations. The
+criterion is an instance of classical utilisation and service-curve arguments; the contribution is
+the measured input and the inversion. No measurement is taken on an automotive SoC, a production
+ECU or a vehicle; the criterion is a nominal rate test, not a queueing-stability result and not a
+deadline guarantee, and the package states that in Section I, Section V, Section VI and the
+abstract.
 
 ## 4. What is not in this package
 
 - The ICLT **4-page final version** required if the conference paper is selected for the TCE route
   does not exist yet; only the 6-page initial-submission build does.
+- No TCE submission has been made. The route requires ICLT acceptance, committee selection and an
+  invitation before the Transaction Paper is submitted; do not submit the TCE version while the
+  ICLT version is under review.
 - No similarity report from the publisher (Crossref Similarity Check runs at submission). The
   internal n-gram audit in `results/similarity_audit.json` is **not** a similarity score.
 - No reviewer correspondence, no emails sent, no submission-system credentials.
@@ -386,15 +402,15 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Task-16 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Task-17 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
         cold2 = cold_start("zip-src")  # same tree; the zip is not extracted by this script
         res["cold_start"].append(cold2)
-    (ROOT / "audit" / "handoff-task16.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print("wrote audit/handoff-task16.json")
+    (ROOT / "audit" / "handoff-task17.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task17.json")
     ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
     return 0 if ok else 1
 

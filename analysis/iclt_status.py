@@ -8,7 +8,7 @@ files must never disagree. Hand-editing one and forgetting the other is exactly 
 failure this prevents.
 
     python analysis/iclt_status.py --check        # report the current state
-    python analysis/iclt_status.py prepared       # not yet submitted  (default)
+    python analysis/iclt_status.py prepared       # not yet submitted: `unpublished manuscript`
     python analysis/iclt_status.py submitted      # submitted, no decision
     python analysis/iclt_status.py accepted       # accepted / presented
 
@@ -28,12 +28,12 @@ LETTER = ROOT / "paper" / "COVER-LETTER-TCE.md"
 STATES = {
     "prepared": (
         "has been prepared for the 2026 IEEE Consumer Life Tech Conference (ICLT 2026) [28]",
-        "in preparation for the 2026 IEEE Consumer Life Tech Conference (ICLT 2026), 2026.",
-        "[prepared for / submitted to]",
+        "unpublished manuscript, 2026.",
+        "**[prepared for / submitted to]**",
     ),
     "submitted": (
         "has been submitted to the 2026 IEEE Consumer Life Tech Conference (ICLT 2026) [28]",
-        "submitted to the 2026 IEEE Consumer Life Tech Conference (ICLT 2026), 2026.",
+        "submitted for publication, 2026.",
         "**submitted to**",
     ),
     "accepted": (
@@ -43,7 +43,7 @@ STATES = {
     ),
 }
 TEXT_PAT = re.compile(r"has been (?:prepared for|submitted to|accepted for) the 2026 IEEE Consumer Life Tech Conference \(ICLT 2026\) \[28\]")
-REF_PAT = re.compile(r"(?:in preparation for|submitted to) the 2026 IEEE Consumer Life Tech Conference \(ICLT 2026\), 2026\.|in Proc\. 2026 IEEE Consumer Life Tech Conf\. \(ICLT\), 2026\.")
+REF_PAT = re.compile(r"unpublished manuscript, 2026\.|submitted for publication, 2026\.|in Proc\. 2026 IEEE Consumer Life Tech Conf\. \(ICLT\), 2026\.")
 LETTER_PAT = re.compile(r"(?:\*\*\[prepared for / submitted to\]\*\*|\[prepared for / submitted to\]|\*\*submitted to\*\*|\*\*accepted for\*\*)")
 
 
@@ -63,7 +63,8 @@ def main(argv: list[str]) -> int:
     letter = LETTER.read_text(encoding="utf-8")
     cur = detect(ms)
     print(f"manuscript status : {cur}")
-    print(f"reference [28]    : {'match' if REF_PAT.search(ms) else 'NOT FOUND'}")
+    rm = REF_PAT.search(ms)
+    print(f"reference [28]    : {rm.group(0) if rm else 'NOT FOUND'}")
     lm = LETTER_PAT.search(letter)
     print(f"cover letter      : {lm.group(0) if lm else 'NOT FOUND'}")
 

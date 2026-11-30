@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "codex" / "HANDOFF-02-TCE-ICLT-2026-12-01"
+PKG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "codex" / "HANDOFF-03-TCE-ICLT-2026-11-30"
 ZIP = PKG.with_suffix(".zip")
 PY = sys.executable
 GATES = [("check_manifest", "analysis/check_manifest.py"), ("citation_gate", "analysis/citation_gate.py")]
@@ -69,7 +69,7 @@ def main() -> int:
 
     ok = all(g["pass"] for run in results["runs"] for g in run["gates"].values())
     results["all_pass"] = ok
-    out_path = ROOT / "audit" / "handoff-task16-verify.json"
+    out_path = ROOT / "audit" / "handoff-task17-verify.json"
     out_path.write_text(json.dumps(results, indent=1), encoding="utf-8")
     print(f"wrote {out_path}")
     print("RESULT:", "PASS" if ok else "FAIL")
