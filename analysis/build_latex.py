@@ -192,24 +192,6 @@ FIGURES = [
         "which $S(q^{\\ast})$ equals the per-frame budget; values below it are the "
         "feasible side.",
     ),
-    (
-        "4",
-        "fig5_real_density",
-        True,
-        "Workload measured on the nuScenes metadata. (a) Per-camera object "
-        "count over the 204,894 camera frames, log counts. (b) The assumed-cost sweep, "
-        "shown for reference only: it varies the per-object cost instead of using the "
-        "measured curve and is not used as evidence anywhere in the paper.",
-    ),
-    (
-        "5",
-        "fig6_binding_frontier",
-        True,
-        "(a) Measured receiver service time $S(n)$ for the baseline "
-        "implementation, log--log. (b) Cameras sustainable at 30~Hz as a function of "
-        "the per-camera object count: below the line the configuration is schedulable, "
-        "above it the budget binds.",
-    ),
 ]
 
 
@@ -723,7 +705,11 @@ def postprocess(tex: str, tables: list[dict], figures: list | None = None) -> st
         tex = tex.replace(f"ZZTABLE{ti}ZZ", table_tex(t))
     for tag, fname, wide, caption in (FIGURES if figures is None else figures):
         tex = tex.replace("ZZFIG" + tag + "ZZ", figure_tex(tag, fname, wide, caption))
-    tex = tex.replace("ZZBARRIERZZ", r"\FloatBarrier")
+    # A \FloatBarrier at every level-1 heading flush-empties a column whenever a
+    # float is pending, which measurably wastes space (two pages were 43–57 %
+    # empty). LaTeX's own [!tb] placement keeps floats within about a page of
+    # their anchor, so the barrier is not needed for IEEE layout.
+    tex = tex.replace("ZZBARRIERZZ", "")
 
     # References: hanging indent, 8 pt (IEEE reference format)
     mark = r"\section*{References}"
