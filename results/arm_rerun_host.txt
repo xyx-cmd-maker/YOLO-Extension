@@ -1,0 +1,16 @@
+label      Alibaba Cloud ECS ecs.c8y.xlarge (Yitian 710 / Neoverse-N2), cn-shenzhen zone C
+instance   i-wz9i4zig6prvi4dz1oqq
+date       2026-11-30T16:34:09+08:00
+Architecture:                            aarch64
+CPU(s):                                  4
+Vendor ID:                               ARM
+Model name:                              Neoverse-N2
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             3000.0000
+CPU min MHz:                             3000.0000
+BogoMIPS:                                100.00
+python     Python 3.12.3
+numpy      2.5.2
+affinity   [0, 1, 2, 3]
+gcc        gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+kernel     6.8.0-147-generic

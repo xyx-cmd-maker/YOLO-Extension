@@ -1,0 +1,44 @@
+label      D-Robotics RDK S100P, robogo cloud sandbox container, 6x Cortex-A78AE @ 2.0 GHz
+container  fef315896914
+date       2026-11-30T08:38:11+00:00
+kernel     6.1.158-rt58-DR-4.0.5-2604231935-g52fa3a-dirty-g94bc27-dirty
+nproc      6
+--- affinity:
+[0, 1, 2, 3, 4, 5]
+--- cpuinfo:
+model name	: Cortex-A78AE
+BogoMIPS	: 80.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp uscat ilrcpc flagm paca pacg
+CPU implementer	: 0x41
+CPU part	: 0xd42
+model name	: Cortex-A78AE
+BogoMIPS	: 80.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp uscat ilrcpc flagm paca pacg
+--- governor and current frequency per core:
+cpu0 gov=performance cur=2000000
+cpu1 gov=performance cur=2000000
+cpu2 gov=performance cur=2000000
+cpu3 gov=performance cur=2000000
+cpu4 gov=performance cur=2000000
+cpu5 gov=performance cur=2000000
+--- thermal zones:
+/sys/class/thermal/thermal_zone0/temp 51698
+/sys/class/thermal/thermal_zone1/temp 50784
+/sys/class/thermal/thermal_zone2/temp 48023
+/sys/class/thermal/thermal_zone3/temp 47113
+/sys/class/thermal/thermal_zone4/temp 49493
+--- cgroup quota:
+v2 n/a
+-1
+--- memory:
+               total        used        free      shared  buff/cache   available
+Mem:           21783        2276        8682         250       10824       19035
+--- python:
+Python 3.10.12
+numpy 1.26.4
+--- lscpu:
+Architecture:                            aarch64
+CPU(s):                                  6
+Model name:                              Cortex-A78AE
+CPU max MHz:                             2000.0000
+CPU min MHz:                             1500.0000

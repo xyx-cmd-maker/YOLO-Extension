@@ -1,0 +1,77 @@
+{
+  "widening": {
+    "N2": {
+      "min_widening": 1.7120481822505855,
+      "max_widening": 218.97500000000002
+    },
+    "A78AE": {
+      "min_widening": 1.6106661145744672,
+      "max_widening": 370.0
+    }
+  },
+  "thresholds": {
+    "5|N2": {
+      "json": "235.6",
+      "bin": "254.7",
+      "c": ">300"
+    },
+    "5|A78AE": {
+      "json": "188.6",
+      "bin": "203.1",
+      "c": "270.0"
+    },
+    "6|N2": {
+      "json": "210.6",
+      "bin": "227.7",
+      "c": ">300"
+    },
+    "6|A78AE": {
+      "json": "171.7",
+      "bin": "184.9",
+      "c": "241.3"
+    },
+    "8|N2": {
+      "json": "179.4",
+      "bin": "194.0",
+      "c": "266.9"
+    },
+    "8|A78AE": {
+      "json": "150.7",
+      "bin": "162.2",
+      "c": "205.3"
+    },
+    "12|N2": {
+      "json": "148.2",
+      "bin": "160.2",
+      "c": "210.6"
+    },
+    "12|A78AE": {
+      "json": "129.6",
+      "bin": "139.6",
+      "c": "169.4"
+    }
+  },
+  "timer_floor_ns": {
+    "N2": [
+      19.0,
+      39.6
+    ],
+    "A78AE": [
+      25.0,
+      46.2
+    ]
+  },
+  "_generated_by": "audit/dsh_cbench_analysis.py",
+  "_inputs": {
+    "N2": {
+      "compiled": "results/cbench_arm2.json",
+      "python": "results/arm_rerun_microbench_v2.json"
+    },
+    "A78AE": {
+      "compiled": "results/cbench_rdk_s100p.json",
+      "python": "results/rdk_s100p_microbench_v2.json"
+    }
+  },
+  "_build": "gcc -O2 -ffp-contract=off -fPIC -shared",
+  "_equivalence": "match sets, total matched cost (0.0 rel. diff) and the track state after 51 steps agree bit for bit at all 8 sizes on both hosts"
+}
