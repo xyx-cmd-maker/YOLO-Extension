@@ -188,7 +188,7 @@ def write_docs() -> None:
     table = "\n".join(
         f"| `{n}` | {pg} | {sz} B | {tc} | `{h}` |" for n, pg, sz, tc, h in rows
     )
-    ref28 = re.search(r"\[28\].{0,300}", ms)
+    ref28 = re.search(r"^\[28\] .*$", ms, re.M)
     ref28_text = ref28.group(0) if ref28 else ""
     if "unpublished manuscript" in ref28_text:
         status = "prepared (unpublished manuscript)"
@@ -214,8 +214,8 @@ claim-boundary and consumer-electronics rewrite: old title, unconditional sourci
 
 ## 1. What this package is
 
-| Branch | Source | Built PDF | Pages | Bytes | Text layer | SHA256 |
-|---|---|---|---:|---:|---:|---|
+| PDF | Pages | Bytes | Text layer | SHA256 |
+|---|---:|---:|---:|---|
 {table}
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
