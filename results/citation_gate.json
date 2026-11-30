@@ -102,6 +102,36 @@
    "doi": "10.1145/356733.356735",
    "status": "ok",
    "detail": "https://dl.acm.org/doi/10.1145/356733.356735"
+  },
+  {
+   "ref": 23,
+   "doi": "10.1109/ICECCME57830.2023.10253001",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/10253001/"
+  },
+  {
+   "ref": 24,
+   "doi": "10.3233/JHS-1992-1201",
+   "status": "ok",
+   "detail": "https://journals.sagepub.com/doi/10.3233/JHS-1992-1201"
+  },
+  {
+   "ref": 25,
+   "doi": "10.1007/3-540-45318-0",
+   "status": "ok",
+   "detail": "http://link.springer.com/10.1007/3-540-45318-0"
+  },
+  {
+   "ref": 26,
+   "doi": "10.1109/IVS.2019.8813806",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/8813806/"
+  },
+  {
+   "ref": 27,
+   "doi": "10.1109/ITSC.2019.8917214",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/8917214/"
   }
  ],
  "arxiv": [
