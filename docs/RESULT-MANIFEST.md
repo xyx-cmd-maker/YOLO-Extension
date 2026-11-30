@@ -9,9 +9,10 @@ row below names its formula, its input fields and its value.
 
 ## Figures — PDF numbering and page numbers are authoritative
 
-The final PDFs are `paper/latex/main.pdf` (15 pp., single-column proof) and
-`paper/latex/main2col.pdf` (13 pp., two-column submission version; 14 pp. before the
-IEEE-style back-matter rewrite of 2026-11-30). The two page
+The final PDFs are `paper/latex/main.pdf` (16 pp., single-column proof) and
+`paper/latex/main2col.pdf` (14 pp., two-column submission version; 13 pp. before the
+Task-16 near-neighbour additions of 2026-11-30, and 14 pp. before the IEEE-style
+back-matter rewrite). The two page
 columns below were parsed from the `\newlabel{fig:...}` lines in
 `paper/latex/main.aux` and `paper/latex/main2col.aux`, then re-extracted page by
 page with `pdftotext` on 2026-11-30. The LaTeX labels predate the renumbering and
@@ -24,7 +25,7 @@ column.
 
 | PDF figure | File | LaTeX label | Single-column proof page (main.pdf) | Two-column submission page (main2col.pdf) | Caption anchor |
 |---|---|---|---|---|---|
-| Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 4 | 4 | System model |
+| Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 5 | 4 | System model |
 | Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 10 | 8 | Link capacity and receiver capacity on the same axis |
 | Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 10 | 9 | Receiver load against objects per camera |
 | Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 12 | 11 | Receiver utilisation |

@@ -132,6 +132,24 @@
    "doi": "10.1109/ITSC.2019.8917214",
    "status": "ok",
    "detail": "https://ieeexplore.ieee.org/document/8917214/"
+  },
+  {
+   "ref": 29,
+   "doi": "10.1109/VNC61989.2024.10575960",
+   "status": "ok",
+   "detail": "https://ieeexplore.ieee.org/document/10575960/"
+  },
+  {
+   "ref": 30,
+   "doi": "10.1002/aisy.202501102",
+   "status": "ok",
+   "detail": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/aisy.202501102"
+  },
+  {
+   "ref": 31,
+   "doi": "10.1145/3629526.3645031",
+   "status": "ok",
+   "detail": "https://dl.acm.org/doi/10.1145/3629526.3645031"
   }
  ],
  "arxiv": [
@@ -174,6 +192,10 @@
   {
    "ref": 9,
    "entry": "[9] H. Pham Cong and H. V. D. Luong"
+  },
+  {
+   "ref": 28,
+   "entry": "[28] Y. Xia and Z. Zeng"
   }
  ]
 }

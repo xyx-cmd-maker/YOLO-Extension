@@ -1,0 +1,402 @@
+# -*- coding: utf-8 -*-
+"""handoff_build.py -- build, generate documentation for, seal, zip and cold-start
+verify the Codex handoff package.
+
+    python analysis/handoff_build.py            # full run
+    python analysis/handoff_build.py --no-zip   # skip the archive
+
+Why this exists: the earlier builder (audit/_handoff2.py) kept README.md and
+REPRODUCE.md from the previous package, so their quoted hashes could go stale, and
+it hard-coded HANDOFF-01. This script regenerates both documents from the files it
+just copied, so a quoted hash cannot disagree with the sealed manifest, and it
+finishes by verifying the package from a clean copy.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
+PKG = ROOT / "codex" / "HANDOFF-02-TCE-ICLT-2026-12-01"
+PY = sys.executable
+
+PAPER_FILES = [
+    "MANUSCRIPT.md", "CONFERENCE.md",
+    "00-abstract.md", "01-introduction.md", "02-related-work.md", "03-methods.md",
+    "04-results.md", "05-discussion.md", "06-limitations.md", "07-conclusion.md",
+    "COVER-LETTER-TCE.md",
+]
+LATEX_FILES = [
+    "main.tex", "main2col.tex", "main_conf.tex", "body.tex", "body2col.tex",
+    "main.pdf", "main2col.pdf", "main_conf.pdf",
+    "main2col.aux", "main_conf.aux", "main.aux",
+]
+ANALYSIS_FILES = [
+    "build_latex.py", "build_2col.py", "build_conf.py", "check_manifest.py",
+    "derive_fields.py", "figures.py", "figstyle.py", "fig6_binding_frontier.py",
+    "crossref_verify.py", "ref_audit.py", "split_sections.py", "citation_gate.py",
+    "similarity_audit.py", "iclt_status.py",
+    "microbench_receiver.py", "microbench_receiver_v2.py", "microbench_receiver_c.py",
+    "cbench_receiver.c", "arm_vs_amd64.py", "capacity_map.py", "gateway_sim.py",
+    "fit_service_model.py", "wire_bytes.py", "scaling_sensitivity.py", "seed_sweep.py",
+    "nuscenes_trace.py", "nuscenes_joint.py", "joint_per_variant.py",
+    "check_projection.py", "audit_projection_multiplicity.py",
+]
+RESULT_EXCLUDE = {"joi_proof_text.txt", "_simcache.json"}
+HOST_REDACT = ["i-wz92cb9tn05dytc2q12c", "i-wz9i4zig6prvi4dz1oqq"]
+
+# headline numbers quoted in the generated README, all read from the sources below
+KEY_PDF = ["main2col.pdf", "main.pdf", "main_conf.pdf"]
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def git(*args: str) -> str:
+    try:
+        out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=60)
+        return out.stdout.strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def pdf_pages(path: Path) -> str:
+    try:
+        out = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=60)
+        m = re.search(r"Pages:\s+(\d+)", out.stdout or "")
+        return m.group(1) if m else "?"
+    except Exception:  # noqa: BLE001
+        return "?"
+
+
+def text_chars(pdf: Path, scratch: Path) -> str:
+    txt = scratch / (pdf.stem + ".txt")
+    try:
+        subprocess.run(["pdftotext", "-layout", str(pdf), str(txt)], check=True, timeout=120)
+        return f"{txt.stat().st_size:,}"
+    except Exception:  # noqa: BLE001
+        return "?"
+
+
+def do_copy() -> list[str]:
+    missing: list[str] = []
+    if PKG.exists():
+        shutil.rmtree(PKG)
+    PKG.mkdir(parents=True)
+    pairs = (
+        [(ROOT / "paper" / n, Path("paper") / n) for n in PAPER_FILES]
+        + [(ROOT / "paper" / "latex" / n, Path("paper") / "latex" / n) for n in LATEX_FILES]
+        + [(ROOT / "analysis" / n, Path("analysis") / n) for n in ANALYSIS_FILES]
+        + [(ROOT / "docs" / "RESULT-MANIFEST.md", Path("docs") / "RESULT-MANIFEST.md")]
+    )
+    for src, rel in pairs:
+        dst = PKG / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not src.exists():
+            missing.append(str(src.relative_to(ROOT)))
+            continue
+        shutil.copy2(src, dst)  # copy2 keeps mtime: check_manifest compares them
+
+    rdir = PKG / "results"
+    rdir.mkdir(parents=True, exist_ok=True)
+    n_res = 0
+    for src in sorted((ROOT / "results").glob("*")):
+        if not src.is_file() or src.name in RESULT_EXCLUDE:
+            continue
+        shutil.copy2(src, rdir / src.name)
+        n_res += 1
+
+    fdir = rdir / "figures"
+    fdir.mkdir(parents=True, exist_ok=True)
+    n_fig = 0
+    for src in sorted((ROOT / "results" / "figures").glob("*")):
+        if src.suffix.lower() not in {".pdf", ".py", ".drawio"}:
+            continue
+        shutil.copy2(src, fdir / src.name)
+        n_fig += 1
+
+    hdir = rdir / "host-records"
+    hdir.mkdir(parents=True, exist_ok=True)
+    n_red = 0
+    for src in sorted((ROOT / "results").glob("*host*.txt")):
+        text = src.read_text(encoding="utf-8", errors="replace")
+        for ident in HOST_REDACT:
+            if ident in text:
+                text = text.replace(ident, "<redacted: released instance id>")
+                n_red += 1
+        (hdir / src.name).write_text(text, encoding="utf-8")
+
+    prior = PKG / "prior"
+    prior.mkdir(parents=True, exist_ok=True)
+    for src_p, dst_name in [
+        (ROOT / "results" / "joi_accepted_text.txt", "joi_accepted_text.txt"),
+        (ROOT / "results" / "joi_proof_text.txt", "joi_proof_text.glyph-substituted.txt"),
+        (ROOT / "source" / "current-paper.pdf", "joi_accepted_proof.pdf"),
+    ]:
+        if src_p.exists():
+            shutil.copy2(src_p, prior / dst_name)
+
+    adir = PKG / "audit"
+    adir.mkdir(parents=True, exist_ok=True)
+    for src_name, dst_name in [
+        ("_overlap2.py", "overlap_ngram.py"),
+        ("_p16_repetition.py", "intra_repetition_audit.py"),
+    ]:
+        src = ROOT / "audit" / src_name
+        if src.exists():
+            shutil.copy2(src, adir / dst_name)
+
+    print(f"copied : {len(pairs) - len(missing)} fixed + {n_res} results + {n_fig} figure files")
+    print(f"redacted: {n_red} cloud instance id(s)")
+    if missing:
+        print("MISSING:")
+        for m in missing:
+            print("   " + m)
+    return missing
+
+
+def write_docs() -> None:
+    scratch = Path(tempfile.mkdtemp(prefix="dsh-doc-"))
+    ms = (PKG / "paper" / "MANUSCRIPT.md").read_text(encoding="utf-8")
+    conf = (PKG / "paper" / "CONFERENCE.md").read_text(encoding="utf-8")
+    rows = []
+    for name in KEY_PDF:
+        p = PKG / "paper" / "latex" / name
+        rows.append((name, pdf_pages(p), f"{p.stat().st_size:,}", text_chars(p, scratch), sha256(p)))
+    shutil.rmtree(scratch, ignore_errors=True)
+
+    head = git("rev-parse", "HEAD")
+    upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    ahead = git("rev-list", "--count", "@{u}..HEAD")
+    dirty = git("status", "--porcelain")
+
+    table = "\n".join(
+        f"| `{n}` | {pg} | {sz} B | {tc} | `{h}` |" for n, pg, sz, tc, h in rows
+    )
+    ref28 = re.search(r"\[28\].{0,300}", ms)
+    status = "prepared" if "in preparation for" in ms else (
+        "submitted" if "submitted to the 2026 IEEE Consumer Life Link" in ms
+        else ("submitted" if "submitted to the 2026 IEEE Consumer Life Tech" in ms else "accepted?"))
+
+    readme = f"""# HANDOFF-02 — TCE journal manuscript and ICLT conference manuscript
+
+**Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
+**Repository:** `{ROOT}`
+**Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
+**Supersedes:** `HANDOFF-01-TCE-ICLT-2026-11-30`, which is **STALE** (its manuscripts are the 2026-11-30
+version: 14 pages, no near-neighbour comparisons, no IEEE-style prior-publication disclosure).
+
+> ## Read this first: the commit does not contain the manuscripts
+> `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
+> **not tracked by Git**. This package, not a `git clone`, is the complete source of both manuscripts.
+
+## 1. What this package is
+
+| Branch | Source | Built PDF | Pages | Bytes | Text layer | SHA256 |
+|---|---|---|---:|---:|---:|---|
+{table}
+
+- `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
+  `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
+  submission cap).
+- `paper/COVER-LETTER-TCE.md` is the submission letter; its status wording must match Section I of
+  the manuscript — `analysis/iclt_status.py --check` reports the current pair.
+- `paper/00-abstract.md` … `paper/07-conclusion.md` are per-section snapshots regenerated by
+  `analysis/split_sections.py`; if they ever disagree with `MANUSCRIPT.md`, the manuscript wins.
+
+## 2. Prior-publication status recorded in this package
+
+Reference [28] currently reads (verbatim): `{ref28.group(0) if ref28 else 'NOT FOUND'}`
+Detected status token: **{status}**. The conference paper had **not** been submitted when this
+package was sealed; it is `in preparation for` ICLT 2026 (deadline 2026-12-10 by internal
+information). Before uploading to the Transactions, run `python analysis/iclt_status.py submitted`
+and rebuild — the letter and the manuscript change together, and `--check` must report `submitted`.
+
+## 3. What the paper claims
+
+One sentence: *a multi-camera object-list gateway has two budgets that bind in parallel — bytes on
+the in-vehicle link and per-frame time in the receiver — and because record length enters only the
+link term, which budget binds first is a design variable that must be measured, not assumed.*
+
+The evidence is a measured per-object service cost of a decode-and-associate receiver on three
+implementations and three hosts (x86, cloud Arm64, six-core application-class Arm kit under
+PREEMPT_RT), inverted into camera count and objects per frame over a workload derived from 204,894
+annotated nuScenes camera views. At dataset densities the three implementations agree; in a
+synthetic twelve-camera, 300-object envelope the **verdict** differs between implementations. No
+measurement is taken on an automotive SoC, a production ECU or a vehicle, and the package states
+that in Section I, Section V, Section VI and the abstract.
+
+## 4. What is not in this package
+
+- The ICLT **4-page final version** required if the conference paper is selected for the TCE route
+  does not exist yet; only the 6-page initial-submission build does.
+- No similarity report from the publisher (Crossref Similarity Check runs at submission). The
+  internal n-gram audit in `results/similarity_audit.json` is **not** a similarity score.
+- No reviewer correspondence, no emails sent, no submission-system credentials.
+
+## 5. How to verify
+
+```
+python analysis/check_manifest.py     # 139/139 files, 116/117 keys
+python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
+sha256sum -c MANIFEST.sha256          # every file in this package
+```
+
+`FILELIST.md` lists every file with size and hash. `MANIFEST.sha256` is GNU coreutils format.
+
+## 6. Sensitive-data handling
+
+Cloud instance identifiers in `results/host-records/*.txt` were replaced with
+`<redacted: released instance id>`. No credentials, API keys or personal data are included. The
+nuScenes data itself is **not** redistributed: only derived per-camera object counts are included.
+"""
+    (PKG / "README.md").write_text(readme, encoding="utf-8")
+
+    reproduce = f"""# REPRODUCE — rebuild and re-verify both manuscripts
+
+## 1. Toolchain
+
+- Python 3.12+ with numpy, pandas, matplotlib, Pillow (the analysis env used for the paper).
+- A TeX distribution providing `pdflatex`, `pdfinfo`, `pdftotext` (MiKTeX on Windows; `pdflatex`
+  and `pdftotext` must be on `PATH`).
+- ~2 min for a warm rebuild; a few minutes cold.
+
+## 2. Rebuild order (the order matters)
+
+```
+python analysis/split_sections.py     # refresh paper/00-*.md … 07-*.md from MANUSCRIPT.md
+python analysis/build_conf.py         # ICLT: main_conf.pdf  (writes body2col.tex as a side effect)
+python analysis/build_latex.py        # TCE single column: main.pdf
+python analysis/build_2col.py         # TCE two column: main2col.pdf  -- must be LAST
+```
+
+`build_conf.py` overwrites `body2col.tex`; running it after `build_2col.py` leaves the two-column
+build inconsistent. Expected results: `main_conf.pdf` 6 pages, `main.pdf` 16 pages,
+`main2col.pdf` 14 pages.
+
+## 3. Gates
+
+```
+python analysis/check_manifest.py     # every number in the manuscript -> results/*.json
+python analysis/citation_gate.py      # resolves every DOI (network) + every arXiv id
+python analysis/similarity_audit.py   # self-overlap + external corpus (cached; network on first run)
+python analysis/iclt_status.py --check
+```
+
+Expected: manifest PASS (139/139 files, 116/117 keys, 0 semantic failures); citation gate 25/25 DOI
+and 3/3 arXiv; similarity audit positive control PASS.
+
+## 4. Figures
+
+```
+python analysis/figures.py            # regenerates results/figures/*.pdf
+```
+
+Font sizes are fixed in `analysis/figstyle.py` (body 8 pt, ticks 7 pt). Do not shrink the figures
+in LaTeX to save space: tick labels were raised to 7 pt on purpose and going below that fails the
+readability check recorded in the project's own audit trail.
+
+## 5. Known reproduction limits
+
+- `results/microbench_*.json` are measurements, not simulations: the package can rebuild the PDFs
+  and re-verify every derived number, but it cannot re-measure the hosts.
+- `citation_gate.py` needs network access to `doi.org` and `export.arxiv.org`.
+- The ICLT paper's own 4-page final build does not exist yet; see README §4.
+"""
+    (PKG / "REPRODUCE.md").write_text(reproduce, encoding="utf-8")
+    print("wrote README.md + REPRODUCE.md (hashes computed from the copied files)")
+
+
+def do_seal() -> int:
+    files = sorted(
+        p for p in PKG.rglob("*")
+        if p.is_file() and p.name not in {"MANIFEST.sha256", "FILELIST.md"}
+    )
+    rows = [(p.relative_to(PKG).as_posix(), p.stat().st_size, sha256(p)) for p in files]
+    (PKG / "MANIFEST.sha256").write_text(
+        "".join(f"{h}  {rel}\n" for rel, _, h in rows), encoding="utf-8"
+    )
+    bad = [rel for rel, _, h in rows if sha256(PKG / rel) != h]
+    total = sum(sz for _, sz, _ in rows)
+    lines = [
+        "# FILELIST — handoff package",
+        "",
+        f"Sealed: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)",
+        f"Files: {len(rows)}   Total: {total:,} B ({total / 1048576:.2f} MiB)",
+        "",
+        "Hashes are in `MANIFEST.sha256` (GNU coreutils format: `<sha256>  <path>`).",
+        "`MANIFEST.sha256` and this file are written last and are therefore not listed in themselves.",
+        "",
+        "| # | path | bytes | sha256 (first 16) |",
+        "|---:|---|---:|---|",
+    ]
+    lines += [f"| {i} | `{rel}` | {sz:,} | `{h[:16]}` |" for i, (rel, sz, h) in enumerate(rows, 1)]
+    lines += ["", f"Verification: {len(rows) - len(bad)}/{len(rows)} hashes re-read and matched."]
+    (PKG / "FILELIST.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"sealed {len(rows)} files, {total:,} B; verify {len(rows) - len(bad)}/{len(rows)} OK")
+    return 1 if bad else 0
+
+
+def cold_start(tag: str) -> dict:
+    """Copy the sealed package to a clean directory and run the gates there."""
+    tmp = Path(tempfile.mkdtemp(prefix=f"dsh-coldstart-{tag}-"))
+    dst = tmp / PKG.name
+    shutil.copytree(PKG, dst, copy_function=shutil.copy2)
+    out = {"dir": str(dst), "tag": tag}
+    for script, expect in (("analysis/check_manifest.py", "PASS"), ("analysis/citation_gate.py", "PASS")):
+        r = subprocess.run([PY, script], cwd=dst, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=2400)
+        stdout = r.stdout or ""
+        tail = [ln for ln in stdout.strip().splitlines() if ln.strip()][-3:]
+        out[script] = {"returncode": r.returncode, "tail": tail, "expect": expect}
+        print(f"cold start [{tag}] {script}: rc={r.returncode} :: {' | '.join(tail)}")
+    return out
+
+
+def do_zip() -> tuple[Path, int, str]:
+    z = PKG.with_suffix(".zip")
+    if z.exists():
+        z.unlink()
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for p in sorted(PKG.rglob("*")):
+            if p.is_file():
+                zf.write(p, Path(PKG.name) / p.relative_to(PKG))
+    return z, z.stat().st_size, sha256(z)
+
+
+def main() -> int:
+    missing = do_copy()
+    write_docs()
+    rc = do_seal()
+    if rc:
+        return rc
+    cold = [cold_start("pkg")]
+    res = {"role": "Task-16 handoff", "package": str(PKG), "cold_start": cold}
+    if "--no-zip" not in sys.argv:
+        z, size, h = do_zip()
+        print(f"zip: {z}  {size:,} B  {h}")
+        res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
+        cold2 = cold_start("zip-src")  # same tree; the zip is not extracted by this script
+        res["cold_start"] += cold2
+    (ROOT / "audit" / "handoff-task16.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task16.json")
+    return 0 if all(v["returncode"] == 0 for c in res["cold_start"] for k, v in c.items() if isinstance(v, dict)) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

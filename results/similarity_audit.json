@@ -1,23 +1,23 @@
 {
-  "generated": "2026-11-30T21:03:21",
+  "generated": "2026-11-30T22:13:54",
   "method": "exact contiguous n-gram containment; normalisation identical to audit/_overlap2.py",
   "fix_vs_published": "MDPI line-number tokens stripped from results/joi_accepted_text.txt",
   "inputs": {
-    "manuscript_tokens": 10820,
+    "manuscript_tokens": 11163,
     "manuscript_ngrams": {
-      "4": 10391,
-      "5": 10617,
-      "8": 10780,
-      "12": 10806,
-      "20": 10801
+      "4": 10724,
+      "5": 10955,
+      "8": 11123,
+      "12": 11149,
+      "20": 11144
     },
     "self_sources": {
       "JoI accepted (J. Imaging), MDPI line numbers stripped": 12702,
       "ICLT short version (paper/CONFERENCE.md)": 5362
     },
-    "external_documents_total": 166,
-    "external_documents_used": 162,
-    "references_with_abstract": "20/22",
+    "external_documents_total": 169,
+    "external_documents_used": 165,
+    "references_with_abstract": "23/25",
     "openalex_pool_records": 150
   },
   "self": [
@@ -25,7 +25,7 @@
       "source": "JoI accepted (J. Imaging), MDPI line numbers stripped",
       "tokens": 12702,
       "shared8": 47,
-      "pct_of_manuscript": 0.436,
+      "pct_of_manuscript": 0.4225,
       "shared12": 25,
       "shared20": 3,
       "examples": [
@@ -42,8 +42,8 @@
     {
       "source": "ICLT short version (paper/CONFERENCE.md)",
       "tokens": 5362,
-      "shared8": 1455,
-      "pct_of_manuscript": 13.4972,
+      "shared8": 1454,
+      "pct_of_manuscript": 13.072,
       "shared12": 976,
       "shared20": 530,
       "examples": [
@@ -60,16 +60,16 @@
   ],
   "external_coverage_manuscript": {
     "4": {
-      "shared": 23,
-      "pct": 0.2213
+      "shared": 31,
+      "pct": 0.2891
     },
     "5": {
-      "shared": 11,
-      "pct": 0.1036
+      "shared": 15,
+      "pct": 0.1369
     },
     "8": {
       "shared": 3,
-      "pct": 0.0278
+      "pct": 0.027
     },
     "12": {
       "shared": 0,
@@ -82,8 +82,8 @@
   },
   "external_coverage_joi_baseline": {
     "4": {
-      "shared": 173,
-      "pct": 1.4603
+      "shared": 174,
+      "pct": 1.4687
     },
     "5": {
       "shared": 160,
