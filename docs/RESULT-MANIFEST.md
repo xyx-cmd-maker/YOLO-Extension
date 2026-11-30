@@ -23,9 +23,9 @@ column.
 
 | PDF figure | File | LaTeX label | Single-column proof page (main.pdf) | Two-column submission page (main2col.pdf) | Caption anchor |
 |---|---|---|---|---|---|
-| Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 4 | 3 | System model |
-| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 9 | 8 | Link capacity and receiver capacity on the same axis |
-| Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 10 | 8 | Receiver load against objects per camera |
+| Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 4 | 4 | System model |
+| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 10 | 8 | Link capacity and receiver capacity on the same axis |
+| Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 10 | 9 | Receiver load against objects per camera |
 | Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 12 | 11 | Receiver utilisation |
 
 Supplementary Fig. S1 is `results/figures/fig3_phase_effect.pdf`; it is not in
