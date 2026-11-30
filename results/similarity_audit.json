@@ -1,0 +1,124 @@
+{
+  "generated": "2026-11-30T21:03:21",
+  "method": "exact contiguous n-gram containment; normalisation identical to audit/_overlap2.py",
+  "fix_vs_published": "MDPI line-number tokens stripped from results/joi_accepted_text.txt",
+  "inputs": {
+    "manuscript_tokens": 10820,
+    "manuscript_ngrams": {
+      "4": 10391,
+      "5": 10617,
+      "8": 10780,
+      "12": 10806,
+      "20": 10801
+    },
+    "self_sources": {
+      "JoI accepted (J. Imaging), MDPI line numbers stripped": 12702,
+      "ICLT short version (paper/CONFERENCE.md)": 5362
+    },
+    "external_documents_total": 166,
+    "external_documents_used": 162,
+    "references_with_abstract": "20/22",
+    "openalex_pool_records": 150
+  },
+  "self": [
+    {
+      "source": "JoI accepted (J. Imaging), MDPI line numbers stripped",
+      "tokens": 12702,
+      "shared8": 47,
+      "pct_of_manuscript": 0.436,
+      "shared12": 25,
+      "shared20": 3,
+      "examples": [
+        "0.000 for both heads with the same detection-limited",
+        "1.30 to 1.49 points equivalence within the prespecified",
+        "1.49 points equivalence within the prespecified 1.0-point margin",
+        "10.9 points over three seeds and both heads",
+        "6023310004k and the research projects of the department",
+        "and take full responsibility for the content of",
+        "and the research projects of the department of",
+        "both heads with the same detection-limited image remaining"
+      ]
+    },
+    {
+      "source": "ICLT short version (paper/CONFERENCE.md)",
+      "tokens": 5362,
+      "shared8": 1455,
+      "pct_of_manuscript": 13.4972,
+      "shared12": 976,
+      "shared20": 530,
+      "examples": [
+        "0.30 0.32 0.31 0.33 and 0.74 0.80 0.92",
+        "0.31 0.32 and 0.77 of one core at",
+        "0.31 0.33 and 0.74 0.80 0.92 2.31 at",
+        "0.31 0.77 0.5 2.1 r-p99 joint 6 117",
+        "0.31 and 3.70 of one core across the",
+        "0.32 0.31 0.33 and 0.74 0.80 0.92 2.31",
+        "0.32 0.31 0.77 0.5 2.1 r-p99 joint 6",
+        "0.32 and 0.77 of one core at the"
+      ]
+    }
+  ],
+  "external_coverage_manuscript": {
+    "4": {
+      "shared": 23,
+      "pct": 0.2213
+    },
+    "5": {
+      "shared": 11,
+      "pct": 0.1036
+    },
+    "8": {
+      "shared": 3,
+      "pct": 0.0278
+    },
+    "12": {
+      "shared": 0,
+      "pct": 0.0
+    },
+    "20": {
+      "shared": 0,
+      "pct": 0.0
+    }
+  },
+  "external_coverage_joi_baseline": {
+    "4": {
+      "shared": 173,
+      "pct": 1.4603
+    },
+    "5": {
+      "shared": 160,
+      "pct": 1.3143
+    },
+    "8": {
+      "shared": 140,
+      "pct": 1.12
+    },
+    "12": {
+      "shared": 118,
+      "pct": 0.9341
+    },
+    "20": {
+      "shared": 83,
+      "pct": 0.6548
+    }
+  },
+  "longest_runs": [
+    {
+      "run": 9,
+      "snippet": "equivalence within the prespecified 1.0-point margin is not established",
+      "source": "REF Fixed-Budget Reallocation Changes the Worst-Performing Image in YOLO Detection: "
+    },
+    {
+      "run": 8,
+      "snippet": "10.9 points over three seeds and both heads",
+      "source": "REF Fixed-Budget Reallocation Changes the Worst-Performing Image in YOLO Detection: "
+    }
+  ],
+  "positive_control": {
+    "source": "OA Evaluation of Software Architectures in the Automotive Domain for Multicore Targ",
+    "planted_tokens": 25,
+    "extra_8gram_matches": 18,
+    "pass": true
+  },
+  "quotes": []
+}

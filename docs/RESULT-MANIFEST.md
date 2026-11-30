@@ -9,11 +9,12 @@ row below names its formula, its input fields and its value.
 
 ## Figures — PDF numbering and page numbers are authoritative
 
-The final PDFs are `paper/latex/main.pdf` (16 pp., single-column proof) and
-`paper/latex/main2col.pdf` (15 pp., two-column submission version). The two page
+The final PDFs are `paper/latex/main.pdf` (15 pp., single-column proof) and
+`paper/latex/main2col.pdf` (13 pp., two-column submission version; 14 pp. before the
+IEEE-style back-matter rewrite of 2026-11-30). The two page
 columns below were parsed from the `\newlabel{fig:...}` lines in
 `paper/latex/main.aux` and `paper/latex/main2col.aux`, then re-extracted page by
-page with `pdftotext` on 2026-11-29. The LaTeX labels predate the renumbering and
+page with `pdftotext` on 2026-11-30. The LaTeX labels predate the renumbering and
 are **not** the PDF numbers. Figures 1–3 land on the same page in both builds;
 Page numbers below were re-read from `paper/latex/main.aux` and
 `paper/latex/main2col.aux` after the TCE restructuring (manifest revision
