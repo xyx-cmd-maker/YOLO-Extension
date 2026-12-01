@@ -25,7 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-03-TCE-ICLT-2026-11-30"
+PKG = ROOT / "codex" / "HANDOFF-04-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-03-TCE-ICLT-2026-11-30"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -194,19 +195,21 @@ def write_docs() -> None:
         status = "prepared (unpublished manuscript)"
     elif "submitted for publication" in ref28_text:
         status = "submitted (submitted for publication)"
+    elif "to be published" in ref28_text:
+        status = "accepted, not yet published (to be published)"
     elif "in Proc." in ref28_text:
-        status = "accepted (proceedings)"
+        status = "published (proceedings)"
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-03 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-04 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-02-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the No.17
-claim-boundary and consumer-electronics rewrite: old title, unconditional sourcing claims,
-`in preparation for` reference, and the pre-No.17 report). `HANDOFF-01` remains historical.
+**Supersedes:** `HANDOFF-03-TCE-ICLT-2026-11-30`, which is **STALE** (it predates the No.18
+metric-definition lock, the four-state ICLT citation machine and the Funda version record).
+`HANDOFF-02` and `HANDOFF-01` remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -233,20 +236,23 @@ Detected status token: **{status}**. The conference paper had **not** been submi
 package was sealed; the reference is the IEEE-style `unpublished manuscript` form, and Section I
 says it "has been prepared for" ICLT 2026. The public ICLT regular deadline (2026-10-30) and
 notification date (2026-11-15) have passed; 2026-12-10 is the author's internal date, not a public
-deadline. Before uploading to the Transactions, run `python analysis/iclt_status.py submitted` and
-rebuild — the letter and the manuscript change together, and `--check` must report `submitted`.
+deadline, and the author confirmed on 2026-12-01 that the channel is available. Before uploading
+to the Transactions, run `python analysis/iclt_status.py prepared|submitted|accepted` to record the
+true state; `published` additionally requires `--pages` and `--doi` and must not be used on an
+acceptance e-mail. `--check` must report the same state for the manuscript and the letter.
 
 ## 3. What the paper claims
 
 One sentence: *a measurement-based, receiver-side capacity assessment for object-list gateways, in
-which the measured per-object decode-and-associate cost is mapped to camera count and objects per
-frame under a stated two-budget criterion, and the resulting nominal feasibility classification is
-shown to vary across the evaluated implementations and hosts.*
+which the measured object-count-dependent median receiver service-demand curve is mapped to camera
+count and objects per frame under a stated two-budget criterion, and the resulting nominal
+feasibility classification is shown to vary across the evaluated implementations and hosts.*
 
-The evidence is a measured per-object service cost of a decode-and-associate receiver on three
-implementations and three hosts (x86, cloud Arm64, six-core application-class Arm kit under
+The evidence is a measured per-message service-time curve of a decode-and-associate receiver on
+three implementations and three hosts (x86, cloud Arm64, six-core application-class Arm kit under
 PREEMPT_RT), inverted into camera count and objects per frame over a workload derived from 204,894
-annotated nuScenes camera views. At dataset densities the three implementations agree; in a
+annotated nuScenes camera views; the amortised ratio S(n)/n is derived from that curve and is not
+an independent per-object measurement. At dataset densities the three implementations agree; in a
 synthetic twelve-camera, 300-object envelope the **verdict** differs between implementations. The
 criterion is an instance of classical utilisation and service-curve arguments; the contribution is
 the measured input and the inversion. No measurement is taken on an automotive SoC, a production
