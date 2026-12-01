@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-09-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-08-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-10-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-09-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,14 +202,15 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-09 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-10 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-08-TCE-ICLT-2026-12-01`, which is **STALE**: it predates the round-4
-corrections to three claim-scope sentences (host scope on the capacity numbers, the cross-host
-ranking sentence, and the standard-deviation bound). `HANDOFF-07` and earlier remain historical.
+**Supersedes:** `HANDOFF-09-TCE-ICLT-2026-12-01`, which is **STALE**: it still carried one false claim — that
+W3 is feasible for all three implementations on both server-class hosts — which the published cloud Arm64
+data contradict (`results/soc_transfer.json::synthetic` gives 118.80 / 102.96 / 20.25% there). `HANDOFF-08`
+and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -261,6 +262,21 @@ before any edit, and all three were fixed in the text only:
 No table number, threshold or verdict changed. `results/cv_truncation_audit.json` (189,817 B) is
 included, so the CV = 0.5 sensitivity interval quoted in Section 6 traces to a released file (Codex P2
 item 2). Page counts remain 16 / 14 / 6.
+
+**Round 5 (2026-12-01, after the Codex Pack-10 review).** Codex closed H2, H3-SD, H3-p95 and the rest of
+H1, and left one P1 (H1-R) plus one P2 (P2-99). Both were text-only:
+
+- **H1-R.** The TCE sentence "W2 ... and W3 ... are both feasible for all three implementations on the two
+  server-class hosts" was false. `results/soc_transfer.json::synthetic` gives W3 on the cloud Arm64 host as
+  118.80% (JSON-greedy), 102.96% (binary-greedy) and 20.25% (binary-grid) of one core, so two of the three
+  exceed it there; `verdict_flips` in the same file already listed `W3|json_greedy` and `W3|bin_greedy`.
+  The sentence now says W2 holds on both server-class hosts, W3 holds for all three only on the reference
+  AMD64 host, and reports the cloud Arm64 (20.2 / 103.0 / 118.8%) and kit (32.9 / 155.5 / 178.1%) values.
+- **P2-99.** The 3–8% p99 sentence now names its source and estimator: "in the primary AMD64 measurements the
+  median over the three sessions of the per-session 99th-percentile-to-median ratio is 3–8% above unity",
+  which distinguishes it from the adjacent sd/p95 figures that come from the separate mean re-run.
+
+No table number, threshold or verdict changed. Page counts remain 16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
