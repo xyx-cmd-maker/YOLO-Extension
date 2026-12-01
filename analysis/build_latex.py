@@ -457,6 +457,12 @@ def table_tex(tab: dict) -> str:
 _SECTION_2 = re.compile(r"\u00a7\s*(\d+)\.(\d+)")
 _SECTION_1 = re.compile(r"\u00a7\s*(\d+)(?![\d.])")
 _SECTIONS = re.compile(r"Sections\s+(\d+)\s+and\s+(\d+)")
+# "Section 4.2" written out in words was leaked verbatim into the PDF until
+# Round-7: only the "§" form was rewritten. Same for a plural pair of tables
+# ("Tables 4.3 and 4.4"), where the singular rule consumed the first number and
+# left "and 4.4" behind.
+_SECTION_WORD = re.compile(r"Section\s+(\d+)\.(\d+)")
+_TABLES2 = re.compile(r"Tables\s+(\d+)\.(\d+)\s+and\s+(\d+)\.(\d+)")
 _TABLE = re.compile(r"Tables?\s*~?\s*(\d+)\.(\d+)")
 _FIGURE = re.compile(r"\bFigure\s*~?\s*(\d+)\b")
 _FIG = re.compile(r"\bFig\.\s*~?\s*(\d+)\b")
@@ -470,6 +476,9 @@ def rewrite_refs(s: str) -> str:
     s = _SECTIONS.sub(lambda m: rf"Sections~\ref{{sec:{m.group(1)}}}~and~\ref{{sec:{m.group(2)}}}", s)
     s = _SECTION_2.sub(lambda m: rf"Section~\ref{{sec:{m.group(1)}-{m.group(2)}}}", s)
     s = _SECTION_1.sub(lambda m: rf"Section~\ref{{sec:{m.group(1)}}}", s)
+    s = _SECTION_WORD.sub(lambda m: rf"Section~\ref{{sec:{m.group(1)}-{m.group(2)}}}", s)
+    s = _TABLES2.sub(
+        lambda m: rf"Tables~\ref{{tab:{m.group(1)}-{m.group(2)}}}~and~\ref{{tab:{m.group(3)}-{m.group(4)}}}", s)
     s = _TABLE.sub(lambda m: rf"Table~\ref{{tab:{m.group(1)}-{m.group(2)}}}", s)
     s = _FIGURE.sub(lambda m: rf"Figure~\ref{{fig:{m.group(1)}}}", s)
     s = _FIG.sub(lambda m: rf"Fig.~\ref{{fig:{m.group(1)}}}", s)

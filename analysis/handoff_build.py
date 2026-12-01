@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-11-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-10-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-12-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-11-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,16 +202,15 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-11 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-12 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-10-TCE-ICLT-2026-12-01`, which is **STALE**: its TCE Section I described the ICLT
-version as not containing the third measurement host, the compiled counterpart or either sensitivity
-analysis, while `paper/CONFERENCE.md` states the three-host scope twice (L22, L62), the 14.6x C
-re-implementation (L62) and the 1.6% mean-versus-median check (L143). `HANDOFF-09` and earlier remain
-historical.
+**Supersedes:** `HANDOFF-11-TCE-ICLT-2026-12-01`, which is **STALE**: its TCE PDFs printed four
+"Section 4.x" references in a paper whose sections print as I-VII, and one "Table VII and 4.4" where
+the sentence meant Tables VII and VIII; its prose also predates the Round-7 humanizer pass.
+`HANDOFF-10` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -294,6 +293,22 @@ compiled comparison with its bit-exactness check and the bracket it widens, the 
 convention with the record-length crossover it moves, and the tail-percentile, object-count-variation
 and linear-tail sensitivity checks. No table number, threshold or verdict changed; page counts remain
 16 / 14 / 6.
+
+**Round 7 (2026-12-01, user audit of every table and figure, then a humanizer pass).** The user asked
+whether each table and figure matches the data. All numeric cells were recomputed from the released
+result files (290 assertions, 0 failures), including an independent recomputation of the observed-density
+rows from `results/nuscenes_joint.npz`; the figure constants (1302 / 651 / 300 / 150 objects per camera,
+receiver thresholds 174.2 and 199.8, the 262.4 marker, the 77-object band and q* = 174.2) and the
+rendered figure pages were checked as well. No data error was found, but the TCE PDFs carried five
+cross-reference defects: four "Section 4.x" references that the build never rewired, and one
+"Tables 4.3 and 4.4" that printed as "Table VII and 4.4" because the singular table rule consumed only
+the first number. `build_latex.py` gained a Section N.N rule and a two-table plural rule; the five sites
+now print Section IV-B, Section III-A, Section IV-A (twice) and Tables VII and VIII. A humanizer pass
+then rewrote 28 sentences across the two manuscripts (abstract splits, cleft removal, one elliptical
+fragment fixed in each abstract, long sentences split). The numeric-token multiset is identical before
+and after (1,464 tokens in the journal manuscript, 587 in the conference manuscript), as are the
+citation keys and the dash counts. No table, figure, threshold, verdict or claim changed; page counts
+remain 16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -494,7 +509,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-6 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-8 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
