@@ -13,16 +13,16 @@
    "scope": "full",
    "grams_TCE": 12570,
    "grams_JoI": 13387,
-   "shared": 52,
-   "pct_of_TCE": 0.414,
-   "pct_of_JoI": 0.388,
+   "shared": 33,
+   "pct_of_TCE": 0.263,
+   "pct_of_JoI": 0.247,
    "examples": [
-    "edited the output and take full responsibility for",
-    "projects of the department of education of guangdong",
-    "in yolo detection an oracle diagnostic of worst-image",
-    "for budgeted tiny object selection on edge platforms",
-    "change is 0.000 for both heads with the",
-    "preparation of this manuscript the authors used chatgpt"
+    "research projects of the department of education of",
+    "within the prespecified 1.0-point margin is not established",
+    "the department of education of guangdong province no",
+    "equivalence within the prespecified 1.0-point margin is not",
+    "for both heads with the same detection-limited image",
+    "change is 0.000 for both heads with the"
    ]
   },
   {
@@ -31,16 +31,16 @@
    "scope": "full",
    "grams_TCE": 12623,
    "grams_JoI": 13499,
-   "shared": 15,
-   "pct_of_TCE": 0.119,
-   "pct_of_JoI": 0.111,
+   "shared": 8,
+   "pct_of_TCE": 0.063,
+   "pct_of_JoI": 0.059,
    "examples": [
-    "the output and take full responsibility for the content of this publication",
-    "and the research projects of the department of education of guangdong province",
-    "the research projects of the department of education of guangdong province no",
-    "during the preparation of this manuscript the authors used chatgpt 6.1 sol",
     "recall difference is 1.30 to 1.49 points equivalence within the prespecified 1.0-point",
-    "edited the output and take full responsibility for the content of this"
+    "the worst-image change is 0.000 for both heads with the same detection-limited",
+    "6023310004k and the research projects of the department of education of guangdong",
+    "the research projects of the department of education of guangdong province no",
+    "change is 0.000 for both heads with the same detection-limited image remaining",
+    "and the research projects of the department of education of guangdong province"
    ]
   },
   {
@@ -60,59 +60,52 @@
    "scope": "body",
    "grams_TCE": 11598,
    "grams_JoI": 13387,
-   "shared": 46,
-   "pct_of_TCE": 0.397,
-   "pct_of_JoI": 0.344,
+   "shared": 27,
+   "pct_of_TCE": 0.233,
+   "pct_of_JoI": 0.202,
    "examples": [
-    "edited the output and take full responsibility for",
-    "projects of the department of education of guangdong",
+    "research projects of the department of education of",
+    "within the prespecified 1.0-point margin is not established",
+    "the department of education of guangdong province no",
+    "equivalence within the prespecified 1.0-point margin is not",
     "change is 0.000 for both heads with the",
-    "preparation of this manuscript the authors used chatgpt",
-    "the research projects of the department of education",
-    "take full responsibility for the content of this"
+    "is 0.000 for both heads with the same"
    ]
   },
   {
    "pair": "ICLT~JoI",
    "n": 8,
    "scope": "full",
-   "grams_ICLT": 5302,
+   "grams_ICLT": 5337,
    "grams_JoI": 13387,
-   "shared": 29,
-   "pct_of_ICLT": 0.547,
-   "pct_of_JoI": 0.217,
+   "shared": 10,
+   "pct_of_ICLT": 0.187,
+   "pct_of_JoI": 0.075,
    "examples": [
-    "edited the output and take full responsibility for",
-    "projects of the department of education of guangdong",
-    "in yolo detection an oracle diagnostic of worst-image",
-    "for budgeted tiny object selection on edge platforms",
-    "preparation of this manuscript the authors used chatgpt",
-    "take full responsibility for the content of this"
+    "research projects of the department of education of",
+    "the department of education of guangdong province no",
+    "budgeted tiny object selection on edge platforms in",
+    "of the department of education of guangdong province",
+    "yolo detection an oracle diagnostic of worst-image recall",
+    "in yolo detection an oracle diagnostic of worst-image"
    ]
   },
   {
    "pair": "ICLT~JoI",
    "n": 12,
    "scope": "full",
-   "grams_ICLT": 5320,
+   "grams_ICLT": 5354,
    "grams_JoI": 13499,
-   "shared": 7,
-   "pct_of_ICLT": 0.132,
-   "pct_of_JoI": 0.052,
-   "examples": [
-    "the output and take full responsibility for the content of this publication",
-    "during the preparation of this manuscript the authors used chatgpt 6.1 sol",
-    "edited the output and take full responsibility for the content of this",
-    "and edited the output and take full responsibility for the content of",
-    "openai for code implementation assistance literature search and language editing the authors",
-    "have reviewed and edited the output and take full responsibility for the"
-   ]
+   "shared": 0,
+   "pct_of_ICLT": 0.0,
+   "pct_of_JoI": 0.0,
+   "examples": []
   },
   {
    "pair": "ICLT~JoI",
    "n": 20,
    "scope": "full",
-   "grams_ICLT": 5321,
+   "grams_ICLT": 5353,
    "grams_JoI": 13520,
    "shared": 0,
    "pct_of_ICLT": 0.0,
@@ -123,18 +116,16 @@
    "pair": "ICLT~JoI",
    "n": 8,
    "scope": "body",
-   "grams_ICLT": 4756,
+   "grams_ICLT": 4791,
    "grams_JoI": 13387,
-   "shared": 23,
-   "pct_of_ICLT": 0.484,
-   "pct_of_JoI": 0.172,
+   "shared": 4,
+   "pct_of_ICLT": 0.083,
+   "pct_of_JoI": 0.03,
    "examples": [
-    "edited the output and take full responsibility for",
+    "of the department of education of guangdong province",
+    "the department of education of guangdong province no",
     "projects of the department of education of guangdong",
-    "preparation of this manuscript the authors used chatgpt",
-    "take full responsibility for the content of this",
-    "reviewed and edited the output and take full",
-    "of the department of education of guangdong province"
+    "research projects of the department of education of"
    ]
   },
   {
@@ -142,17 +133,17 @@
    "n": 8,
    "scope": "full",
    "grams_TCE": 12570,
-   "grams_ICLT": 5302,
-   "shared": 2016,
-   "pct_of_TCE": 16.038,
-   "pct_of_ICLT": 38.023,
+   "grams_ICLT": 5337,
+   "shared": 2034,
+   "pct_of_TCE": 16.181,
+   "pct_of_ICLT": 38.111,
    "examples": [
-    "ai optimization over spatially multiplexed video streams acm",
-    "299.2 300 17 margin 300 76 margin 6",
-    "2.5 and changes nothing about the answer so",
-    "d qi densescout algorithm-system co-design for budgeted tiny",
-    "2012.04265 2020 5 s jiang z lin y",
-    "capacity evaluation across observed and synthetic workloads applies"
+    "on which implementation is cheaper is not an",
+    "per-camera object list reports the same object twice",
+    "32 208.9 81.1 88.9 2.53 64 483.25 230.1",
+    "pham cong and h v d luong the",
+    "is taken on an automotive soc a production",
+    "xu and r netravali reducto on-camera filtering for"
    ]
   },
   {
@@ -160,17 +151,17 @@
    "n": 12,
    "scope": "full",
    "grams_TCE": 12623,
-   "grams_ICLT": 5320,
-   "shared": 1548,
-   "pct_of_TCE": 12.263,
-   "pct_of_ICLT": 29.098,
+   "grams_ICLT": 5354,
+   "shared": 1561,
+   "pct_of_TCE": 12.366,
+   "pct_of_ICLT": 29.156,
    "examples": [
-    "fall to 300 and 150 at twelve cameras the caps are 651",
-    "camera count its service time at remains at 43 76 of the",
-    "a verbose format moves relative load onto the link fixing a compact",
-    "not a fixed property of the workload we state the binding condition",
-    "it as an algorithmic property it is reported only as a property",
-    "vehicle camera hardware production tracker or automotive soc was used and no"
+    "not equally good trackers the grid variant matches in detection order rather",
+    "10.1109 tmc.2024.3459409 15 h t chen y chiang and h y wei",
+    "zeng y chen s xu y yan and d qi densescout algorithm-system",
+    "order of the three implementations is identical at all eight measured sizes",
+    "14.8 9.5 4.8 4.80 4 30.3 13.9 11.9 2.98 8 52.7 19.8",
+    "6146 6155 doi 10.1109 wacv61041.2025.00599 17 n t le and c v"
    ]
   },
   {
@@ -178,17 +169,17 @@
    "n": 20,
    "scope": "full",
    "grams_TCE": 12626,
-   "grams_ICLT": 5321,
+   "grams_ICLT": 5353,
    "shared": 1125,
    "pct_of_TCE": 8.91,
-   "pct_of_ICLT": 21.143,
+   "pct_of_ICLT": 21.016,
    "examples": [
-    "deepstream tensorrt and lightweight object detection pipelines in proc 3rd int conf connected innov technol iccitx 2026 pp 46 51",
-    "pp 253 266 doi 10.1145 3230543.3230574 8 z xiong z zeng y chen s xu y yan and d qi",
-    "10.1145 3447993.3483274 6 y li a padmanabhan p zhao y wang g h xu and r netravali reducto on-camera filtering",
-    "measurement reported here is taken on an automotive soc a production ecu or a vehicle index terms automotive electronics capacity",
-    "and y liu flexible high-resolution object detection on edge devices with tunable latency in proc acm mobicom 2021 pp 559",
-    "measured cost at remains below the per-frame budget cameras json-greedy binary-greedy binary-grid 5 6.67 ms 297.6 297.1 299.2 300 17"
+    "camera 111 759 9.58 into exactly two and 6 900 0.59 into none with none projecting into three or more",
+    "per camera w2 w4 are synthetic and give per camera the link columns are the model sweep at payload b",
+    "binary-greedy json-greedy link 32 b link 192 b observed mean joint 6 37.2 frame 0.32 0.31 0.77 0.5 2.1 observed",
+    "10.1109 access.2024.3355815 16 d jin y zeng and y gong bandwidth-efficient communication modelling for autonomous vehicle collaborative perception in proc",
+    "dataset evaluated on the joint six-camera keyframe distribution on the reference amd64 host the margin is wide the receiver sits",
+    "moves with the implementation we do not interpret it as an algorithmic property it is reported only as a property"
    ]
   },
   {
@@ -196,17 +187,17 @@
    "n": 8,
    "scope": "body",
    "grams_TCE": 11598,
-   "grams_ICLT": 4756,
-   "shared": 1473,
-   "pct_of_TCE": 12.7,
-   "pct_of_ICLT": 30.971,
+   "grams_ICLT": 4791,
+   "shared": 1491,
+   "pct_of_TCE": 12.856,
+   "pct_of_ICLT": 31.121,
    "examples": [
-    "299.2 300 17 margin 300 76 margin 6",
-    "2.5 and changes nothing about the answer so",
-    "capacity evaluation across observed and synthetic workloads applies",
-    "reference implementations the criterion separates two regimes at",
-    "amd64 host and the verdict is the same",
-    "curve by piecewise-linear interpolation between the eight measured"
+    "on which implementation is cheaper is not an",
+    "per-camera object list reports the same object twice",
+    "32 208.9 81.1 88.9 2.53 64 483.25 230.1",
+    "is taken on an automotive soc a production",
+    "and the verdict is the same for all",
+    "the receiver which is where the superlinearity above"
    ]
   }
  ]

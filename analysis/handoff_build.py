@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-18-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-17-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-19-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-18-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,17 +214,16 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-18 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-19 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-17-TCE-ICLT-2026-12-01`. That package carries the whole disclosure round, but
-Section 4.1 of the conference paper still condensed the two workload caveats into a pointer to Section 6. This
-package restores the geometric-proxy caveat at the point where the distribution is reported, states the 2 Hz
-assumption there in one clause that keeps the pointer, and pays for the extra lines by removing a Section 4.2
-sentence that Section 6 already carries word for word. Page counts are unchanged at 16 / 14 / 6 and the two
-journal PDFs have identical text layers to the previous package. `HANDOFF-17` and earlier remain historical.
+{push_note}**Supersedes:** `HANDOFF-18-TCE-ICLT-2026-12-01`. That package quotes the AI-use declaration in the same
+wording as the authors' earlier accepted paper, which raised the journal-to-prior n-gram overlap. This package
+carries the same declaration rephrased, keeping the same model, the same three uses and the same responsibility
+statement, so that no eight-word sequence is shared with the earlier paper. Page counts are unchanged at
+16 / 14 / 6 and no number, table, figure or threshold changed. `HANDOFF-18` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -409,6 +408,15 @@ is stated in one clause that keeps the pointer to Section 6 for its consequences
 restatement of the heuristic caveat in Section 4.2 was removed because Section 6 already carries it. The
 conference paper is still six pages; the journal manuscript is untouched and its two PDFs have identical
 text layers to the previous package.
+
+**Round 15 (2026-12-01, the AI-use declaration rephrased).** The authors asked for the same declaration in
+different words, keeping the same model. The sentence now reads: "The authors were assisted in preparing this
+manuscript by ChatGPT 6.1 Sol (OpenAI), which was used for code implementation, literature search and language
+editing. All output was reviewed and edited by the authors, who accept full responsibility for its content."
+It shares no eight-word sequence with the earlier accepted paper, where the previous wording shared twenty of
+thirty-four; the journal-to-prior overlap therefore falls from 52 to 33 shared eight-grams at n = 8 (0.414% to
+0.263% of the journal manuscript) and from 15 to 8 at n = 12. The three uses, the model and the responsibility
+statement are unchanged. Page counts remain 16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -609,7 +617,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-14 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-15 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
