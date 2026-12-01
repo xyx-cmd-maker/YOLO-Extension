@@ -222,7 +222,7 @@ def write_docs() -> None:
 {push_note}**Supersedes:** `HANDOFF-13-TCE-ICLT-2026-12-01`, which is **STALE** for three reasons. It was sealed
 before its own commit, so its README records HEAD `ac1d41c`, zero commits ahead and a dirty tree while the
 repository was at `38cecf3` with one commit ahead. Its REPRODUCE expects a 14-page two-column build,
-although the current build is 15 pages. And its §3.5 still carried the counterfactual production-stack
+although the current build is 15 pages. And its §3.3 still carried the counterfactual production-stack
 sentence that Round 9 rewrote.
 `HANDOFF-12` and earlier remain historical.
 
