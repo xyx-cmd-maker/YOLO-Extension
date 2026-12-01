@@ -38,6 +38,14 @@ os.makedirs(FIG, exist_ok=True)
 
 fs.apply()
 
+# Display names: internal keys stay as they are in the result files, but no
+# code identifier reaches a figure legend.
+LABEL = {
+    "json_greedy": "JSON-greedy",
+    "bin_greedy": "binary-greedy",
+    "bin_grid": "binary-grid",
+}
+
 with open(os.path.join(RES, "capacity_map.json"), encoding="utf-8") as f:
     cap = json.load(f)
 with open(os.path.join(RES, "gateway_sim.json"), encoding="utf-8") as f:
@@ -137,9 +145,9 @@ def fig1_link_util() -> None:
                - thr12) < 1e-6
 
     ax.axhline(thr12, color=fs.VERMILION, ls="-", lw=0.8, zorder=2,
-               label="receiver 12 cam, json")
+               label="12-camera receiver, JSON-greedy")
     ax.axhline(thr_bin, color=fs.VERMILION, ls=(0, (4, 2)), lw=0.8, zorder=2,
-               label="receiver 12 cam, bin")
+               label="12-camera receiver, binary-greedy")
 
     # both switch points on the twelve-camera link curve; no extra label at
     # single-column width (the caption and Sec. 4.3 give 140.4 / 163.4 B)
@@ -156,7 +164,7 @@ def fig1_link_util() -> None:
     ax.xaxis.set_minor_locator(MultipleLocator(16))
     ax.set_yticks([250, 500, 1000, 2000, 3000])
     ax.set_yticklabels(["250", "500", "1000", "2000", "3000"])
-    ax.set_xlabel(r"record size $r$ (bytes)")
+    ax.set_xlabel(r"payload $r$ (bytes)")
     ax.set_ylabel("objects per camera (capacity)")
     fs.grid(ax, axis="y")
     ax.legend(loc="upper right", fontsize=6.5, labelspacing=0.18,
@@ -197,7 +205,7 @@ def fig2_frontier() -> None:
         st = fs.IMPL[v]
         S = np.interp(ns, cv["n"], cv["us"])
         ax.plot(ns, 6 * 30 * S * 1e-6 * 100, color=st["color"], ls=st["ls"],
-                lw=0.9, label=v, zorder=3)
+                lw=0.9, label=LABEL[v], zorder=3)
         ax.plot(cv["n"], 6 * 30 * np.asarray(cv["us"]) * 1e-6 * 100,
                 ls="none", marker=st["marker"], ms=3.0, color=st["color"],
                 zorder=4)

@@ -163,11 +163,12 @@ FIGURES = [
         False,
         "Link capacity and receiver capacity on the same axis. Curves: objects per "
         "camera at which the 100BASE-T1 link reaches unity, for three, six and twelve "
-        "cameras at 30~Hz, as a function of the per-record payload including the "
-        "16-byte envelope. The caps are 1,302 objects per camera at six cameras and "
-        "651 at twelve for 32-byte records, falling to 300 and 150 at 192 bytes. "
+        "cameras at 30~Hz, as a function of the per-record payload $r$, with the "
+        "16-byte envelope charged in addition. The caps are 1,302 objects per camera "
+        "at six cameras and 651 at twelve for $r=32$~B payloads (48-byte records), "
+        "falling to 300 and 150 at $r=192$~B payloads (208-byte records). "
         "Horizontal lines: the twelve-camera receiver thresholds of Table~4.2 for the "
-        "baseline and for `bin_greedy`. Placing both budgets on one axis is what "
+        "baseline and for binary-greedy. Placing both budgets on one axis is what "
         "makes them comparable rather than sequential: at twelve cameras the binding "
         "constraint changes as the record lengthens.",
     ),
@@ -176,21 +177,22 @@ FIGURES = [
         "fig2_binding_frontier",
         False,
         "Receiver load against objects per camera for six cameras at "
-        "30~Hz on one core, log--log, for the three implementations. The dotted line "
-        "is unity; the shaded band is the density the dataset contains ($n \\le 77$); "
-        "the open marker is the 262-object threshold of the baseline. The curve is "
-        "drawn only over the measured range.",
+        "30~Hz on one core, log--log, for the three reference receivers. The dotted "
+        "line is unity; the shaded band is the per-camera density the dataset "
+        "contains ($n \\le 77$); the open marker is the 262-object threshold of the "
+        "baseline. The curve is drawn only over the measured range.",
     ),
     (
         "3",
         "fig4_truncation",
         False,
         "Receiver utilisation (a) and $p99$ latency (b, log) at twelve cameras "
-        "and 30~Hz under the baseline `json_greedy` cost curve, as the "
-        "per-camera cap $q$ is lowered. The two binary implementations are not "
-        "simulated here. The dashed vertical line marks $q^{\\ast}=174$, the cap at "
-        "which $S(q^{\\ast})$ equals the per-frame budget; values below it are the "
-        "feasible side.",
+        "and 30~Hz under the baseline JSON-greedy cost curve, as the per-camera cap "
+        "$q$ is lowered. The two binary implementations are not simulated here. The "
+        "dashed vertical line marks $q^{\\ast}=174$, the cap at which "
+        "$S(q^{\\ast})$ equals the per-frame budget; values below it keep the nominal "
+        "load below one core, and panel (b) shows that deadline misses begin earlier "
+        "because of queueing variability.",
     ),
 ]
 
@@ -287,7 +289,7 @@ TABLE_CFG = {
                 spec="l " + _X + " " + _X + " " + _X),
     "3.3": dict(font="footnotesize", mode="tabular*",
                 spec="l r r r r r r r", tabcolsep="3pt"),
-    "4.1": dict(font="small", mode="tabular*", spec="r r r r r"),
+    "4.1": dict(font="footnotesize", mode="tabular*", spec="r r r r r"),
     # Bracket ranges ("> 300 (17% margin)", "[297.1, 299.2]") do not wrap in a
     # 0.7 in X column, so this one is page-wide too.
     "4.2": dict(span="full", mode="tabular*",
@@ -301,8 +303,9 @@ TABLE_CFG = {
                     r"Workload & Cam. & $n$ & \multicolumn{3}{c}{Receiver load}"
                     r" & \multicolumn{2}{c}{Link load}",
                     r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
-                    r" & & & \shortstack{bin\\grid} & \shortstack{bin\\greedy}"
-                    r" & \shortstack{json\\greedy} & 32 B & 192 B",
+                    r" & & & \shortstack{Binary\\grid}"
+                    r" & \shortstack{Binary\\greedy}"
+                    r" & \shortstack{JSON\\greedy} & 32 B & 192 B",
                 ]),
     # First column carries a full sentence ("JSON, 241 B/object (225 measured
     # + 16 envelope)"); page-wide keeps the rows on one line.

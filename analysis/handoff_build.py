@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-07-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-06-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-08-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-07-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,15 +202,15 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-07 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-08 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-06-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the
-Codex Pack-08 K1–K7 corrections: the public commit pointer, the single mean/median estimator,
-the target-hardware wording, the Limitations disclosures, the AMD64 host labels, and the ICLT
-median wording). `HANDOFF-05` and earlier remain historical.
+**Supersedes:** `HANDOFF-07-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the
+round-2 figure/table audit, the terminology cleanup and the humanizer pass: it still carries
+`json.loads`, code-style variant names, the old Figure 2 payload/record caption and the old
+Figure 4 feasibility wording). `HANDOFF-06` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -221,6 +221,15 @@ median wording). `HANDOFF-05` and earlier remain historical.
 | PDF | Pages | Bytes | Text layer | SHA256 |
 |---|---:|---:|---:|---|
 {table}
+
+**Round 2 (2026-12-01, after Codex Pack-08).** The manuscripts were re-audited table by table
+and figure by figure against the result files. Every numeric cell of Tables 3.3, 4.1, 4.2, 4.3
+and 4.4 was recomputed and matched. The presentation fixes were: `json.loads` and the
+code-style variant names replaced by JSON-greedy / binary-greedy / binary-grid; Figure 2's
+x-axis and caption changed from "record size" to payload `r` with the 16-byte envelope charged
+in addition; Figure 4's "feasible side" wording changed to a nominal-load statement that
+acknowledges earlier p99 deadline misses; Table 4.2 gained its estimator sentence; and a
+humanizer pass removed parenthetical em dashes. No number, threshold or verdict changed.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -421,13 +430,13 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
-    (ROOT / "audit" / "handoff-task21.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print("wrote audit/handoff-task21.json")
+    (ROOT / "audit" / "handoff-task22.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task22.json")
     ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
     return 0 if ok else 1
 

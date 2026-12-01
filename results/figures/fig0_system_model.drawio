@@ -64,7 +64,7 @@
         <mxCell id="fld_a" value="fields: position · velocity · extent · class" style="text;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Times New Roman;fontSize=9.779;fontColor=#333333;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="64" y="84" width="158" height="13.125" as="geometry"/>
         </mxCell>
-        <mxCell id="fld_b" value="confidence · age · existence" style="text;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Times New Roman;fontSize=9.779;fontColor=#333333;align=left;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="fld_b" value="· confidence · age · existence" style="text;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Times New Roman;fontSize=9.779;fontColor=#333333;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="230" y="84" width="110" height="13.125" as="geometry"/>
         </mxCell>
         <mxCell id="gw" value="" style="rounded=0;whiteSpace=nowrap;html=1;strokeColor=#999999;strokeWidth=0.698519;fillColor=#FFFFFF;" vertex="1" parent="1">

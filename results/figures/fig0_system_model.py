@@ -214,7 +214,7 @@ def build():
     # the field list of a record: one row, two blocks
     f.text("fld_a", 64, 84, "fields: position · velocity · extent · class", 7,
            DARK, "left", width=158)
-    f.text("fld_b", 230, 84, "confidence · age · existence", 7, DARK,
+    f.text("fld_b", 230, 84, "· confidence · age · existence", 7, DARK,
            "left", width=110)
 
     # message flow into the gateway: camera -> link stage
