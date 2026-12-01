@@ -186,6 +186,17 @@ def write_docs() -> None:
     upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
     ahead = git("rev-list", "--count", "@{u}..HEAD")
     dirty = git("status", "--porcelain")
+    remote = git("rev-parse", "--short", "@{u}")
+    push_note = (
+        ""
+        if ahead == "0"
+        else (
+            f"**Push status at seal time:** the {ahead} commit(s) above are local only; "
+            f"`{upstream}` still points at `{remote}` because `git push` could not reach "
+            "`github.com:443` from the sealing host. Re-run `git push origin main` and the "
+            "public HEAD will match this package.\n"
+        )
+    )
 
     table = "\n".join(
         f"| `{n}` | {pg} | {sz} B | {tc} | `{h}` |" for n, pg, sz, tc, h in rows
@@ -208,7 +219,7 @@ def write_docs() -> None:
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-13-TCE-ICLT-2026-12-01`, which is **STALE** for three reasons. It was sealed
+{push_note}**Supersedes:** `HANDOFF-13-TCE-ICLT-2026-12-01`, which is **STALE** for three reasons. It was sealed
 before its own commit, so its README records HEAD `ac1d41c`, zero commits ahead and a dirty tree while the
 repository was at `38cecf3` with one commit ahead. Its REPRODUCE expects a 14-page two-column build,
 although the current build is 15 pages. And its §3.5 still carried the counterfactual production-stack
