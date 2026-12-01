@@ -358,8 +358,20 @@ limitations prose. It now reads "A production stack can move cost in either dire
 packaging defects were fixed as well: the previous package was sealed before its commit, so its README
 recorded the pre-commit HEAD with a dirty tree, and its REPRODUCE expected a 14-page two-column build
 while the build produces 15. This package is sealed after the commit and takes every page count from the
-PDFs themselves rather than from a constant. Page counts are 16 / 15 / 6. No number in any table,
+PDFs themselves rather than from a constant. Page counts were 16 / 15 / 6 at that point. No number in any table,
 threshold, verdict or figure constant changed; the 290 numeric assertions still pass.
+
+**Round 10 (2026-12-01, user question about claims that are already common knowledge).** The user asked
+which of the paper's contributions are standard practice presented as new, and whether removing them
+could shorten the paper. The audit found no claim of a known result as new: the classical status of the
+inequality is stated explicitly and the closest precedent [23] is cited. It did find the same concession
+written twice, in Related Work (244 words) and in Section 3.1 (194 words), citing the same four sources.
+The two were consolidated: Related Work keeps the full ancestry including [23] and [31], Section 3.1
+keeps one sentence carrying all four citations plus its result pointers, and the duplicated scope
+paragraph in Section 5 was compressed to its positive statement. Net change: 161 words removed. No
+number, table, figure, threshold, verdict or citation was added or removed: the citation-key count is 81
+before and after, and the numeric-token multiset is unchanged. Page counts are now **16 / 14 / 6**; the
+two-column build returns to 14 pages with no near-empty last page.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
