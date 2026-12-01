@@ -774,7 +774,10 @@ def compile_pdf(stem: str, tex_source: str) -> dict:
         "overfull_vbox": sum("Overfull \\vbox" in l for l in lines),
         "underfull": sum("Underfull \\hbox" in l for l in lines),
         "errors": sum(l.startswith("!") for l in lines),
-        "undefined": sum("undefined" in l.lower() for l in lines),
+        "undefined": sum(
+            ("undefined" in l.lower() and ("reference" in l.lower() or "citation" in l.lower()))
+            for l in lines
+        ),
         "rerun": sum("Rerun to get" in l for l in lines),
         "pdf": OUT / f"{stem}.pdf",
     }

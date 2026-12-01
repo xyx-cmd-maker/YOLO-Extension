@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-21-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-20-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-22-TCE-ICLT-2026-12-02"
+SUPERSEDES = "HANDOFF-21-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,19 +214,22 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-21 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-22 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-20-TCE-ICLT-2026-12-01`. That package had already removed the pointer text, but
-that pass left three machine-ish habits: long clause-stacked sentences, several paragraphs opening on "The", and
-one negative parallelism. Both conclusions now open on "This paper answers one question that has to be settled
-before target hardware is selected" instead of the earlier construction that named the paper as the actor that
-made a question answerable. Two of the longest sentences were split at a semicolon, one four-clause sentence in
-the conference paper became four short ones, "The resulting per-camera object count" became "Per-camera object
-counts", and the repeated "measured rather than assumed" was varied once. Page counts are unchanged at
-16 / 14 / 6 and no number, table, figure, threshold or reference changed. `HANDOFF-20` and earlier remain
+{push_note}**Supersedes:** `HANDOFF-21-TCE-ICLT-2026-12-01`. That package was sealed with a sentence in the
+conference paper's introduction that turned an architectural separation into a commercial claim — the gateway as
+the part of the architecture a programme can make cheap — which this study does not measure. The sentence is
+gone; the paragraph now says the gateway is a separate processing and link subsystem whose capacity can be
+evaluated independently of detector accuracy, and that the paper does not measure product cost or sourcing.
+Three further fixes are in this package: the conference paper no longer calls the three-way spread "attributable
+to two named factors" but states that it is not a factorial decomposition; the journal manuscript states the
+2 Hz-to-30 Hz assumption as an assumption about update rate instead of calling the annotation rate itself
+assumed; and the self-overlap ledger was regenerated after the text was final, with the provenance files no
+longer carrying the 0.0% figure that came from the proof-text extraction. Page counts are unchanged at
+16 / 14 / 6 and no number, table, figure, threshold or reference changed. `HANDOFF-21` and earlier remain
 historical.
 
 > ## Read this first: the commit does not contain the manuscripts
@@ -443,6 +446,23 @@ and one of the three occurrences of "measured rather than assumed" now reads "is
 The four em dashes in each manuscript are inside ISO reference titles and were left verbatim, because the
 humanizer's rule against em dashes cannot override the rule that citations are never altered.
 
+**Round 18 (2026-12-02, after the Codex Pack-16 review).** Codex returned CONDITIONALLY ACCEPTED with one P1 and
+three P2 findings, all text-only. The P1 was a sentence in the conference paper's introduction — "the gateway is
+the part of the architecture a programme can make cheap … only a link and a core". The paper measures no BOM,
+sourcing or procurement cost and the journal manuscript already disclaims exactly that claim, so the sentence was
+replaced with an architecture-only statement plus an explicit scope line. The three P2 findings: the conference
+paper called the three-implementation spread "therefore attributable to two named factors", which reads as a
+factorial decomposition it is not — it now says the pairwise contrasts are constructed around two named changes
+and are not a factorial decomposition, with the following sentence carrying the cost-versus-accuracy boundary;
+the journal manuscript said "the 2 Hz annotation rate is assumed, not measured, to stand for the frame rate",
+which misattributes the assumption to the annotation rate — it now says that treating the 2 Hz keyframe
+annotation as a 30 Hz per-frame count is an assumption about update rate; and the overlap provenance was stale —
+`results/selfoverlap_current.json` was regenerated after the final text edits, `RESULT-MANIFEST.md` now points at
+it instead of claiming a zero 8-gram overlap, and the submission checklist's 0.0% rows and its draft letter
+sentence were corrected to the measured 0.26% with no shared 20-gram. The build statistics also stopped counting
+the `T1/ptm/m/scit` font-substitution warning as a broken reference, which is why `undefined` now reads 0 for
+`main` and `main2col` instead of 1. Page counts are 16 / 14 / 6.
+
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
   submission cap).
@@ -642,7 +662,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-17 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-18 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
