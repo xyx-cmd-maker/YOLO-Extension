@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-17-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-16-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-18-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-17-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,17 +214,17 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-17 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-18 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-16-TCE-ICLT-2026-12-01`. That package carries the new AI-use declaration in
-both manuscripts and is correct about the repository state, but it was sealed before the same statement was
-propagated to the cover letter, to both submission checklists and to the decision log, and before the
-self-overlap audit was regenerated from the new text. Both manuscript sources and all three PDFs are
-byte-identical to `HANDOFF-16`; only the cover letter, the two checklists, the decision log and one results
-file changed. `HANDOFF-15`, `HANDOFF-14` and earlier remain historical.
+{push_note}**Supersedes:** `HANDOFF-17-TCE-ICLT-2026-12-01`. That package carries the whole disclosure round, but
+Section 4.1 of the conference paper still condensed the two workload caveats into a pointer to Section 6. This
+package restores the geometric-proxy caveat at the point where the distribution is reported, states the 2 Hz
+assumption there in one clause that keeps the pointer, and pays for the extra lines by removing a Section 4.2
+sentence that Section 6 already carries word for word. Page counts are unchanged at 16 / 14 / 6 and the two
+journal PDFs have identical text layers to the previous package. `HANDOFF-17` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -400,6 +400,15 @@ from the new text: its illustrative n-grams changed and the journal-to-prior ove
 to 52 shared grams (0.446% to 0.414% of the journal manuscript), at n = 12 from 14 to 15 (0.122% to 0.119%).
 No manuscript number, table, figure, threshold or page count changed, and the three PDFs are byte-identical
 to the previous package.
+
+**Round 14 (2026-12-01, the workload caveat moved back to the point of use).** Round 12 had condensed the two
+workload caveats at the end of Section 4.1 of the conference paper into a pointer to Section 6, which is what
+made room for the longer AI-use declaration. The authors asked for the caveats to stand where the numbers
+they bound are reported. The geometric-proxy caveat is now stated in full at that point, the 2 Hz assumption
+is stated in one clause that keeps the pointer to Section 6 for its consequences, and the duplicated
+restatement of the heuristic caveat in Section 4.2 was removed because Section 6 already carries it. The
+conference paper is still six pages; the journal manuscript is untouched and its two PDFs have identical
+text layers to the previous package.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -600,7 +609,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-13 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-14 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
