@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-08-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-07-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-09-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-08-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,16 +202,14 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-08 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-09 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-07-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the
-round-2 figure/table audit, the terminology cleanup, the humanizer pass and the round-3
-reproduction-token cleanup: it still carries
-`json.loads`, code-style variant names, the old Figure 2 payload/record caption and the old
-Figure 4 feasibility wording). `HANDOFF-06` and earlier remain historical.
+**Supersedes:** `HANDOFF-08-TCE-ICLT-2026-12-01`, which is **STALE**: it predates the round-4
+corrections to three claim-scope sentences (host scope on the capacity numbers, the cross-host
+ranking sentence, and the standard-deviation bound). `HANDOFF-07` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -241,6 +239,28 @@ what the numerical-equivalence argument actually turns on), the commit hash in t
 statement (the repository URL remains), and the undefined internal term "the manifest" (now "a
 released result file"). Neither manuscript contains a backtick code span. No number, threshold or
 verdict changed; the three PDFs remain 16 / 14 / 6 pages.
+
+**Round 4 (2026-12-01, after the Codex Pack-09 review).** Codex closed K1 and K2–K7, Round-2 and
+Round-3, and returned three P1 claim-scope findings. Each was re-derived from the raw result files
+before any edit, and all three were fixed in the text only:
+
+- **H1 host scope.** The `3.70%`, `0.31-0.77%` and `under 1%` receiver loads are AMD64 results, while
+  the development kit reports 1.1499% for JSON-greedy and 178.1% for W3, so every interpretive
+  statement of those numbers now names the reference AMD64 host (abstract, introduction, results
+  discussion, limitations, conclusion; and four corresponding sentences in the ICLT paper).
+- **H2 cross-host ranking.** The Limitations sentence asserting that all three hosts agree on the
+  ranking at every measured size was false: `results/rdk_s100p_microbench_v2.json` has binary-grid
+  cheaper than binary-greedy at n=8 (31.625 vs 37.075 us) and at n=32 (132.6 vs 145.8 us), the reverse
+  of AMD64 and of the cloud Arm64 host. The sentence now claims only what holds — JSON-greedy is the
+  most expensive on all three hosts at every size, and the order within the binary pair is
+  host-dependent at n=8 and n=32.
+- **H3 standard-deviation scope.** The 3.0% bound holds for the JSON-greedy baseline (2.96% at n=128,
+  2.85% at n=300); across the three implementations the largest median-over-sessions sd/median ratio at
+  n>=128 is 6.85% (binary-grid at n=128). Both numbers are now reported.
+
+No table number, threshold or verdict changed. `results/cv_truncation_audit.json` (189,817 B) is
+included, so the CV = 0.5 sensitivity interval quoted in Section 6 traces to a released file (Codex P2
+item 2). Page counts remain 16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -441,7 +461,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-and-round-3 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-and-round-3-and-round-4 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
