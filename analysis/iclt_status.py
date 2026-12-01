@@ -11,16 +11,16 @@ Four states, following the IEEE Reference Guide (V 3.28.2025):
     4. published  proceedings published         -> `in Proc. ..., pp. ..., doi: ...`
 
 `in Proc.` is NOT an acceptance form.  The published state requires real page
-numbers and a DOI; the script refuses it otherwise.  This is the No.18 fix:
-the old three-state script promoted an acceptance e-mail straight to a full
-proceedings entry.
+numbers; a DOI is included only when the publisher has assigned one, and the
+script never synthesizes a DOI.  This is the No.18 fix: the old three-state
+script promoted an acceptance e-mail straight to a full proceedings entry.
 
     python analysis/iclt_status.py --check
     python analysis/iclt_status.py --test
     python analysis/iclt_status.py prepared
     python analysis/iclt_status.py submitted
     python analysis/iclt_status.py accepted
-    python analysis/iclt_status.py published --pages 1-8 --doi 10.1109/ICLT.2026.1234567
+    python analysis/iclt_status.py published --pages 1-8 [--doi 10.1109/ICLT.2026.1234567]
 
 After changing the status, rebuild: build_conf -> build_latex -> build_2col.
 """
@@ -57,10 +57,14 @@ STATES = {
     },
     "published": {
         "text": f"has been published in the proceedings of {_CONF} (ICLT 2026) [28]",
-        # filled only when --pages and --doi are supplied
-        "ref_template": (
+        # pages are required; the DOI is appended only when assigned
+        "ref_template_doi": (
             "in Proc. 2026 IEEE Consumer Life Tech Conf. (ICLT), 2026, "
             "pp. {pages}, doi: {doi}."
+        ),
+        "ref_template_nodoi": (
+            "in Proc. 2026 IEEE Consumer Life Tech Conf. (ICLT), 2026, "
+            "pp. {pages}."
         ),
         "letter": f"has been **published in the proceedings of** {_CONF} (ICLT 2026)",
     },
@@ -73,7 +77,7 @@ TEXT_PAT = re.compile(
 REF_PAT = re.compile(
     r"(?:unpublished manuscript|submitted for publication|to be published), 2026\.|"
     r"in Proc\. 2026 IEEE Consumer Life Tech Conf\. \(ICLT\), 2026, "
-    r"pp\. \d+\s*[–-]\s*\d+, doi: 10\.1109/[^\s]+\."
+    r"pp\. \d+\s*[–-]\s*\d+(?:, doi: 10\.1109/[^\s]+)?\."
 )
 # Anchored to the sentence, not the status table: the table row for the same
 # state also contains "**submitted to**", so an unanchored pattern would match
@@ -118,12 +122,13 @@ def detect_letter(letter: str) -> str:
     return next((k for k, v in STATES.items() if s == _norm(v["letter"])), "unknown")
 
 
-def _validate_pages_doi(pages: str | None, doi: str | None) -> tuple[str, str]:
-    if not pages or not doi:
-        raise ValueError("state 'published' requires --pages and --doi (the proceedings entry cannot be invented)")
+def _validate_pages_doi(pages: str | None, doi: str | None) -> tuple[str, str | None]:
+    if not pages:
+        raise ValueError("state 'published' requires --pages (the proceedings entry cannot be invented)")
     if not re.fullmatch(r"\d+\s*[–-]\s*\d+", pages):
         raise ValueError(f"pages must be a range such as 1-8, got {pages!r}")
-    if not re.fullmatch(r"10\.1109/[^\s]+", doi):
+    doi = doi.strip() if doi else None
+    if doi is not None and not re.fullmatch(r"10\.1109/[^\s]+", doi):
         raise ValueError(f"doi must be an IEEE DOI such as 10.1109/ICLT.2026.1234567, got {doi!r}")
     return pages, doi
 
@@ -136,7 +141,10 @@ def apply_state(ms: str, letter: str, mode: str, pages: str | None = None,
     spec = STATES[mode]
     if mode == "published":
         pages, doi = _validate_pages_doi(pages, doi)
-        ref = spec["ref_template"].format(pages=pages, doi=doi)
+        if doi is None:
+            ref = spec["ref_template_nodoi"].format(pages=pages)
+        else:
+            ref = spec["ref_template_doi"].format(pages=pages, doi=doi)
     else:
         ref = spec["ref"]
 
@@ -174,7 +182,7 @@ def self_test() -> int:
     assert (detect_state(ms0), detect_ref(ms0), detect_letter(letter0)) == ("prepared", "prepared", "prepared")
     assert len(LETTER_PAT.findall(letter0)) == 1, "the status table must not match the letter pattern"
 
-    pages, doi = "1-8", "10.1109/ICLT.2026.1234567"
+    pages, doi = "1-8", "10.1109/TEST.2026.0000000"  # synthetic test fixture only
     ms, letter = ms0, letter0
     for state in ("prepared", "submitted", "accepted", "published", "prepared"):
         ms, letter, counts = apply_state(ms, letter, state, pages=pages, doi=doi)
@@ -182,13 +190,22 @@ def self_test() -> int:
         assert (len(TEXT_PAT.findall(ms)), len(REF_PAT.findall(ms)), len(LETTER_PAT.findall(letter))) == (1, 1, 1), state
         print(f"  {state:9s} ref={REF_PAT.search(ms).group(0)!r}  matches={counts}")
 
+    # Published without a DOI: pages are mandatory, the DOI is optional.
+    ms, letter, counts = apply_state(ms0, letter0, "published", pages="1-8", doi=None)
+    ref_nodoi = REF_PAT.search(ms).group(0)
+    assert ref_nodoi.endswith("pp. 1-8.") and "doi:" not in ref_nodoi, ref_nodoi
+    assert (detect_state(ms), detect_ref(ms), detect_letter(letter)) == ("published", "published", "published")
+    print(f"  published without DOI: ref={ref_nodoi!r}  matches={counts}")
+    ms, letter, counts = apply_state(ms, letter, "prepared")
+    assert (detect_state(ms), detect_ref(ms), detect_letter(letter)) == ("prepared", "prepared", "prepared")
+
     try:
         apply_state(ms0, letter0, "published")
     except ValueError as exc:
-        print(f"  published without pages/doi correctly refused: {exc}")
+        print(f"  published without pages correctly refused: {exc}")
     else:
-        raise AssertionError("published without pages/doi was accepted")
-    print("SELF-TEST PASS (forward and reverse, four states)")
+        raise AssertionError("published without pages was accepted")
+    print("SELF-TEST PASS (forward and reverse, four states, DOI optional)")
     return 0
 
 
@@ -198,8 +215,8 @@ def main(argv: list[str]) -> int:
                     help="target state: prepared | submitted | accepted | published")
     ap.add_argument("--check", action="store_true", help="report the current state (default)")
     ap.add_argument("--test", action="store_true", help="run the four-state self-test")
-    ap.add_argument("--pages", help="published state only: page range, e.g. 1-8")
-    ap.add_argument("--doi", help="published state only: IEEE DOI")
+    ap.add_argument("--pages", help="published state only: page range, e.g. 1-8 (required)")
+    ap.add_argument("--doi", help="published state only: publisher-assigned IEEE DOI (optional; omit if not assigned)")
     ap.add_argument("--dry-run", action="store_true", help="do not write; print the result")
     args = ap.parse_args(argv[1:])
 
