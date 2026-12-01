@@ -208,7 +208,8 @@ def write_docs() -> None:
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
 **Supersedes:** `HANDOFF-07-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the
-round-2 figure/table audit, the terminology cleanup and the humanizer pass: it still carries
+round-2 figure/table audit, the terminology cleanup, the humanizer pass and the round-3
+reproduction-token cleanup: it still carries
 `json.loads`, code-style variant names, the old Figure 2 payload/record caption and the old
 Figure 4 feasibility wording). `HANDOFF-06` and earlier remain historical.
 
@@ -230,6 +231,16 @@ x-axis and caption changed from "record size" to payload `r` with the 16-byte en
 in addition; Figure 4's "feasible side" wording changed to a nominal-load statement that
 acknowledges earlier p99 deadline misses; Table 4.2 gained its estimator sentence; and a
 humanizer pass removed parenthetical em dashes. No number, threshold or verdict changed.
+
+**Round 3 (2026-12-01, user review of code tokens in the body).** Four code spans remained, all of
+them reproduction minutiae rather than result-affecting conditions, and all four are gone. Removed:
+the kernel build string (`6.1.158-rt58-DR`; the kit is still described as running under PREEMPT_RT,
+which is the only part any claim depends on), the build command line (`-O2 -ffp-contract=off`,
+recast as "optimisation enabled and floating-point contraction disabled", because contraction is
+what the numerical-equivalence argument actually turns on), the commit hash in the data-and-code
+statement (the repository URL remains), and the undefined internal term "the manifest" (now "a
+released result file"). Neither manuscript contains a backtick code span. No number, threshold or
+verdict changed; the three PDFs remain 16 / 14 / 6 pages.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -430,7 +441,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-and-round-3 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
