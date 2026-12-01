@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-14-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-13-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-15-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-14-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,17 +214,17 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-14 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-15 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-13-TCE-ICLT-2026-12-01`, which is **STALE** for three reasons. It was sealed
-before its own commit, so its README records HEAD `ac1d41c`, zero commits ahead and a dirty tree while the
-repository was at `38cecf3` with one commit ahead. Its REPRODUCE expects a 14-page two-column build,
-although the current build is 15 pages. And its §3.3 still carried the counterfactual production-stack
-sentence that Round 9 rewrote.
-`HANDOFF-12` and earlier remain historical.
+{push_note}**Supersedes:** `HANDOFF-14-TCE-ICLT-2026-12-01`, which is **STALE for one reason only**: it was sealed
+while `git push` could not reach `github.com:443`, so its README states, truthfully for that moment, that
+`origin/main` still pointed at `ac1d41c` and that six commits were local only. That push has since
+succeeded, so this package is sealed with the public HEAD equal to the local HEAD and no push-status line.
+Every manuscript, PDF, figure and number is byte-identical to `HANDOFF-14`; that package remains the
+pre-push snapshot and keeps its audited bytes. `HANDOFF-13` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -372,6 +372,16 @@ paragraph in Section 5 was compressed to its positive statement. Net change: 161
 number, table, figure, threshold, verdict or citation was added or removed: the citation-key count is 81
 before and after, and the numeric-token multiset is unchanged. Page counts are now **16 / 14 / 6**; the
 two-column build returns to 14 pages with no near-empty last page.
+
+**Round 11 (2026-12-01, push completed and package resealed).** Codex's Pack-15 review returned
+CONDITIONALLY ACCEPTED: the three PDFs, both manuscripts, the cover letter and `HANDOFF-14` all READY, and
+the only findings were three stale metadata lines inside the DSH review report itself (one page count, one
+ahead count, one PDF byte hash). Those were corrected in the report without touching any artifact, because
+the artifacts were already consistent. Separately, `git push origin main` had been failing all session with
+connect timeouts and connection resets against `github.com:443`; once the network recovered it succeeded and
+moved `origin/main` from `ac1d41c` to `8490a11`. This package is sealed with zero commits ahead, so the
+push-status line is gone. No source, PDF, figure, number, threshold or page count changed relative to the
+previous package; page counts remain **16 / 14 / 6** and the 290 numeric assertions still pass.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -572,7 +582,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-10 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-11 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
