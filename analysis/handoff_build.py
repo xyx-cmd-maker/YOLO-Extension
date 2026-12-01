@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-13-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-12-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-14-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-13-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -180,6 +180,7 @@ def write_docs() -> None:
         p = PKG / "paper" / "latex" / name
         rows.append((name, pdf_pages(p), f"{p.stat().st_size:,}", text_chars(p, scratch), sha256(p)))
     shutil.rmtree(scratch, ignore_errors=True)
+    pg = {name: pages for name, pages, *_ in rows}
 
     head = git("rev-parse", "HEAD")
     upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
@@ -202,17 +203,17 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-13 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-14 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-12-TCE-ICLT-2026-12-01`, which is **STALE**: its manuscripts still carry
-six claim-scope defects that the Codex Pack-13 review raised and Round 8 fixed (record-length causality
-stated as inevitable, an ICLT threshold scope that omits the host, an unscoped codec factor, "within two
-percentage points" for 2.0139 pp, an unmeasured production fusion stack stated as fact), and its Figure 1
-field row omits the object identity field that the body text lists.
-`HANDOFF-11` and earlier remain historical.
+**Supersedes:** `HANDOFF-13-TCE-ICLT-2026-12-01`, which is **STALE** for three reasons. It was sealed
+before its own commit, so its README records HEAD `ac1d41c`, zero commits ahead and a dirty tree while the
+repository was at `38cecf3` with one commit ahead. Its REPRODUCE expects a 14-page two-column build,
+although the current build is 15 pages. And its §3.5 still carried the counterfactual production-stack
+sentence that Round 9 rewrote.
+`HANDOFF-12` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -310,7 +311,7 @@ then rewrote 28 sentences across the two manuscripts (abstract splits, cleft rem
 fragment fixed in each abstract, long sentences split). The numeric-token multiset is identical before
 and after (1,464 tokens in the journal manuscript, 587 in the conference manuscript), as are the
 citation keys and the dash counts. No table, figure, threshold, verdict or claim changed; page counts
-remain 16 / 14 / 6.
+were 16 / 14 / 6 at that point.
 
 **Round 8 (2026-12-01, after the Codex Pack-13 review).** Codex returned CONDITIONALLY ACCEPTED with six
 text-level findings and no new data requirement. Each was re-derived from the released result files
@@ -336,6 +337,18 @@ fields including the object identity, re-rendered through draw.io and re-passed 
 counts are now **16 / 15 / 6**: `main_conf.pdf` returned to six pages after a duplicated sentence was
 removed from Section V, and `main2col.pdf` grew by one page because the scope fixes add about fifty
 words. No number in any table, threshold, verdict or figure constant changed.
+
+**Round 9 (2026-12-01, after the Codex Pack-14 review).** Codex closed F1–F4, F6, P3-1, P3-2 and both
+cross-reference checks, and sustained one open item: the counterfactual production-stack sentence still
+read "would move in both directions … would be more expensive", which reads as a settled judgement in
+limitations prose. It now reads "A production stack can move cost in either direction: … can reduce cost
+… can add it. We do not quantify either direction." The TCE cover letter's "cloud Arm64 column" became
+"cloud Arm64 comparisons", because the journal adds per-host comparisons rather than a table column. Two
+packaging defects were fixed as well: the previous package was sealed before its commit, so its README
+recorded the pre-commit HEAD with a dirty tree, and its REPRODUCE expected a 14-page two-column build
+while the build produces 15. This package is sealed after the commit and takes every page count from the
+PDFs themselves rather than from a constant. Page counts are 16 / 15 / 6. No number in any table,
+threshold, verdict or figure constant changed; the 290 numeric assertions still pass.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -436,8 +449,8 @@ python analysis/build_2col.py         # TCE two column: main2col.pdf  -- must be
 ```
 
 `build_conf.py` overwrites `body2col.tex`; running it after `build_2col.py` leaves the two-column
-build inconsistent. Expected results: `main_conf.pdf` 6 pages, `main.pdf` 16 pages,
-`main2col.pdf` 14 pages.
+build inconsistent. Expected results, taken from the PDFs in this package: `main_conf.pdf`
+{pg['main_conf.pdf']} pages, `main.pdf` {pg['main.pdf']} pages, `main2col.pdf` {pg['main2col.pdf']} pages.
 
 ## 3. Gates
 
@@ -536,7 +549,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-9 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-10 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
