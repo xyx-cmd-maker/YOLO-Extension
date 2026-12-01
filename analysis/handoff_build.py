@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-20-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-19-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-21-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-20-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,18 +214,20 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-20 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-21 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-19-TCE-ICLT-2026-12-01`. That package is the one that rephrased the AI-use
-declaration, and it is otherwise correct, but several sentences in both manuscripts were pure pointer text:
-a section roadmap, a sentence announcing that Section 6 states a bound, a clause announcing that the paper
-states the conditions under which its numbers were obtained, and two clauses that ended sentences with "Section 6
-states what that assumption costs" and "Section 6 states what that brackets out". Those six places now carry
-content instead of an announcement that content exists elsewhere. Page counts are unchanged at 16 / 14 / 6 and
-no number, table, figure, threshold or reference changed. `HANDOFF-19` and earlier remain historical.
+{push_note}**Supersedes:** `HANDOFF-20-TCE-ICLT-2026-12-01`. That package had already removed the pointer text, but
+that pass left three machine-ish habits: long clause-stacked sentences, several paragraphs opening on "The", and
+one negative parallelism. Both conclusions now open on "This paper answers one question that has to be settled
+before target hardware is selected" instead of the earlier construction that named the paper as the actor that
+made a question answerable. Two of the longest sentences were split at a semicolon, one four-clause sentence in
+the conference paper became four short ones, "The resulting per-camera object count" became "Per-camera object
+counts", and the repeated "measured rather than assumed" was varied once. Page counts are unchanged at
+16 / 14 / 6 and no number, table, figure, threshold or reference changed. `HANDOFF-20` and earlier remain
+historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -430,6 +432,17 @@ where the caveats are stated instead of stating them; and the two clauses that e
 out". Each section now opens on content, and the caveats stand where the numbers they bound are reported. No
 number, table, figure, threshold or reference changed; page counts remain 16 / 14 / 6.
 
+**Round 17 (2026-12-01, humanizer pass on both manuscripts).** Editing followed the academic-humanizer catalog:
+no new claim, no softened number, no citation touched. What changed: both conclusions stop framing the paper as
+something that made a question answerable and say instead that it answers one question that has to be settled
+before target hardware is selected; the sixty-word sentence that described the link and the receiver in one
+breath is now two sentences; the sixty-six-word four-clause scope sentence in the conference paper is now four
+sentences; "The resulting per-camera object count" became "Per-camera object counts", which also removes one of
+the thirteen paragraphs that opened on "The"; the single negative parallelism in the conference paper is gone;
+and one of the three occurrences of "measured rather than assumed" now reads "is itself measurable, not assumed".
+The four em dashes in each manuscript are inside ISO reference titles and were left verbatim, because the
+humanizer's rule against em dashes cannot override the rule that citations are never altered.
+
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
   submission cap).
@@ -629,7 +642,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-16 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-17 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
