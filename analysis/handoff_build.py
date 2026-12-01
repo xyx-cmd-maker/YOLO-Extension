@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-10-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-09-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-11-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-10-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,15 +202,16 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-10 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-11 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-09-TCE-ICLT-2026-12-01`, which is **STALE**: it still carried one false claim — that
-W3 is feasible for all three implementations on both server-class hosts — which the published cloud Arm64
-data contradict (`results/soc_transfer.json::synthetic` gives 118.80 / 102.96 / 20.25% there). `HANDOFF-08`
-and earlier remain historical.
+**Supersedes:** `HANDOFF-10-TCE-ICLT-2026-12-01`, which is **STALE**: its TCE Section I described the ICLT
+version as not containing the third measurement host, the compiled counterpart or either sensitivity
+analysis, while `paper/CONFERENCE.md` states the three-host scope twice (L22, L62), the 14.6x C
+re-implementation (L62) and the 1.6% mean-versus-median check (L143). `HANDOFF-09` and earlier remain
+historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -277,6 +278,22 @@ H1, and left one P1 (H1-R) plus one P2 (P2-99). Both were text-only:
   which distinguishes it from the adjacent sd/p95 figures that come from the separate mean re-run.
 
 No table number, threshold or verdict changed. Page counts remain 16 / 14 / 6.
+
+**Round 6 (2026-12-01, after the Codex Pack-11 review).** Codex closed H1-R and P2-99 and raised one P1
+(X1), which was a cross-paper version drift rather than a numeric error. TCE Section I described the
+ICLT version as not containing "the third measurement host, the compiled counterpart of the cheapest
+arm, or either sensitivity analysis", and all three clauses were false against the current source:
+`paper/CONFERENCE.md` L22 and L62 state the three-host scope (two server-class hosts plus one
+application-core development kit), L62 states the C re-implementation at 14.6x for n = 16, and L143
+states the mean-versus-median check at most 1.6% for n >= 8. The absolute clause is replaced by an
+increment statement: the conference paper is described as reporting the same criterion, workload and
+implementations, naming the same three hosts, and stating the compiled and mean-versus-median checks in
+a sentence each; the journal paper as carrying the evidence behind them, namely the host-by-host
+comparisons for the cloud Arm64 host and the kit, the per-host split of the W3 verdict, the full
+compiled comparison with its bit-exactness check and the bracket it widens, the alternative link-model
+convention with the record-length crossover it moves, and the tail-percentile, object-count-variation
+and linear-tail sensitivity checks. No table number, threshold or verdict changed; page counts remain
+16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -477,7 +494,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-5 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-6 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
