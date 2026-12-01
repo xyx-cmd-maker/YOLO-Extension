@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-19-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-18-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-20-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-19-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,16 +214,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-19 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-20 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-18-TCE-ICLT-2026-12-01`. That package quotes the AI-use declaration in the same
-wording as the authors' earlier accepted paper, which raised the journal-to-prior n-gram overlap. This package
-carries the same declaration rephrased, keeping the same model, the same three uses and the same responsibility
-statement, so that no eight-word sequence is shared with the earlier paper. Page counts are unchanged at
-16 / 14 / 6 and no number, table, figure or threshold changed. `HANDOFF-18` and earlier remain historical.
+{push_note}**Supersedes:** `HANDOFF-19-TCE-ICLT-2026-12-01`. That package is the one that rephrased the AI-use
+declaration, and it is otherwise correct, but several sentences in both manuscripts were pure pointer text:
+a section roadmap, a sentence announcing that Section 6 states a bound, a clause announcing that the paper
+states the conditions under which its numbers were obtained, and two clauses that ended sentences with "Section 6
+states what that assumption costs" and "Section 6 states what that brackets out". Those six places now carry
+content instead of an announcement that content exists elsewhere. Page counts are unchanged at 16 / 14 / 6 and
+no number, table, figure, threshold or reference changed. `HANDOFF-19` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -417,6 +419,16 @@ It shares no eight-word sequence with the earlier accepted paper, where the prev
 thirty-four; the journal-to-prior overlap therefore falls from 52 to 33 shared eight-grams at n = 8 (0.414% to
 0.263% of the journal manuscript) and from 15 to 8 at n = 12. The three uses, the model and the responsibility
 statement are unchanged. Page counts remain 16 / 14 / 6.
+
+**Round 16 (2026-12-01, the self-referential pointers removed).** The authors read several sentences as pointer
+text that tells the reader only that information lives somewhere else, and asked for them to go. Six places were
+changed: the Section 4 roadmap sentence that listed what each subsection reports; the sentence at the end of
+Section 3.8 announcing that Section 6 states the bound; the clause in the conclusion announcing that the paper
+states the conditions under which its numbers were obtained; the caveat sentence in Section 3.5, which described
+where the caveats are stated instead of stating them; and the two clauses that ended a journal sentence with
+"Section 6 states what that assumption costs" and a conference sentence with "Section 6 states what that brackets
+out". Each section now opens on content, and the caveats stand where the numbers they bound are reported. No
+number, table, figure, threshold or reference changed; page counts remain 16 / 14 / 6.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -617,7 +629,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-15 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-16 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
