@@ -415,8 +415,8 @@ def main() -> int:
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
         cold2 = cold_start("zip-src")  # same tree; the zip is not extracted by this script
         res["cold_start"].append(cold2)
-    (ROOT / "audit" / "handoff-task17.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print("wrote audit/handoff-task17.json")
+    (ROOT / "audit" / "handoff-task18.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task18.json")
     ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
     return 0 if ok else 1
 
