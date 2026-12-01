@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-06-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-05-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-07-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-06-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,15 +202,15 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-06 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-07 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-05-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the No.20
-event-simulation semantics lock: mean assigned service time from the median curve, the
-right-endpoint hold at S(300), and the illustrative-only evidence level of the linear-tail
-scenario). `HANDOFF-04` and earlier remain historical.
+**Supersedes:** `HANDOFF-06-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the
+Codex Pack-08 K1–K7 corrections: the public commit pointer, the single mean/median estimator,
+the target-hardware wording, the Limitations disclosures, the AMD64 host labels, and the ICLT
+median wording). `HANDOFF-05` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -421,13 +421,13 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Task-20 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
-    (ROOT / "audit" / "handoff-task20.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print("wrote audit/handoff-task20.json")
+    (ROOT / "audit" / "handoff-task21.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task21.json")
     ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
     return 0 if ok else 1
 
