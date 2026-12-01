@@ -528,7 +528,7 @@ so; no number, threshold or verdict changed.
 ## 5. How to verify
 
 ```
-python analysis/check_manifest.py     # 139/139 files, 116/117 keys
+python analysis/check_manifest.py     # 140/140 files, 118 keys
 python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
 sha256sum -c MANIFEST.sha256          # every file in this package
 ```
@@ -574,7 +574,7 @@ python analysis/similarity_audit.py   # self-overlap + external corpus (cached; 
 python analysis/iclt_status.py --check
 ```
 
-Expected: manifest PASS (139/139 files, 116/117 keys, 0 semantic failures); citation gate 25/25 DOI
+Expected: manifest PASS (140/140 files, 117/118 keys, 0 semantic failures); citation gate 25/25 DOI
 and 3/3 arXiv; similarity audit positive control PASS.
 
 ## 4. Figures

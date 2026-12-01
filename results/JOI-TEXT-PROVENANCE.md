@@ -64,12 +64,17 @@ keeps `6.1` as one token; a tokeniser that splits it gives 33 / 12,502 rather th
 33 / 12,505 on that row, so the **shared count is unaffected** and only the
 denominator moves in the fourth significant figure.
 
-The 45 body-level matches are declaration boilerplate ("the output and take full
-responsibility for the") and the JoI numbers this paper is obliged to report
-("test-dev the worst-image change is 0.000 for both"). No 20-word sequence is
-shared. `selfoverlap_current.json` holds the current numbers; regenerate with
-`python audit/_overlap2.py` (shipped as `audit/overlap_ngram.py` in the handoff
-package).
+The **2026-12-01 snapshot** had 45 body-level matches and attributed them to declaration
+boilerplate. **That attribution is stale.** The current declaration shares **zero** 8-grams with the JoI
+text under either tokenisation, and the current body-level count is **27 / 11,533 = 0.234%**, made up of
+the author/affiliation/funding/disclosure strings and the places where this paper restates the JoI
+paper's own numbers ("test-dev the worst-image change is 0.000 for both"). No 20-word sequence is shared.
+`selfoverlap_current.json` holds the current numbers; regenerate with `python audit/_overlap2.py`
+(shipped as `audit/overlap_ngram.py` in the handoff package).
+
+`results/similarity_audit.json` is a **2026-11-30 historical artifact** — it reports `shared20 = 3`
+against an earlier state of the manuscript and is **not** current overlap evidence.
+`results/selfoverlap_current.json` supersedes it; the file is retained only for the audit trail.
 
 ## The accepted proof carries a placeholder DOI
 

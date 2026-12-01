@@ -1,5 +1,6 @@
 {
   "generated": "2026-11-30T22:46:14",
+  "historical_note": "SUPERSEDED by results/selfoverlap_current.json (2026-12-02). This file reports shared20 = 3 against an earlier state of the manuscript and is NOT current overlap evidence; it is retained only for the audit trail.",
   "method": "exact contiguous n-gram containment; normalisation identical to audit/_overlap2.py",
   "fix_vs_published": "MDPI line-number tokens stripped from results/joi_accepted_text.txt",
   "inputs": {
