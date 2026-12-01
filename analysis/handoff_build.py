@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-05-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-04-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-06-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-05-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,14 +202,15 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-05 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-06 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-04-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the No.19
-lognormal object-count / S(300) service-time clarification and the DOI-optional `published`
-state). `HANDOFF-03` and earlier remain historical.
+**Supersedes:** `HANDOFF-05-TCE-ICLT-2026-12-01`, which is **STALE** (it predates the No.20
+event-simulation semantics lock: mean assigned service time from the median curve, the
+right-endpoint hold at S(300), and the illustrative-only evidence level of the linear-tail
+scenario). `HANDOFF-04` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -261,13 +262,16 @@ deadline guarantee, and the package states that in Section I, Section V, Section
 abstract.
 
 The §3.6 synthetic object count is **unbounded above**: the 300-object boundary is the last
-measured service-curve knot, and `service_us(n)` holds the *service time* at S(300) for n > 300.
-No object-count cap is applied in the simulated workloads; the separate `truncation_sweep()` is
-the only experiment that passes `obj_cap`. The No.19 audit re-ran the 10-seed CV cells: the W3
-integer-sampler mean is 200.000 at every CV, and a hypothetical min(n, 300) would have reduced it
-to 187.674 at CV = 0.5. The W3 load decrease with CV is therefore a service-time-saturation
-effect, not an object-count truncation. The manuscript's §3.7 sentence was corrected to say so;
-no number, threshold or verdict changed.
+measured service-curve knot, and `service_us(n)` applies a **right-endpoint hold at S(300)** for
+n > 300. No object-count cap is applied in the simulated workloads; the separate
+`truncation_sweep()` is the only experiment that passes `obj_cap`. The No.19 audit re-ran the
+10-seed CV cells: the W3 integer-sampler mean is 200.000 at every CV, and a hypothetical
+min(n, 300) would have reduced it to 187.674 at CV = 0.5. The W3 load decrease with CV is
+therefore a right-endpoint-hold effect, not an object-count truncation. The No.20 lock also
+distinguishes the event simulation's *mean assigned service time from the median curve* from
+the empirical mean service demand E[S], which was not retained; the illustrative linear-tail
+scenario is not an empirical lower bound. The manuscript's §3.7 sentence was corrected to say
+so; no number, threshold or verdict changed.
 
 ## 4. What is not in this package
 
@@ -417,13 +421,13 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Task-19 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Task-20 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
         res["zip"] = {"path": str(z), "bytes": size, "sha256": h}
-    (ROOT / "audit" / "handoff-task19.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print("wrote audit/handoff-task19.json")
+    (ROOT / "audit" / "handoff-task20.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("wrote audit/handoff-task20.json")
     ok = all(g["returncode"] == 0 for run in res["cold_start"] for g in run["gates"].values())
     return 0 if ok else 1
 

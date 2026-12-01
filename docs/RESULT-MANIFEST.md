@@ -14,7 +14,10 @@ The final PDFs are `paper/latex/main.pdf` (16 pp., single-column proof) and
 near-neighbour additions took the two-column build from 13 to 14 pp.; the No.17
 claim-boundary and consumer-electronics patch kept it at 14 pp.; the No.19
 simulation-wording correction (service time, not object count, is held at
-S(300)) changed no number and kept both builds at 16 and 14 pp. The two page
+S(300)) changed no number and kept both builds at 16 and 14 pp.; the No.20
+simulation-semantics lock (mean assigned service time from the median curve;
+right-endpoint hold) changed no number and kept both builds at 16 and 14 pp.
+The two page
 columns below were parsed from the `\newlabel{fig:...}` lines in
 `paper/latex/main.aux` and `paper/latex/main2col.aux`, then re-extracted page by
 page with `pdftotext` on 2026-11-30. The LaTeX labels predate the renumbering and
