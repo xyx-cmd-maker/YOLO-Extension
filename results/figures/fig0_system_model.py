@@ -211,11 +211,14 @@ def build():
     f.text("rec_ell", 284, 38, "…", 8, DARK, "left", width=12)
     f.text("rec_n", 304, 40, "<i>n</i> records", 7, DARK, "left", width=38)
 
-    # the field list of a record: one row, two blocks
-    f.text("fld_a", 64, 84, "fields: position · velocity · extent · class", 7,
-           DARK, "left", width=158)
-    f.text("fld_b", 230, 84, "· confidence · age · existence", 7, DARK,
-           "left", width=110)
+    # the field list of a record: two hanging-indent rows, all eight fields
+    FLD_X, FLD_Y, FLD_H = 64.0, 79.5, 10.5
+    f.text("fld_a", FLD_X, FLD_Y,
+           "fields: identity · position · velocity · extent", 7, DARK, "left",
+           h=FLD_H)
+    f.text("fld_b", FLD_X + measure_html("fields: ", 7), FLD_Y + 11.0,
+           "class · confidence · age · existence status", 7, DARK, "left",
+           h=FLD_H)
 
     # message flow into the gateway: camera -> link stage
     f.line("a_in", [(26, 78), (26, 128)], arrow=True, arrow_size=3.2)

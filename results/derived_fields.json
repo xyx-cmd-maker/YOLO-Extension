@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "analysis/derive_fields.py",
-  "generated_at": "2026-11-29T21:32:31+08:00",
+  "generated_at": "2026-12-01T20:20:42+08:00",
   "purpose": "Materialise every derived quantity cited in docs/RESULT-MANIFEST.md so that the manifest row is a field reference, not prose arithmetic.",
   "constants": {
     "frame_rate_hz": 30.0,
@@ -132,9 +132,9 @@
           "passes": true
         },
         "8": {
-          "paper": 218.2,
+          "paper": 218.3,
           "computed": 218.26036012750927,
-          "abs_diff": 0.06036012750928421,
+          "abs_diff": 0.039639872490738526,
           "tolerance": 0.1,
           "passes": true
         },
@@ -154,7 +154,7 @@
         ],
         "all_equal": true
       },
-      "manifest_value": "5 cam 297.6; 6 cam 262.4; 8 cam 218.2; 12 cam 174.2 (baseline json_greedy, independent of record length)",
+      "manifest_value": "5 cam 297.6; 6 cam 262.4; 8 cam 218.3; 12 cam 174.2 (baseline json_greedy, independent of record length)",
       "note": "Raw fields are capacity_map.json workloads.*.receiver.{32,96,192}.saturation_n; the three record lengths carry identical values."
     },
     "by_variant_at_8cam": {

@@ -133,8 +133,9 @@ def parse_manuscript_table_4_4_link(text: str) -> dict[str, dict[str, float]]:
     if start is None:
         raise DeriveError("paper/MANUSCRIPT.md: '**Table 4.4:' heading not found")
     rows: dict[str, dict[str, float]] = {}
+    labels = {"Observed mean": "R-mean", "Observed p99": "R-p99", "Observed max": "R-max"}
     for line in lines[start : start + 25]:
-        match = re.match(r"\|\s*(R-mean|R-p99|R-max)\s*\(joint\)\s*\|", line)
+        match = re.match(r"\|\s*(Observed mean|Observed p99|Observed max)\s*\(joint\)\s*\|", line)
         if not match:
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -143,7 +144,7 @@ def parse_manuscript_table_4_4_link(text: str) -> dict[str, dict[str, float]]:
         values = {"32": _percent(cells[6]), "192": _percent(cells[7])}
         if values["32"] is None or values["192"] is None:
             raise DeriveError(f"paper Table 4.4 link cells unparsable: {line!r}")
-        rows[match.group(1)] = values  # type: ignore[assignment]
+        rows[labels[match.group(1)]] = values  # type: ignore[assignment]
     if set(rows) != {"R-mean", "R-p99", "R-max"}:
         raise DeriveError(f"paper Table 4.4: parsed rows {sorted(rows)}")
     return rows
@@ -151,8 +152,8 @@ def parse_manuscript_table_4_4_link(text: str) -> dict[str, dict[str, float]]:
 
 def parse_manuscript_crossover(text: str) -> dict[str, float]:
     match = re.search(
-        r"places it at ([0-9]+(?:\.[0-9]+)?)\s*B for the baseline and "
-        r"([0-9]+(?:\.[0-9]+)?)\s*B for\s+bin_greedy",
+        r"places (?:it|the crossover) at ([0-9]+(?:\.[0-9]+)?)\s*B for the baseline and "
+        r"([0-9]+(?:\.[0-9]+)?)\s*B for\s+binary-greedy",
         text,
         flags=re.S,
     )
@@ -320,9 +321,9 @@ def build() -> dict:
             },
             "record_length_invariance": invariance,
             "manifest_value": (
-                "5 cam 297.6; 6 cam 262.4; 8 cam 218.2; 12 cam 174.2 "
+                "5 cam {:.1f}; 6 cam {:.1f}; 8 cam {:.1f}; 12 cam {:.1f} "
                 "(baseline json_greedy, independent of record length)"
-            ),
+            ).format(*(paper_42[c]["json_greedy"] for c in (5, 6, 8, 12))),
             "note": (
                 "Raw fields are capacity_map.json workloads.*.receiver.{32,96,192}"
                 ".saturation_n; the three record lengths carry identical values."

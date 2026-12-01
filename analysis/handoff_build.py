@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-12-TCE-ICLT-2026-12-01"
-SUPERSEDES = "HANDOFF-11-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-13-TCE-ICLT-2026-12-01"
+SUPERSEDES = "HANDOFF-12-TCE-ICLT-2026-12-01"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -202,15 +202,17 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-12 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-13 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-**Supersedes:** `HANDOFF-11-TCE-ICLT-2026-12-01`, which is **STALE**: its TCE PDFs printed four
-"Section 4.x" references in a paper whose sections print as I-VII, and one "Table VII and 4.4" where
-the sentence meant Tables VII and VIII; its prose also predates the Round-7 humanizer pass.
-`HANDOFF-10` and earlier remain historical.
+**Supersedes:** `HANDOFF-12-TCE-ICLT-2026-12-01`, which is **STALE**: its manuscripts still carry
+six claim-scope defects that the Codex Pack-13 review raised and Round 8 fixed (record-length causality
+stated as inevitable, an ICLT threshold scope that omits the host, an unscoped codec factor, "within two
+percentage points" for 2.0139 pp, an unmeasured production fusion stack stated as fact), and its Figure 1
+field row omits the object identity field that the body text lists.
+`HANDOFF-11` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -309,6 +311,31 @@ fragment fixed in each abstract, long sentences split). The numeric-token multis
 and after (1,464 tokens in the journal manuscript, 587 in the conference manuscript), as are the
 citation keys and the dash counts. No table, figure, threshold, verdict or claim changed; page counts
 remain 16 / 14 / 6.
+
+**Round 8 (2026-12-01, after the Codex Pack-13 review).** Codex returned CONDITIONALLY ACCEPTED with six
+text-level findings and no new data requirement. Each was re-derived from the released result files
+before any sentence was touched: `results/microbench_v2.json` gives the codec ratios 2.662, 2.874 and
+2.576 at n = 8, 16 and 32, association ratios up to 1.244 over the same range, and 1.558 with a 1.979
+association inversion at n = 1; `results/soc_transfer.json` gives 86.1987 - 84.1848 = 2.0139 percentage
+points for the nominal-against-simulation comparison and a six-camera JSON threshold of 262.4 objects per
+camera on AMD64 against 171.7 on the development kit. The manuscript now says "at high density, record
+length changes which budget binds first" and adds that workload, implementation and host can still
+reverse or suppress the ordering, instead of "a team that fixes a verbose format early has chosen to be
+link-limited"; the ICLT threshold scope now reads "a camera count, an implementation and a host"; the
+codec factor is scoped to n = 8-32 with the n = 1 interpreter regime named; the simulation comparison
+reads "differ by 2.01 percentage points"; and the two production-fusion-stack statements are marked as
+expectations rather than measurements. The abstract now lists the host among the joint properties of
+nominal capacity. The TCE cover letter's stale extension list was rewritten: it no longer claims that the
+record-length and per-camera-cap sweeps are absent from the conference version, which they are not.
+Housekeeping: `results/derived_fields.json` was regenerated from the manuscript after two stale parsers
+in `analysis/derive_fields.py` were fixed (218.2 -> 218.3), and Figure 1's field row now prints all eight
+fields including the object identity, re-rendered through draw.io and re-passed by `fig0_check.py`
+(0 out-of-page, 0 collisions, 0 containment violations). Numeric tokens, citation keys and em dashes:
+1,464 -> 1,471 (all ten additions trace to the ratios above), 81 -> 81, 4 -> 4 in the journal manuscript;
+587 -> 587, 36 -> 36, 4 -> 4 in the conference manuscript. The 290 numeric assertions still pass. Page
+counts are now **16 / 15 / 6**: `main_conf.pdf` returned to six pages after a duplicated sentence was
+removed from Section V, and `main2col.pdf` grew by one page because the scope fixes add about fifty
+words. No number in any table, threshold, verdict or figure constant changed.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
@@ -509,7 +536,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-8 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-9 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
