@@ -573,12 +573,20 @@ build inconsistent. Expected results, taken from the PDFs in this package: `main
 ```
 python analysis/check_manifest.py     # every number in the manuscript -> results/*.json
 python analysis/citation_gate.py      # resolves every DOI (network) + every arXiv id
+python analysis/phrase_gate.py        # no unsupported commercial/cost claim; HARD=0
+python analysis/phrase_gate.py --selftest  # the gate still catches the Round-18 P1 sentence
 python analysis/similarity_audit.py   # self-overlap + external corpus (cached; network on first run)
 python analysis/iclt_status.py --check
 ```
 
 Expected: manifest PASS (140/140 files, 117/118 keys, 0 semantic failures); citation gate 25/25 DOI
-and 3/3 arXiv; similarity audit positive control PASS.
+and 3/3 arXiv; phrase gate PASS with HARD=0 and its self-test PASS; similarity audit positive control PASS.
+
+`phrase_gate.py` is a delivery gate, not a reproduction step: it scans `paper/MANUSCRIPT.md`,
+`paper/CONFERENCE.md` and `paper/COVER-LETTER-TCE.md` for commercial, cost, sourcing or procurement
+claims (exit 1 on an unqualified one) and for the self-referential pointer sentences removed in
+Round 17. Its `--selftest` asserts both directions: the sentence that Round 18 removed must still be
+caught, and our own scope statements must not be.
 
 ## 4. Figures
 
@@ -594,7 +602,11 @@ readability check recorded in the project's own audit trail.
 
 - `results/microbench_*.json` are measurements, not simulations: the package can rebuild the PDFs
   and re-verify every derived number, but it cannot re-measure the hosts.
-- `citation_gate.py` needs network access to `doi.org` and `export.arxiv.org`.
+- `citation_gate.py` needs network access to `doi.org` and `export.arxiv.org`. The second channel is
+  optional: `export.arxiv.org` answered 403 to this host on 2026-12-02, so the gate falls back to the
+  DataCite DOI that arXiv mints for every identifier (`https://api.datacite.org/dois/10.48550/arxiv.<id>`,
+  e.g. `10.48550/arxiv.1912.11234`). A reviewer with no arXiv access can therefore still verify the
+  three arXiv entries; only `api.datacite.org` is then required.
 - The ICLT paper's own 4-page final build does not exist yet; see README §4.
 """
     (PKG / "REPRODUCE.md").write_text(reproduce, encoding="utf-8")
