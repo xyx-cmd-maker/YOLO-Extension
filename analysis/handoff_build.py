@@ -44,6 +44,7 @@ ANALYSIS_FILES = [
     "build_latex.py", "build_2col.py", "build_conf.py", "check_manifest.py",
     "derive_fields.py", "figures.py", "figstyle.py", "fig6_binding_frontier.py",
     "crossref_verify.py", "ref_audit.py", "split_sections.py", "citation_gate.py",
+    "phrase_gate.py",
     "similarity_audit.py", "iclt_status.py",
     "microbench_receiver.py", "microbench_receiver_v2.py", "microbench_receiver_c.py",
     "cbench_receiver.c", "arm_vs_amd64.py", "capacity_map.py", "gateway_sim.py",
@@ -530,6 +531,8 @@ so; no number, threshold or verdict changed.
 ```
 python analysis/check_manifest.py     # 140/140 files, 117/118 keys
 python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
+python analysis/phrase_gate.py        # PASS: no unsupported commercial/cost claim
+python analysis/phrase_gate.py --selftest  # PASS: the gate still catches the Round-18 P1
 sha256sum -c MANIFEST.sha256          # every file in this package
 ```
 
