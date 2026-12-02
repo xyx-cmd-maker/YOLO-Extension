@@ -157,19 +157,19 @@
    "ref": 3,
    "arxiv": "1912.11234",
    "resolves": true,
-   "title": "Computation Reallocation for Object Detection"
+   "title": "Computation Reallocation for Object Detection  [via DataCite 10.48550/arxiv.1912.11234; arXiv API: HTTPError: HTTP Error 403: Forbidden]"
   },
   {
    "ref": 4,
    "arxiv": "2012.04265",
    "resolves": true,
-   "title": "Learning to Generate Content-Aware Dynamic Detectors"
+   "title": "Learning to Generate Content-Aware Dynamic Detectors  [via DataCite 10.48550/arxiv.2012.04265; arXiv API: HTTPError: HTTP Error 403: Forbidden]"
   },
   {
    "ref": 9,
    "arxiv": "2609.35910",
    "resolves": true,
-   "title": "The Decision Value of Perception Compute"
+   "title": "The Decision Value of Perception Compute  [via DataCite 10.48550/arxiv.2609.35910; arXiv API: HTTPError: HTTP Error 403: Forbidden]"
   }
  ],
  "no_doi": [

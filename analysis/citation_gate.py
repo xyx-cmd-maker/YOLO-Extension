@@ -77,17 +77,37 @@ def resolve(doi: str) -> tuple[str, str]:
 
 def resolve_arxiv(aid: str) -> tuple[bool, str]:
     """arXiv entries carry an identifier, not a DOI. Ask the arXiv API and return
-    the paper's own title so the caller can eyeball it against the entry."""
+    the paper's own title so the caller can eyeball it against the entry.
+
+    export.arxiv.org answers 403 to some networks (observed 2026-12-02 on this
+    host, for http and https alike, with and without a User-Agent).  Every arXiv
+    identifier also has a DataCite DOI of the form 10.48550/arxiv.<id>, so that
+    is used as a second channel rather than reporting a transport failure as an
+    unresolved citation.  A reviewer with no arXiv access can therefore still
+    verify these three entries.
+    """
     url = "http://export.arxiv.org/api/query?id_list=" + aid
+    api_note = ""
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
             text = r.read().decode("utf-8", "replace")
+        m = re.search(r"<entry>.*?<title>(.*?)</title>", text, re.DOTALL)
+        if m:
+            return True, re.sub(r"\s+", " ", m.group(1)).strip() + "  [via arXiv API]"
+        api_note = "no <entry> in the arXiv response"
+    except Exception as exc:  # noqa: BLE001 - classify, do not crash
+        api_note = f"{type(exc).__name__}: {exc}"
+
+    doi = "10.48550/arxiv." + aid
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request("https://api.datacite.org/dois/" + doi, headers=UA), timeout=30
+        ) as r:
+            meta = json.load(r)
+        title = meta["data"]["attributes"]["titles"][0]["title"]
+        return True, f"{title}  [via DataCite {doi}; arXiv API: {api_note}]"
     except Exception as exc:  # noqa: BLE001
-        return False, f"{type(exc).__name__}: {exc}"
-    m = re.search(r"<entry>.*?<title>(.*?)</title>", text, re.DOTALL)
-    if not m:
-        return False, "no <entry> in the arXiv response"
-    return True, re.sub(r"\s+", " ", m.group(1)).strip()
+        return False, f"arXiv API: {api_note} | DataCite {doi}: {type(exc).__name__}: {exc}"
 
 
 def main() -> int:
@@ -138,7 +158,7 @@ def main() -> int:
         for n, e in no_doi:
             print(f"   [{n}] {e}")
         if bad:
-            print("\nUNRESOLVED (the DOI does not exist)")
+            print("\nUNRESOLVED (lookup failed: neither the DOI nor the arXiv id resolved)")
             for n, doi, why in bad:
                 print(f"   [{n}] {doi}  <- {why}")
         if net:
