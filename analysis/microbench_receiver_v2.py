@@ -254,9 +254,12 @@ def pin_and_boost(cpu: int = 2):
 
 
 def main() -> None:
+    global OBJECT_SIZES
     reps, sessions, cool = 800, 3, 3.0
     out_path, pin = None, True
     a = sys.argv
+    if "--sizes" in a:
+        OBJECT_SIZES = tuple(int(x) for x in a[a.index("--sizes") + 1].split(","))
     if "--reps" in a:
         reps = int(a[a.index("--reps") + 1])
     if "--sessions" in a:
