@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-27-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-26-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-28-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-27-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -221,25 +221,21 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-27 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-28 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package closed the Pack-22 integrity findings, removed the
-defensive register from all three submitted files and compressed the abstract to 250 words. This one
-is the figure audit. Every caption in the three PDFs was checked against the drawing code and against
-the result files: six captions and two prose sentences were trimmed of duplicated explanation (about
-127 words; page counts unchanged at 20 / 18 / 6), four caption defects were repaired, and one caption
-claim that the data cannot support was removed. One numeric inconsistency was also repaired: the host
-margin in Section IV-E was still computed by charging an empty camera the first measurement knot
-`S(1)` instead of the measured empty-message cost `S(0)` — the exact defect Codex reported as C-01 on
-2026-11-29, which `joint_per_variant.py` had already been fixed for but `regime_boundary.py` had not.
-Recomputed on the measured `S(0)`, the values are 130 / 310-318 / 18-318x in place of 123 / 296-301 /
-18-301x, which is what the ICLT manuscript ("129.6 to 318.4 times the load") and
-`derived_fields.margin_at_mean` already said. The per-figure ledger, including what was deliberately
-left alone, is `paper/FIGURE-CLAIM-AUDIT.md`. `HANDOFF-26` and earlier remain historical and are not
-baselines.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the figure audit, the host-margin route fix
+and 127 words of caption de-duplication. This one finishes the submission hygiene. Every one of the
+31 references was re-verified against a primary source: the 25 DOI entries by title and year against
+Crossref, the three arXiv identifiers by title against the arXiv API, and both ISO standards against
+their catalogue records. Four page ranges that used a hyphen instead of an en dash were corrected,
+both ISO entries gained their issuing body and date, and [3] gained the ICLR venue its arXiv record
+lists. All 36 em dashes in the prose were then recast as commas, colons, parentheses or sentence
+breaks; the only em dashes left in the manuscript are inside the two ISO titles, which are quoted
+verbatim. The abstract reads 248 words, still under the IEEE ceiling of 250. `HANDOFF-27` and earlier
+remain historical and are not baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -682,6 +678,21 @@ returns 129.6 / 318.4 / 309.5, and the manuscript, the cover letter and the mani
 synchronised. Two artifacts record the work: `paper/FIGURE-CLAIM-AUDIT.md` (the per-figure ledger, the
 six edits, and the four items checked and deliberately left alone) and the `_figaudit/` scratch
 scripts (`locate.py`, `check_R.py`, `w4check2.py`, `trunc.py`), which are not part of the package.
+
+**Round 32 (2026-12-03, references verified and the em dashes removed).** Every reference was checked
+against a primary source rather than against our own memory. The 25 DOI entries match Crossref by
+title and year (`results/crossref_check.json`, 0 failures; the only two flagged rows were parsing
+artifacts, an ISCAS-2000 record with no year field and a `vol. 2050` read as a year). The three arXiv
+identifiers match the arXiv API by title: 1912.11234 is *Computation Reallocation for Object Detection*
+and its record carries `ICLR2020`, 2012.04265 is *Learning to Generate Content-Aware Dynamic
+Detectors*, 2609.35910 is *The Decision Value of Perception Compute*. Both ISO entries are real: the
+ISO 23150-2:2026 title is verbatim in the catalogue record and part 1 exists as the standard part 2
+builds on. All 31 are cited at least once, the numbering is contiguous, and no citation is undefined.
+Four page ranges used a hyphen where IEEE style wants an en dash; both ISO entries lacked their
+issuing body; [3] lacked its ICLR venue. All three are corrected. Then all 36 em dashes in the prose
+were recast as commas, colons, parentheses or a sentence break; the four em dashes that remain are
+inside the two ISO titles, which are quoted verbatim. The abstract falls from 250 to 248 words because
+two em dashes had been counted as tokens. Page counts stay at 20 / 18 / 6 and no figure moved.
 
 ## 4. What is not in this package
 
