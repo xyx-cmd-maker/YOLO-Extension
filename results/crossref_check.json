@@ -173,5 +173,170 @@
   "issue": null,
   "page": "46-51",
   "year": 2026
+ },
+ "10.3390/jimaging12120607": {
+  "title": "Fixed-Budget Reallocation in YOLO Detection: An Oracle Diagnostic of Worst-Image Recall",
+  "authors": [
+   "Yuxuan Xia",
+   "Ziming Zeng"
+  ],
+  "venue": "Journal of Imaging",
+  "volume": "12",
+  "issue": "12",
+  "page": "607",
+  "year": 2026
+ },
+ "10.1145/321738.321743": {
+  "title": "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment",
+  "authors": [
+   "C. L. Liu",
+   "James W. Layland"
+  ],
+  "venue": "Journal of the ACM",
+  "volume": "20",
+  "issue": "1",
+  "page": "46-61",
+  "year": 1973
+ },
+ "10.1109/ISCAS.2000.858698": {
+  "title": "Real-time calculus for scheduling hard real-time systems",
+  "authors": [
+   "L. Thiele",
+   "S. Chakraborty",
+   "M. Naedele"
+  ],
+  "venue": "2000 IEEE International Symposium on Circuits and Systems. Emerging Technologies for the 21st Century. Proceedings (IEEE Cat No.00CH36353)",
+  "volume": "4",
+  "issue": null,
+  "page": "101-104",
+  "year": null
+ },
+ "10.1145/1498765.1498785": {
+  "title": "Roofline",
+  "authors": [
+   "Samuel Williams",
+   "Andrew Waterman",
+   "David Patterson"
+  ],
+  "venue": "Communications of the ACM",
+  "volume": "52",
+  "issue": "4",
+  "page": "65-76",
+  "year": 2009
+ },
+ "10.1145/356733.356735": {
+  "title": "The Operational Analysis of Queueing Network Models",
+  "authors": [
+   "Peter J. Denning",
+   "Jeffrey P. Buzen"
+  ],
+  "venue": "ACM Computing Surveys",
+  "volume": "10",
+  "issue": "3",
+  "page": "225-261",
+  "year": 1978
+ },
+ "10.1109/ICECCME57830.2023.10253001": {
+  "title": "Arrival and Service Curve Measurement-Based Estimation Methods to Analyze and Design Soft Real-Time Streaming Systems with Network Calculus",
+  "authors": [
+   "Christoph Funda",
+   "Pablo Marín García",
+   "Reinhard German",
+   "Kai-Steffen Hielscher"
+  ],
+  "venue": "2023 3rd International Conference on Electrical, Computer, Communications and Mechatronics Engineering (ICECCME)",
+  "volume": null,
+  "issue": null,
+  "page": "1-8",
+  "year": 2023
+ },
+ "10.3233/JHS-1992-1201": {
+  "title": "Service Burstiness and Dynamic Burstiness Measures: A Framework",
+  "authors": [
+   "Rene L. Cruz"
+  ],
+  "venue": "Journal of High Speed Networks",
+  "volume": "1",
+  "issue": "2",
+  "page": "105-127",
+  "year": 1992
+ },
+ "10.1007/3-540-45318-0": {
+  "title": "Network Calculus",
+  "authors": [],
+  "venue": "Lecture Notes in Computer Science",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "year": 2001
+ },
+ "10.1109/IVS.2019.8813806": {
+  "title": "Analysis of Message Generation Rules for Collective Perception in Connected and Automated Driving",
+  "authors": [
+   "Gokulnath Thandavarayan",
+   "Miguel Sepulcre",
+   "Javier Gozalvez"
+  ],
+  "venue": "2019 IEEE Intelligent Vehicles Symposium (IV)",
+  "volume": null,
+  "issue": null,
+  "page": "134-139",
+  "year": 2019
+ },
+ "10.1109/ITSC.2019.8917214": {
+  "title": "Analytical Performance Evaluation of the Collective Perception Service in C-V2X Mode 4 Networks",
+  "authors": [
+   "Florian Alexander Schiegg",
+   "Nadia Brahmi",
+   "Ignacio Llatser"
+  ],
+  "venue": "2019 IEEE Intelligent Transportation Systems Conference (ITSC)",
+  "volume": null,
+  "issue": null,
+  "page": "181-188",
+  "year": 2019
+ },
+ "10.1109/VNC61989.2024.10575960": {
+  "title": "Characterization of In-Vehicle Network Sensor Data Traffic in Autonomous Vehicles",
+  "authors": [
+   "L. Lusvarghi",
+   "B. Coll-Perales",
+   "J. Gozalvez",
+   "K. Aghababaiyan",
+   "M. Almela",
+   "M. Sepulcre"
+  ],
+  "venue": "2024 IEEE Vehicular Networking Conference (VNC)",
+  "volume": null,
+  "issue": null,
+  "page": "211-214",
+  "year": 2024
+ },
+ "10.1002/aisy.202501102": {
+  "title": "Lidar‐Based Object Tracking of Traffic Participants with Sensor Nodes in Existing Urban Infrastructure",
+  "authors": [
+   "Simon Schäfer",
+   "Bassam Alrifaee",
+   "Ehsan Hashemi"
+  ],
+  "venue": "Advanced Intelligent Systems",
+  "volume": "8",
+  "issue": "8",
+  "page": null,
+  "year": 2026
+ },
+ "10.1145/3629526.3645031": {
+  "title": "TBASCEM - Tight Bounds with Arrival and Service Curve Estimation by Measurements",
+  "authors": [
+   "Christoph Funda",
+   "Thomas Herpel",
+   "Reinhard German",
+   "Kai-Steffen Jens Hielscher"
+  ],
+  "venue": "Proceedings of the 15th ACM/SPEC International Conference on Performance Engineering",
+  "volume": null,
+  "issue": null,
+  "page": "224-235",
+  "year": 2024
  }
 }

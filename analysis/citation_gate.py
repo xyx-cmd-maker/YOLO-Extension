@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 """citation_gate.py - resolve every DOI cited in paper/MANUSCRIPT.md.
 
-Why this exists: reference [18] carried a DOI that had been extrapolated from the
-journal's numbering scheme rather than read off the accepted proof
-(`10.3390/jimaging12120607`). It is not registered: the DOI handle API returns
-``responseCode 100`` and Crossref returns 404. The manuscript's own
-``results/crossref_check.json`` never contained it, so nothing failed. This gate
-makes "every cited DOI resolves" a checked property instead of an assumption.
+Why this exists: reference [18] once carried a DOI that had been extrapolated from
+the journal's numbering scheme rather than read off the accepted proof
+(``10.3390/jimaging12120607``). On 2026-11-29 that identifier was not registered -
+the handle API answered ``responseCode 100`` and Crossref answered 404 - so the
+entry was temporarily recast as "in press" plus a Preprints.org DOI. MDPI deposited
+the record on 2026-12-02, the identifier now resolves in both registries, and the
+entry cites the published article again. The gate exists because the manuscript's
+own ``results/crossref_check.json`` never contained the identifier, so nothing
+failed while it was wrong: "every cited DOI resolves" is now a checked property
+instead of an assumption.
 
     python analysis/citation_gate.py            # human-readable report
     python analysis/citation_gate.py --json     # machine-readable

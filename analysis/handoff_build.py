@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-22-TCE-ICLT-2026-12-02"
-SUPERSEDES = "HANDOFF-21-TCE-ICLT-2026-12-01"
+PKG = ROOT / "codex" / "HANDOFF-23-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-22-TCE-ICLT-2026-12-02"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -215,23 +215,20 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-22 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-23 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-21-TCE-ICLT-2026-12-01`. That package was sealed with a sentence in the
-conference paper's introduction that turned an architectural separation into a commercial claim — the gateway as
-the part of the architecture a programme can make cheap — which this study does not measure. The sentence is
-gone; the paragraph now says the gateway is a separate processing and link subsystem whose capacity can be
-evaluated independently of detector accuracy, and that the paper does not measure product cost or sourcing.
-Three further fixes are in this package: the conference paper no longer calls the three-way spread "attributable
-to two named factors" but states that it is not a factorial decomposition; the journal manuscript states the
-2 Hz-to-30 Hz assumption as an assumption about update rate instead of calling the annotation rate itself
-assumed; and the self-overlap ledger was regenerated after the text was final, with the provenance files no
-longer carrying the 0.0% figure that came from the proof-text extraction. Page counts are unchanged at
-16 / 14 / 6 and no number, table, figure, threshold or reference changed. `HANDOFF-21` and earlier remain
-historical.
+{push_note}**Supersedes:** `HANDOFF-22-TCE-ICLT-2026-12-02`. That package was sealed while reference [18] still
+read "J. Imaging, 2026, in press" with a Preprints.org DOI, because the article's own identifier
+(`10.3390/jimaging12120607`) did not resolve on 2026-11-29. MDPI deposited the record on 2026-12-02 and the DOI
+now resolves in the handle system and at Crossref, so [18] cites the published article again — volume 12,
+issue 12, article 607 — with its registered identifier. Nothing else changed: no number, table, figure,
+threshold, claim or other reference moved, and page counts are unchanged at 16 / 14 / 6. Two analysis scripts
+and one provenance file had recorded "this DOI is not registered" as a standing fact; that statement became
+false the day the deposit landed, so all three were corrected in the same commit. `HANDOFF-22` and earlier
+remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -464,6 +461,27 @@ sentence were corrected to the measured 0.26% with no shared 20-gram. The build 
 the `T1/ptm/m/scit` font-substitution warning as a broken reference, which is why `undefined` now reads 0 for
 `main` and `main2col` instead of 1. Page counts are 16 / 14 / 6.
 
+**Rounds 19 to 21 (2026-12-02) are sealed into `HANDOFF-22` but not listed here.** Round 19 added the
+commercial/cost phrase gate (`analysis/phrase_gate.py`, with `--selftest`) and a desk-reject health check in
+`paper/SUBMIT-CHECKLIST.md`; Round 20 registered both gate commands in `REPRODUCE.md` and sent
+`citation_gate.py` to DataCite when `export.arxiv.org` refuses the host; Round 21 was Codex's Pack-20 review,
+which returned ACCEPTED / READY with no text change. None of the three touched manuscript text — which is why
+this list skips from 18 to 22, and why the two ledgers must be read together rather than separately.
+
+**Round 22 (2026-12-03, the JoI identifier restored).** The authors supplied the publisher's article page:
+*J. Imaging* **2026**, 12(12), 607, `https://doi.org/10.3390/jimaging12120607`, 28 November 2026. That
+identifier had been extrapolated in November and refused to resolve, which is why [18] had been recast as
+"in press" plus a Preprints.org DOI. It resolves now: the handle record answers `responseCode 1` and points at
+`https://www.mdpi.com/2313-433X/12/12/607`, and Crossref holds the work with the same title, both authors,
+*Journal of Imaging*, volume 12, issue 12, page 607, issued 2026-11-28, `content-version: vor`, CC BY 4.0,
+22 pages. [18] in both manuscripts now cites the published article; the cover letter says "now published" and
+cites the same locator, keeping one clause that names the Preprints.org posting as an earlier version of that
+paper — a disclosure, not a citation. Because "the DOI is not registered" had been written into
+`analysis/citation_gate.py`, `analysis/crossref_verify.py`, `analysis/fix_p004_m06.py` and
+`results/JOI-TEXT-PROVENANCE.md`, all four were corrected in the same commit.
+`results/crossref_check.json` now holds all 25 cited DOIs, up from 12 stored records before this run. Page
+counts are 16 / 14 / 6.
+
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
   submission cap).
@@ -677,7 +695,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-18 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-22 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")

@@ -31,10 +31,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "paper" / "MANUSCRIPT.md"
 OUT = ROOT / "results" / "crossref_check.json"
 
-# DOIs that intentionally have no Crossref record.  The group's own accepted JoI
-# article is verified from the publisher PDF: as of 2026-11-29 Crossref still
-# returns HTTP 404 for it, so a missing record here is expected, not a defect.
-KNOWN_UNINDEXED = {"10.3390/jimaging12120607"}
+# DOIs that intentionally have no Crossref record.  Empty as of 2026-12-03: the
+# last hold-out, the group's own JoI article (10.3390/jimaging12120607), was
+# deposited by MDPI on 2026-12-02 and now resolves, so it is fetched like any other
+# entry.  The mechanism is kept so that a genuinely unindexed DOI stays an
+# explicit, printed exception instead of a silent skip.
+KNOWN_UNINDEXED: set[str] = set()
 
 DOI_RE = re.compile(r"10\.\d{4,}/[^\s)\],;\"']+")
 AGENT = "yolo26-extension-refcheck/1.0 (mailto:noreply@example.org)"

@@ -4,6 +4,10 @@ P0-04：`10.3390/jimaging12120607` 无法解析（doi.org 404、Crossref 该刊�
        按 Codex 的验收二选一路径，删除 DOI、保留卷期+文章号+出版方 URL，并把
        "every journal and conference entry resolved against Crossref" 改成如实口径。
 M-06：把 "one host" 等旧 scope 表述改成两主机口径。
+
+SUPERSEDED 2026-12-03：P0-04 的那一半已经作废。MDPI 于 2026-12-02 存入 Crossref，
+`10.3390/jimaging12120607` 现在可解析，参考文献 [18] 已改回正式出版条目（含卷期、
+文章号与 DOI）。**不要再跑本脚本的 P0-04 替换**，否则会把"不可解析标识符"的写法装回去。
 """
 
 from __future__ import annotations

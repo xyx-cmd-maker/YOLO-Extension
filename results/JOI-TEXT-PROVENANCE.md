@@ -76,7 +76,7 @@ paper's own numbers ("test-dev the worst-image change is 0.000 for both"). No 20
 against an earlier state of the manuscript and is **not** current overlap evidence.
 `results/selfoverlap_current.json` supersedes it; the file is retained only for the audit trail.
 
-## The accepted proof carries a placeholder DOI
+## The accepted proof carried a placeholder DOI (resolved 2026-12-02)
 
 Every page footer of `source/current-paper.pdf` reads:
 
@@ -84,28 +84,40 @@ Every page footer of `source/current-paper.pdf` reads:
 https://doi.org/10.3390/jimaging1010000
 ```
 
-`jimaging1010000` is a template placeholder, not a registered identifier: the DOI
-handle API answers `responseCode 100` (handle not found), and Crossref has no
-record of the article under either that pattern or the previously cited
-`10.3390/jimaging12120607`. A Crossref bibliographic search on the paper's title
-returns only the Preprints.org record. **No real DOI for this paper was known on
-2026-11-30**, and its volume / issue / article number could not be observed
-anywhere in the proof.
+`jimaging1010000` is a template placeholder, not a registered identifier. On
+2026-11-30 the article's real DOI was not knowable from the proof: the handle API
+answered `responseCode 100` for `10.3390/jimaging12120607`, Crossref returned 404,
+and a bibliographic search on the title returned only the Preprints.org record.
+Reference [18] was therefore recast as "in press" with no volume, issue, article
+number or DOI, carrying the Preprints.org identifier alongside it.
 
-Reference [18] was therefore rewritten to cite the journal version as "in press"
-with no volume, issue, article number or DOI, and to carry the Preprints.org
-record — the only resolvable public identifier for this work today — alongside it:
+**That was a holding position. It closed on 2026-12-02**, when MDPI deposited the
+record (Crossref `created` 2026-12-02T16:02Z, handle timestamp 16:24Z). The entry
+now cites the published article:
 
 ```
 [18] Y. Xia and Z. Zeng, "Fixed-Budget Reallocation in YOLO Detection: An Oracle
-Diagnostic of Worst-Image Recall," J. Imaging, 2026, in press. Preprint:
-"Fixed-Budget Reallocation Changes the Worst-Performing Image in YOLO Detection:
-Evidence from Six Validation Runs," Preprints.org, 2026,
-doi: 10.20944/preprints202611.1810.v1.
+Diagnostic of Worst-Image Recall," J. Imaging, vol. 12, no. 12, Art. no. 607, 2026,
+doi: 10.3390/jimaging12120607.
 ```
 
-When MDPI assigns and registers the final DOI, restore the published form and
-retire this note. `analysis/citation_gate.py` checks every cited DOI and arXiv
-identifier in the manuscript and is the tool that caught the original defect: the
-old DOI appeared in no DOI registry, and `results/crossref_check.json` never
-contained it, so nothing had ever failed.
+Checked against `api.crossref.org/works/10.3390/jimaging12120607` on 2026-12-03:
+title and both authors match, container *Journal of Imaging*, volume 12, issue 12,
+page 607, issued 2026-11-28, type `journal-article`, `content-version: vor` under
+CC BY 4.0, 22 pages at the publisher. The registered abstract is the same paper and
+carries the same headline numbers this manuscript quotes (5.3–10.9, +1.30 to +1.49,
+6.2–6.8, 24.2), so the numbers restated here are the published ones, not a draft's.
+
+One qualifier on the overlap table above: it was computed against
+`joi_accepted_text.txt`, the accepted manuscript. The version of record is that text
+after copyediting and was not re-extracted, so the percentages describe overlap with
+the accepted text. The shared material is authorship, affiliation, funding and
+disclosure strings plus restatements of the paper's own numbers; copyediting does
+not create or remove those, so the qualifier lands on the denominator, not on the
+finding.
+
+`analysis/citation_gate.py` checks every cited DOI and arXiv identifier in the
+manuscript; it resolves `10.3390/jimaging12120607` today and fails if an entry
+regresses to an unregistered identifier. `analysis/crossref_verify.py` stores the
+Crossref record for every cited DOI in `results/crossref_check.json`, this one
+included.
