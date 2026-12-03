@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-23-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-22-TCE-ICLT-2026-12-02"
+PKG = ROOT / "codex" / "HANDOFF-24-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-23-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -51,6 +51,8 @@ ANALYSIS_FILES = [
     "fit_service_model.py", "wire_bytes.py", "scaling_sensitivity.py", "seed_sweep.py",
     "nuscenes_trace.py", "nuscenes_joint.py", "joint_per_variant.py",
     "check_projection.py", "audit_projection_multiplicity.py",
+    # Round 23: the boundary analysis, the detector workload, and Fig. 6's source
+    "regime_boundary.py", "detector_workload.py", "fig6_regime.py",
 ]
 RESULT_EXCLUDE = {"joi_proof_text.txt", "_simcache.json"}
 HOST_REDACT = ["i-wz92cb9tn05dytc2q12c", "i-wz9i4zig6prvi4dz1oqq"]
@@ -215,20 +217,21 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-23 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-24 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-22-TCE-ICLT-2026-12-02`. That package was sealed while reference [18] still
-read "J. Imaging, 2026, in press" with a Preprints.org DOI, because the article's own identifier
-(`10.3390/jimaging12120607`) did not resolve on 2026-11-29. MDPI deposited the record on 2026-12-02 and the DOI
-now resolves in the handle system and at Crossref, so [18] cites the published article again — volume 12,
-issue 12, article 607 — with its registered identifier. Nothing else changed: no number, table, figure,
-threshold, claim or other reference moved, and page counts are unchanged at 16 / 14 / 6. Two analysis scripts
-and one provenance file had recorded "this DOI is not registered" as a standing fact; that statement became
-false the day the deposit landed, so all three were corrected in the same commit. `HANDOFF-22` and earlier
-remain historical.
+{push_note}**Supersedes:** `HANDOFF-23-TCE-ICLT-2026-12-03`. That package was sealed after reference [18]
+was corrected to cite the published JoI article. This one carries the round the corresponding author
+opened. The manuscripts reported two capacity regimes without locating the boundary between them,
+and their workload was a geometric proxy whose bias was unsigned. Round 23 answers both and adds the
+decision-theoretic reading of the criterion: the partition read off the measured curves (first
+failure at 262 objects per camera at six cameras, 174 at twelve), the scaling law behind it, the
+host-margin factor that bounds untested hardware, the resolution of the edge, Fig. 6 and Table 4.5,
+a measured detector workload over 548 VisDrone validation images that signs the proxy's bias, and a
+new methods subsection (§3.8). Page counts move from 16 / 14 / 6 to 20 / 18 / 6; no number in
+Tables 3.3, 4.1–4.4, and no link figure, changed. `HANDOFF-23` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -482,6 +485,35 @@ paper — a disclosure, not a citation. Because "the DOI is not registered" had 
 `results/crossref_check.json` now holds all 25 cited DOIs, up from 12 stored records before this run. Page
 counts are 16 / 14 / 6.
 
+**Round 23 (2026-12-03, the corresponding author's three objections).** The author raised three: the
+core validation used a geometric proxy rather than detector output and lacked automotive-grade
+measurement; the theoretical content read as an inequality plus measured curves rather than as a
+transferable result; and the two regimes were reported without a located boundary between them. Each
+is answered in the manuscripts rather than in prose.
+
+(i) *Proxy.* One inference pass with the VisDrone-trained YOLO26n checkpoint of [18] over the 548
+labelled VisDrone validation images, at a 0.01 confidence floor with the thresholds applied offline
+to the same run, gives 49.97 objects per image against 70.73 annotations on the same images — 29.4%
+fewer, median per-image ratio 0.732, Wilcoxon signed-rank p = 2.8e-71. The proxy's bias is therefore
+signed, and in the direction that makes every reported load conservative; the detector density is
+also inverted per camera, 91.8 / 202.3 / 222.1 cameras at 30 Hz on the reference host. No automotive
+SoC was measured and none is claimed.
+
+(ii) *Theory.* §3.8 states the criterion as a decision problem: a partition of the density axis into
+three regions (monotonicity, not a new inequality); the scaling exponent −1/γ with γ measured on the
+segment containing the crossing; the host-margin factor R = 1/ρ, a pointwise admissible-transfer
+bound that assumes no proportionality; and the resolution law with its two independent error terms,
+δn = sqrt((zσ_ρ/|∂ρ/∂n|)² + δ_bench²), the trace term falling as τ^(−1/2). §4.5 evaluates all four.
+
+(iii) *Boundary.* The edge is located at 262.4 ± 1.11 objects per camera at six cameras and 174.2 ±
+0.44 at twelve on the reference host, 171.7 and 129.6 on the development kit; it scales as N^(−0.61)
+against the −1 a per-object cost implies; a scalar host transfer is **falsified** for two of the
+three implementations (ratio variation 16–29%, out-of-sample error up to 60 objects); the host margin
+at the observed density is 18–301×, which is the quantitative answer to the automotive-SoC gap. Three
+sentences that said no boundary could be located were replaced; the replacement is the only place in
+the package where an earlier claim is withdrawn. Page counts are 20 / 18 / 6 (from 16 / 14 / 6); the
+TCE two-column build is therefore 10 pages over the 8 included, at the journal's US$250 per page.
+
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
   submission cap).
@@ -547,7 +579,7 @@ so; no number, threshold or verdict changed.
 ## 5. How to verify
 
 ```
-python analysis/check_manifest.py     # 140/140 files, 117/118 keys
+python analysis/check_manifest.py     # 143/143 files, 117/118 keys
 python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
 python analysis/phrase_gate.py        # PASS: no unsupported commercial/cost claim
 python analysis/phrase_gate.py --selftest  # PASS: the gate still catches the Round-18 P1
@@ -597,7 +629,7 @@ python analysis/similarity_audit.py   # self-overlap + external corpus (cached; 
 python analysis/iclt_status.py --check
 ```
 
-Expected: manifest PASS (140/140 files, 117/118 keys, 0 semantic failures); citation gate 25/25 DOI
+Expected: manifest PASS (143/143 files, 117/118 keys, 0 semantic failures); citation gate 25/25 DOI
 and 3/3 arXiv; phrase gate PASS with HARD=0 and its self-test PASS; similarity audit positive control PASS.
 
 `phrase_gate.py` is a delivery gate, not a reproduction step: it scans `paper/MANUSCRIPT.md`,
@@ -610,7 +642,29 @@ caught, and our own scope statements must not be.
 
 ```
 python analysis/figures.py            # regenerates results/figures/*.pdf
+python analysis/fig6_regime.py        # Fig. 5 (regime map + host margin), from results/*.json
 ```
+
+## 4b. The Round-23 analyses
+
+```
+python analysis/regime_boundary.py    # -> results/regime_boundary.{{json,md}}: the regime partition,
+                                      #    the scaling fit, the scalar-transfer test, the host margin,
+                                      #    the edge's resolution, the workload-statistic convergence
+python analysis/detector_workload.py  # -> results/detector_counts.json + detector_workload.md
+```
+
+`regime_boundary.py` is self-contained: it reads the measured curves, the joint keyframe workload and
+the per-session curves, and writes the two files above. Its first output block is an anchor: the
+inversion must reproduce Table 4.2 (297.6 / 262.4 / 218.3 / 174.2 and 250.2 / 199.8) or the run is
+wrong.
+
+`detector_workload.py` is the only script in the package with an external dependency. It needs
+`ultralytics` and the VisDrone validation split of the companion study, both outside this package, and
+it runs on CPU: 548 images, one pass at a 0.01 confidence floor, about five minutes. Its output is
+already in `results/detector_records.json` (per-image counts at three thresholds), so the summary can
+be recomputed without the dependency by reusing that cache — the script does so automatically unless
+`--force` is passed.
 
 Font sizes are fixed in `analysis/figstyle.py` (body 8 pt, ticks 7 pt). Do not shrink the figures
 in LaTeX to save space: tick labels were raised to 7 pt on purpose and going below that fails the
@@ -695,7 +749,7 @@ def main() -> int:
     if rc:
         return rc
     cold = [cold_start("pkg")]
-    res = {"role": "Codex-K1-K7-plus-round-2-to-round-22 handoff", "package": str(PKG), "cold_start": cold}
+    res = {"role": "Codex-K1-K7-plus-round-2-to-round-23 handoff", "package": str(PKG), "cold_start": cold}
     if "--no-zip" not in sys.argv:
         z, size, h = do_zip()
         print(f"zip: {z}  {size:,} B  {h}")
