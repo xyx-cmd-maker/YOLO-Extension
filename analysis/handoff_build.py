@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-28-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-27-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-29-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-28-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -221,21 +221,23 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-28 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-29 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the figure audit, the host-margin route fix
-and 127 words of caption de-duplication. This one finishes the submission hygiene. Every one of the
-31 references was re-verified against a primary source: the 25 DOI entries by title and year against
-Crossref, the three arXiv identifiers by title against the arXiv API, and both ISO standards against
-their catalogue records. Four page ranges that used a hyphen instead of an en dash were corrected,
-both ISO entries gained their issuing body and date, and [3] gained the ICLR venue its arXiv record
-lists. All 36 em dashes in the prose were then recast as commas, colons, parentheses or sentence
-breaks; the only em dashes left in the manuscript are inside the two ISO titles, which are quoted
-verbatim. The abstract reads 248 words, still under the IEEE ceiling of 250. `HANDOFF-27` and earlier
-remain historical and are not baselines.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the reference verification and the em-dash removal.
+This one closes the four claim spots it had marked `UNVERIFIED`, because the three source PDFs were
+supplied and the ISO record was read directly. Two of the four needed no edit: [14] Argus does order the
+camera and object inspection sequence and distribute the workload across cameras, and [30] does report the
+interval from the lidar timestamp to the arrival of the final object list, within 100 ms for 99.88% of
+messages at 10 Hz. The ISO 23150-1:2026 subtitle is `Part 1: General information and principles`, exactly
+as [1] already rendered it. One was wrong: the manuscript had [31] carrying delay and backlog bounds "over
+one to sixteen concurrent streams". The 1/4/8/10/16 sweep in that paper belongs to its CPU-overhead
+experiment, not to its bounds; the bounds run on 81 timestamp traces over nine subserver configurations.
+The clause now reads "carried to delay and backlog bounds on 81 measured traces from a streaming test
+rig". Page counts stay at 20 / 18 / 6 and no figure moved. `HANDOFF-27` and earlier remain historical and
+are not baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -693,6 +695,19 @@ issuing body; [3] lacked its ICLR venue. All three are corrected. Then all 36 em
 were recast as commas, colons, parentheses or a sentence break; the four em dashes that remain are
 inside the two ISO titles, which are quoted verbatim. The abstract falls from 250 to 248 words because
 two em dashes had been counted as tokens. Page counts stay at 20 / 18 / 6 and no figure moved.
+
+**Round 33 (2026-12-03, the four `UNVERIFIED` claim spots closed from the source PDFs).** The three papers
+the claim ledger had listed as needing the original text were supplied, and the ISO part 1 record was read
+on iso.org. [14] and [30] are confirmed verbatim and unchanged: Argus orders "the camera and object
+inspection sequence" and distributes "the workload across smart cameras" (p. 1), and the roadside lidar
+node measures "the time difference between the lidar driver's timestamp and the arrival of the final object
+list message", where "99.88% of the messages in our dataset meet this 100 ms deadline" at 10 Hz on a Jetson
+Orin NX (p. 13). [31] was mis-stated in the manuscript, not in the reference. Its delay and backlog bounds
+run on "81 instances of TL with each, 61116 data points divided into 9 meaningful subserver configurations"
+(p. 7); the "1, 4, 8, 10, 16 streams" sweep is its RQ2, the CPU cost of the logging method (p. 8). The
+sentence no longer attributes that sweep to the bounds. The ISO 23150-1:2026 page reads "Part 1: General
+information and principles", so [1] needed no change. The extracted texts and the probe scripts are in
+`_refcheck/` and are not part of the package.
 
 ## 4. What is not in this package
 
