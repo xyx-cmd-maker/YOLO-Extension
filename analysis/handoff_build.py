@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-24-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-23-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-25-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-24-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -53,6 +53,8 @@ ANALYSIS_FILES = [
     "check_projection.py", "audit_projection_multiplicity.py",
     # Round 23: the boundary analysis, the detector workload, and Fig. 6's source
     "regime_boundary.py", "detector_workload.py", "fig6_regime.py",
+    # Round 24: the conditioning of the inversion, and the measured mini-rig workload
+    "capacity_leverage.py", "nuscenes_mini_detector.py",
 ]
 RESULT_EXCLUDE = {"joi_proof_text.txt", "_simcache.json"}
 HOST_REDACT = ["i-wz92cb9tn05dytc2q12c", "i-wz9i4zig6prvi4dz1oqq"]
@@ -217,22 +219,19 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-24 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-25 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `HANDOFF-23-TCE-ICLT-2026-12-03`. That package was sealed after reference [18]
-was corrected to cite the published JoI article. This one carries the round the corresponding author
-opened. The manuscripts reported two capacity regimes without locating the boundary between them,
-and their workload was a geometric proxy whose bias was unsigned. Round 23 answers both and adds the
-decision-theoretic reading of the criterion: the partition read off the measured curves (first
-failure at 262 objects per camera at six cameras, 174 at twelve), the scaling law behind it, the
-host-margin factor that bounds untested hardware, the resolution of the edge, Fig. 6 and Table 4.5,
-a measured detector workload over 548 VisDrone validation images that signs the proxy's bias, and a
-new methods subsection (§3.8). Page counts move from 16 / 14 / 6 to 19 / 17 / 6 after a
-compression pass that removed redundant wording only; no number in Tables 3.3, 4.1–4.4, and no
-link figure, changed. `HANDOFF-23` and earlier remain historical.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the regime boundary, the detector
+pass and the compression to 17 pages. This one answers the corresponding author's fourth objection:
+that the theory still read as an inequality plus measured curves rather than as a transferable
+result. Section III-H is rebuilt as the inverse problem and its conditioning, with the elasticity law
+checked on four independent measured comparisons, the reliability that the classical utilisation
+condition silently fixes, and the measured size of the linear-cost model's error. The workload also
+gains a measured end-to-end pass on the six-camera rig. `HANDOFF-24` and earlier remain historical and
+are not baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -514,6 +513,45 @@ at the observed density is 18–301×, which is the quantitative answer to the a
 sentences that said no boundary could be located were replaced; the replacement is the only place in
 the package where an earlier claim is withdrawn. Page counts are 19 / 17 / 6 (from 16 / 14 / 6); the
 TCE two-column build is therefore 9 pages over the 8 included, at the journal's US$250 per page.
+
+**Round 24 (2026-12-03, the theory objection treated as an instruction).** The corresponding author
+quoted the reviewer the manuscript is likely to meet: beyond interface specialisation, what does the
+method add to queueing or resource-allocation theory, and if the answer is weak the paper reads as an
+engineering report rather than as theory. The previous answer was judged insufficient, so Section III-H
+was rebuilt rather than re-worded.
+
+(i) *The inverse, named.* One frontier read two ways: the density frontier (the inverse of S at
+C/(N f)) and the capacity frontier C/(f S(n)), with reciprocal elasticities d ln n*/d ln N = -1/gamma
+and d ln N*/d ln n = -gamma, and the four multiplicative levers (budget, host speed, record length,
+density). The roofline reading [21] is the gamma = 1 case in which both roofs are constants and the
+crossover moves linearly.
+
+(ii) *Four independent checks, all within 5%.* Six to twelve cameras: measured ratio 0.6638, law
+0.6957, linear model 0.50. Host shift at six cameras: predicted 0.845 and 0.682 from the host's own
+cost ratio at the crossing, measured 0.815 and 0.655. Detector density over a 3.14x range: the
+capacity ratio 6.14x implies gamma 1.588 against 1.552 measured on the curve, with the other two
+implementations agreeing to 5.1% and 0.9%.
+
+(iii) *Stability is not a deadline.* Under equal sharing of the period the miss probability is the
+upper tail of the measured count distribution at the inverted threshold, so the utilisation condition
+is a point on a curve: N f E[S] = 1 at 740 cameras with a measured miss probability of 0.361, against
+51 cameras at which no measured frame misses (factor 14.5), and the quantile law N of eps =
+C/(f S(q at 1-eps)) giving 1,100 / 572 / 362 / 266 / 171 / 96 cameras at eps = 0.5 / 0.25 / 0.1 /
+0.05 / 0.01 / 1e-3. FIFO serves the late cameras worse than equal sharing, so every figure is an
+upper bound; no inequality, stability or delay result is claimed.
+
+(iv) *Measured workload on the rig.* `analysis/nuscenes_mini_detector.py` runs a COCO-pretrained
+YOLO26n over the camera images of the nuScenes v1.0-mini keyframes and pairs every count with the
+projection of the same frame; `results/nuscenes_mini_detector.json` records the paired and joint
+distributions and the six-camera load. The class sets differ, so the paired ratio is a density
+comparison and not the bias measurement; the VisDrone pair of Round 23 remains the bias measurement.
+
+(v) *New files.* `analysis/capacity_leverage.py` writes `results/capacity_leverage.json` and `.md`;
+`analysis/nuscenes_mini_detector.py` writes `results/nuscenes_mini_detector.json` and `.md`.
+Contribution item (6) of Section I, a new Section IV-D paragraph and two sentences in Section IV-E
+carry the result into the manuscript; the cover letter records it as extension item 4. Page counts
+are 20 / 18 / 6, so the TCE two-column build is 10 pages over the 8 included, at US$250 per page
+(US$2,500).
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial
