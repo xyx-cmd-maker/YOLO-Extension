@@ -54,7 +54,7 @@ ANALYSIS_FILES = [
     # Round 23: the boundary analysis, the detector workload, and Fig. 6's source
     "regime_boundary.py", "detector_workload.py", "fig6_regime.py",
     # Round 24: the conditioning of the inversion, and the measured mini-rig workload
-    "capacity_leverage.py", "nuscenes_mini_detector.py",
+    "capacity_leverage.py", "nuscenes_mini_detector.py", "nuscenes_class_gap.py",
 ]
 RESULT_EXCLUDE = {"joi_proof_text.txt", "_simcache.json"}
 HOST_REDACT = ["i-wz92cb9tn05dytc2q12c", "i-wz9i4zig6prvi4dz1oqq"]

@@ -125,6 +125,7 @@ Within each receiver-load cell the three columns are bin_grid / bin_greedy / jso
 | detector bias: 49.97 objects per image against 70.73 annotations (-29.4%), Wilcoxon p = 2.8e-71 | `results/detector_counts.json` | `summary.paired`, `capacity.amd64` |
 | conditioning: six-to-twelve ratio 0.664 (law 0.696, linear 0.50); host shift predicted 0.845 / 0.682 against 0.815 / 0.655; 740 cameras at N f E[S] = 1 with 0.361 miss probability, 51 cameras at no miss, quantile map 1100/572/362/266/171/96 | `results/capacity_leverage.json` | `elasticity.C1_six_to_twelve`, `elasticity.C2_host_shift`, `reliability.amd64`, `detector_exponent.rows`, `leverage.capacity_cameras` |
 | measured six-camera workload on the nuScenes mini rig (COCO YOLO26n over the camera images, paired with the projection on the same frames) | `results/nuscenes_mini_detector.json` | `paired`, `joint`, `load` |
+| class gap and threshold bracket: 21.9% of projected instances fall outside the COCO classes; class-corrected density 3.8-9.6 objects per camera frame over tau = 0.10-0.50; joint ratio 0.459 (scene-clustered 95% CI 0.308-0.626); six-camera load 0.6-5.8% of one core across the bracket | `results/nuscenes_class_gap.json` | `class_counts`, `per_threshold`, `scene_bootstrap`, `joint`, `load_pct_at_six_cameras` |
 
 ## Additional field-level mappings
 
