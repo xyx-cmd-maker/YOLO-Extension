@@ -79,7 +79,7 @@ def main() -> int:
     det_mean = det["summary"]["thresholds"][f"{det['meta']['primary_threshold']:.2f}"]["mean"]
     det_p99 = det["summary"]["thresholds"][f"{det['meta']['primary_threshold']:.2f}"]["p99"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(fs.COL2, 2.45))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(fs.COL2, 2.18))
 
     # ---------------- (a) regime map
     curves_n = {}
@@ -151,7 +151,7 @@ def main() -> int:
     ax2.axvline(n_base, color=fs.VERMILION, lw=0.6, ls=":")
     ax2.annotate(f"$n^\\ast$ = {n_base:.0f}", (n_base, 0.45), textcoords="offset points",
                  xytext=(-6, 0), fontsize=6, color=fs.VERMILION, ha="right")
-    for x, lab, col, dx, dy in ((6.2, "mean", fs.SKY, 6, -13), (det_mean, "det.", fs.ORANGE, 7, -12),
+    for x, lab, col, dx, dy in ((6.2, "mean", fs.SKY, 3, -15), (det_mean, "det.", fs.ORANGE, 3, -16),
                                 (det_p99, "det. p99", fs.ORANGE, 6, 6)):
         s = float(service_at(x, curves["amd64"]["json_greedy"]))
         r = 1.0 / (6.0 * F_HZ * s / 1e6)

@@ -230,8 +230,9 @@ decision-theoretic reading of the criterion: the partition read off the measured
 failure at 262 objects per camera at six cameras, 174 at twelve), the scaling law behind it, the
 host-margin factor that bounds untested hardware, the resolution of the edge, Fig. 6 and Table 4.5,
 a measured detector workload over 548 VisDrone validation images that signs the proxy's bias, and a
-new methods subsection (§3.8). Page counts move from 16 / 14 / 6 to 20 / 18 / 6; no number in
-Tables 3.3, 4.1–4.4, and no link figure, changed. `HANDOFF-23` and earlier remain historical.
+new methods subsection (§3.8). Page counts move from 16 / 14 / 6 to 19 / 17 / 6 after a
+compression pass that removed redundant wording only; no number in Tables 3.3, 4.1–4.4, and no
+link figure, changed. `HANDOFF-23` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -511,8 +512,8 @@ against the −1 a per-object cost implies; a scalar host transfer is **falsifie
 three implementations (ratio variation 16–29%, out-of-sample error up to 60 objects); the host margin
 at the observed density is 18–301×, which is the quantitative answer to the automotive-SoC gap. Three
 sentences that said no boundary could be located were replaced; the replacement is the only place in
-the package where an earlier claim is withdrawn. Page counts are 20 / 18 / 6 (from 16 / 14 / 6); the
-TCE two-column build is therefore 10 pages over the 8 included, at the journal's US$250 per page.
+the package where an earlier claim is withdrawn. Page counts are 19 / 17 / 6 (from 16 / 14 / 6); the
+TCE two-column build is therefore 9 pages over the 8 included, at the journal's US$250 per page.
 
 - `paper/MANUSCRIPT.md` is the **build input** for both TCE PDFs (`main.tex` single column,
   `main2col.tex` two column). `paper/CONFERENCE.md` builds `main_conf.pdf` (ICLT, 6-page initial

@@ -34,7 +34,7 @@ column.
 | Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 11 | 10 | Link capacity and receiver capacity on the same axis |
 | Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 12 | 10 | Receiver load against objects per camera |
 | Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 14 | 13 | Receiver utilisation |
-| Fig. 5 | `results/figures/fig6_regime_map.pdf` | fig:6 | 15 | 14 | Where the two regimes meet |
+| Fig. 5 | `results/figures/fig6_regime_map.pdf` | fig:6 | 15 | 13 | Where the two regimes meet |
 
 Supplementary Fig. S1 is `results/figures/fig3_phase_effect.pdf`; it is not in
 either PDF (main.pdf or main2col.pdf).
