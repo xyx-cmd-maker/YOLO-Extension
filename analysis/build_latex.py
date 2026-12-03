@@ -194,6 +194,27 @@ FIGURES = [
         "load below one core, and panel (b) shows that deadline misses begin earlier "
         "because of queueing variability.",
     ),
+    (
+        "6",
+        "fig6_regime_map",
+        True,
+        "Where the two regimes meet. (a) The camera-count--density plane; the "
+        "vertical line marks six cameras. Each curve is the largest per-camera object "
+        "count at which one implementation stays within one core at 30~Hz, inverted "
+        "from its measured curve on the reference host. The shaded band, from the "
+        "first failure to the last pass, is where the verdict depends on the "
+        "implementation; it is open above because the fastest implementation stays "
+        "below the budget at the 300-object measurement ceiling. Markers place the "
+        "workloads: observed nuScenes per-camera mean, 99th percentile and maximum "
+        "(6.2, 30, 77), the measured detector's mean and 99th percentile (50 and 157), "
+        "and the synthetic envelope W2--W4. The dotted curve repeats the baseline on "
+        "the application-class development kit. (b) The same curves read as a host "
+        "margin: load is linear in the service time, so $R=1/\\rho$ is how much "
+        "slower a host may be before the verdict at that density changes, and $R=1$ "
+        "is the boundary itself. The baseline reaches $R=1$ at 262 objects per camera "
+        "at six cameras; the observed mean sits two orders of magnitude above it and "
+        "the detector's 99th percentile about one.",
+    ),
 ]
 
 
