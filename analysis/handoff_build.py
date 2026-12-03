@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-29-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-28-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-30-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-29-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -221,22 +221,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-29 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-30 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the reference verification and the em-dash removal.
-This one closes the four claim spots it had marked `UNVERIFIED`, because the three source PDFs were
-supplied and the ISO record was read directly. Two of the four needed no edit: [14] Argus does order the
-camera and object inspection sequence and distribute the workload across cameras, and [30] does report the
-interval from the lidar timestamp to the arrival of the final object list, within 100 ms for 99.88% of
-messages at 10 Hz. The ISO 23150-1:2026 subtitle is `Part 1: General information and principles`, exactly
-as [1] already rendered it. One was wrong: the manuscript had [31] carrying delay and backlog bounds "over
-one to sixteen concurrent streams". The 1/4/8/10/16 sweep in that paper belongs to its CPU-overhead
-experiment, not to its bounds; the bounds run on 81 timestamp traces over nine subserver configurations.
-The clause now reads "carried to delay and backlog bounds on 81 measured traces from a streaming test
-rig". Page counts stay at 20 / 18 / 6 and no figure moved. `HANDOFF-27` and earlier remain historical and
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package closed the four claim spots from the source PDFs and
+corrected [31]. This one executes the single P2 that Codex returned against it: the manuscript had been
+grouping [16] with [14] under "object-level messages between cameras and a fusion point", while Jin et
+al. (WACV 2025) state that they "focus on intermediate fusion in this work". The paragraph now names the
+level per citation, at the object level for [14] and at the feature level for [16], and the run-in heading
+reads "Object-level and feature-level collaboration". Table 2.1 already said `feature / object`, so the
+prose was the outlier. Page counts stay at 20 / 18 / 6. `HANDOFF-29` and earlier remain historical and
 are not baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
@@ -708,6 +704,18 @@ run on "81 instances of TL with each, 61116 data points divided into 9 meaningfu
 sentence no longer attributes that sweep to the bounds. The ISO 23150-1:2026 page reads "Part 1: General
 information and principles", so [1] needed no change. The extracted texts and the probe scripts are in
 `_refcheck/` and are not part of the package.
+
+**Round 34 (2026-12-03, one citation was placed in the wrong class and the source text fixed it).**
+Codex's `CODEX-REVIEW-EVIDENCE-PACK-24` returned PASS on three axes and one P2 on the fourth: [16] was
+grouped under "object-level messages". The CVF open-access PDF of Jin et al. says: "There are three
+primary methods for sharing information in V2X communication: (1) sharing raw sensor data (early
+fusion), (2) sharing intermediate features of deep learning-based detection networks (intermediate
+fusion), and (3) sharing detection results (late fusion) ... Therefore, we focus on intermediate fusion
+in this work." The string `object-list` does not occur anywhere in that paper. Both manuscripts now name
+the level per citation, and Table 2.1 (`feature / object`) no longer contradicts the prose. Two
+report-level P3s from the same review are fixed here as well: the arXiv record for 1912.11234 carries
+`ICLR2020` in `arxiv:comment`, not `journal_ref`; and the claim-attribution matrix has 31 rows of which
+4 were pre-checked, not 27. Page counts stay at 20 / 18 / 6 and no figure moved.
 
 ## 4. What is not in this package
 
