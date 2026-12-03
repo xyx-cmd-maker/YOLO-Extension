@@ -60,9 +60,9 @@ Scalar transfer tested out of sample on 15 resolvable cells: median |error| 25.0
 
 | host | variant | load mean | load p99 | load max | R mean | R p99 | R max |
 |---|---|---:|---:|---:|---:|---:|---:|
-| amd64 | JSON-greedy | 0.81% | 2.31% | 3.70% | 123x | 43x | 27.0x |
-| amd64 | binary-greedy | 0.34% | 0.92% | 1.56% | 296x | 109x | 63.9x |
-| amd64 | binary-grid | 0.33% | 0.97% | 1.55% | 301x | 103x | 64.5x |
+| amd64 | JSON-greedy | 0.77% | 2.31% | 3.70% | 130x | 43x | 27.0x |
+| amd64 | binary-greedy | 0.31% | 0.92% | 1.56% | 318x | 109x | 63.9x |
+| amd64 | binary-grid | 0.32% | 0.97% | 1.55% | 310x | 103x | 64.5x |
 | arm64 | JSON-greedy | 0.68% | 2.06% | 3.56% | 147x | 48x | 28.1x |
 | arm64 | binary-greedy | 0.31% | 0.97% | 2.06% | 320x | 103x | 48.5x |
 | arm64 | binary-grid | 0.31% | 0.91% | 1.44% | 322x | 110x | 69.3x |

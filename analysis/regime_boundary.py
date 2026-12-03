@@ -149,9 +149,41 @@ def invert(s_knots: np.ndarray, budget_us: float) -> dict:
     return {"n": None, "margin_pct": float(100.0 * (budget_us / s_knots[-1] - 1.0))}
 
 
-def load_of_counts(counts: np.ndarray, s_knots: np.ndarray, n_cam: float) -> np.ndarray:
-    """Per-keyframe receiver load (fraction of one core)."""
-    return F_HZ * service_at(counts, s_knots).sum(axis=1) / 1e6 / CORES
+def empty_frame_cost() -> dict:
+    """Measured S(0) per variant on the reference host ({} when absent).
+
+    A camera that saw no object still costs the receiver an empty-message
+    deserialisation, and that cost was measured:
+    results/microbench_empty_pilot.json, median of three sessions at 400
+    repetitions each.  Charging the first knot S(1) instead -- the value any
+    piecewise-linear curve returns at n = 0 -- inflates the mean load by about
+    5% on the six-camera workload, because 18% of camera slots are empty, and
+    it was the CODEX C-01 finding of 2026-11-29 that
+    analysis/joint_per_variant.py fixed for Table 4.4.
+    """
+    path = RESULTS / "microbench_empty_pilot.json"
+    if not path.exists():
+        return {}
+    summary = json.loads(path.read_text(encoding="utf-8")).get("summary", {})
+    return {
+        v: float(row["median_of_sessions"])
+        for v, row in summary.items()
+        if v in VARIANTS and row.get("median_of_sessions")
+    }
+
+
+def load_of_counts(counts: np.ndarray, s_knots: np.ndarray, n_cam: float,
+                   s0_us: float | None = None) -> np.ndarray:
+    """Per-keyframe receiver load (fraction of one core).
+
+    ``s0_us`` charges the measured empty-message cost to a camera that saw no
+    object; without it such a camera is charged S(1) by ``service_at``, which is
+    an upper bound on the load and therefore a lower bound on R.
+    """
+    per_frame = service_at(counts, s_knots)
+    if s0_us is not None:
+        per_frame = np.where(counts <= 0, float(s0_us), per_frame)
+    return F_HZ * per_frame.sum(axis=1) / 1e6 / CORES
 
 
 # ------------------------------------------------------------------ (A) anchor
@@ -275,12 +307,20 @@ def transfer(curves) -> tuple[list[dict], list[dict]]:
 
 # ------------------------------------------------------------------ (E) radius
 def invariance_radius(curves, wl) -> list[dict]:
-    """R = 1/rho at a design point: how much slower a host can be, unchanged."""
+    """R = 1/rho at a design point: how much slower a host can be, unchanged.
+
+    The reference host charges its measured S(0) to an empty camera, so this
+    table agrees with Table 4.4 and with
+    results/derived_fields.json::margin_at_mean.  The other two hosts have no
+    empty-message run and keep the S(1) fallback, i.e. a lower bound on R.
+    """
     counts = wl["counts"]
+    s0 = empty_frame_cost()
     out = []
     for host in HOSTS:
         for v in VARIANTS:
-            load = load_of_counts(counts, curves[host][v], counts.shape[1])
+            load = load_of_counts(counts, curves[host][v], counts.shape[1],
+                                  s0.get(v) if host == REF_HOST else None)
             out.append(
                 {
                     "host": host,

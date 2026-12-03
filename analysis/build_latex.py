@@ -168,16 +168,15 @@ FIGURES = [
         "at six cameras and 651 at twelve for $r=32$~B payloads (48-byte records), "
         "falling to 300 and 150 at $r=192$~B payloads (208-byte records). "
         "Horizontal lines: the twelve-camera receiver thresholds of Table~4.2 for the "
-        "baseline and for binary-greedy. Placing both budgets on one axis is what "
-        "makes them comparable rather than sequential: at twelve cameras the binding "
-        "constraint changes as the record lengthens.",
+        "baseline and for binary-greedy; open circles mark where the twelve-camera "
+        "link curve crosses each.",
     ),
     (
         "2",
         "fig2_binding_frontier",
         False,
         "Receiver load against objects per camera for six cameras at "
-        "30~Hz on one core, log--log, for the three reference receivers. The dotted "
+        "30~Hz on one core, log--log, for the three reference receivers. The dashed "
         "line is unity; the shaded band is the per-camera density the dataset "
         "contains ($n \\le 77$); the open marker is the 262-object threshold of the "
         "baseline. The curve is drawn only over the measured range.",
@@ -189,31 +188,27 @@ FIGURES = [
         "Receiver utilisation (a) and $p99$ latency (b, log) at twelve cameras "
         "and 30~Hz under the baseline JSON-greedy cost curve, as the per-camera cap "
         "$q$ is lowered. The two binary implementations are not simulated here. The "
-        "dashed vertical line marks $q^{\\ast}=174$, the cap at which "
-        "$S(q^{\\ast})$ equals the per-frame budget; values below it keep the nominal "
-        "load below one core, and panel (b) shows that deadline misses begin earlier "
-        "because of queueing variability.",
+        "vertical dotted line marks $q^{\\ast}=174$, the cap at which "
+        "$S(q^{\\ast})$ equals the per-frame budget and the load crosses unity; "
+        "panel (b) puts the same caps against the 33.3~ms frame period.",
     ),
     (
         "6",
         "fig6_regime_map",
         True,
         "Where the two regimes meet. (a) The camera-count--density plane; the "
-        "vertical line marks six cameras. Each curve is the largest per-camera object "
-        "count at which one implementation stays within one core at 30~Hz, inverted "
-        "from its measured curve on the reference host. The shaded band, from the "
-        "first failure to the last pass, is where the verdict depends on the "
-        "implementation; it is open above because the fastest implementation stays "
-        "below the budget at the 300-object measurement ceiling. Markers place the "
-        "workloads: observed nuScenes per-camera mean, 99th percentile and maximum "
-        "(6.2, 30, 77), the measured detector's mean and 99th percentile (50 and 157), "
-        "and the synthetic envelope W2--W4. The dotted curve repeats the baseline on "
-        "the application-class development kit. (b) The same curves read as a host "
-        "margin: load is linear in the service time, so $R=1/\\rho$ is how much "
-        "slower a host may be before the verdict at that density changes, and $R=1$ "
-        "is the boundary itself. The baseline reaches $R=1$ at 262 objects per camera "
-        "at six cameras; the observed mean sits two orders of magnitude above it and "
-        "the detector's 99th percentile about one.",
+        "vertical line marks six cameras. Each curve is a log--log fit through the "
+        "inverted boundary of one implementation on the reference host, i.e. the "
+        "largest per-camera object count that stays within one core at 30~Hz; above "
+        "the 300-object measurement ceiling the fit is extrapolated and no verdict is "
+        "read from it. The shaded band, from the first failure to the last pass, is "
+        "where the verdict depends on the implementation, closed at that ceiling "
+        "because the fastest implementation never fails below it. Markers place the "
+        "workloads of Sections~4.1 and~4.4 and the synthetic envelope W2--W4; the "
+        "dotted curve repeats the baseline on the application-class development kit. "
+        "(b) The three measured curves re-read as a host margin: load is linear in "
+        "the service time, so $R=1/\\rho$ is how much slower a host may be before the "
+        "verdict at that density changes, and $R=1$ is the boundary itself.",
     ),
 ]
 

@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-26-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-25-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-27-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-26-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -35,6 +35,7 @@ PAPER_FILES = [
     "04-results.md", "05-discussion.md", "06-limitations.md", "07-conclusion.md",
     "COVER-LETTER-TCE.md", "SUBMIT-CHECKLIST.md",
     "DEFENSIVE-WRITING-AUDIT.md", "TCE-VENUE-RULES.md",
+    "FIGURE-CLAIM-AUDIT.md",
 ]
 LATEX_FILES = [
     "main.tex", "main2col.tex", "main_conf.tex", "body.tex", "body2col.tex",
@@ -220,21 +221,24 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-26 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-27 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the inverse-problem rebuild of
-Section III-H, the regime boundary, the detector pass and the compression to 17 pages. This one
-closes the two integrity findings Codex returned on Pack-22 and removes the defensive register from
-all three submitted files. The proxy's bias is now signed only on a same-class comparison, with the
-rig's class sets bracketed instead of signed (Sections IV-A, VI and VII); the abstract is compressed
-from 402 to 250 words, the ceiling IEEE's author guidance states; the two dangling symbols of
-Section III-H are defined (`s_h` as a host's speed relative to the reference host, and `epsilon` as a
-per-camera-frame miss probability); and an audit removes 34 passages that protected the authors
-rather than the claims, deleting one subsection titled "what is not claimed" and keeping every
-claim-scope limit in exactly one place. `HANDOFF-25` and earlier remain historical and are not
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package closed the Pack-22 integrity findings, removed the
+defensive register from all three submitted files and compressed the abstract to 250 words. This one
+is the figure audit. Every caption in the three PDFs was checked against the drawing code and against
+the result files: six captions and two prose sentences were trimmed of duplicated explanation (about
+127 words; page counts unchanged at 20 / 18 / 6), four caption defects were repaired, and one caption
+claim that the data cannot support was removed. One numeric inconsistency was also repaired: the host
+margin in Section IV-E was still computed by charging an empty camera the first measurement knot
+`S(1)` instead of the measured empty-message cost `S(0)` — the exact defect Codex reported as C-01 on
+2026-11-29, which `joint_per_variant.py` had already been fixed for but `regime_boundary.py` had not.
+Recomputed on the measured `S(0)`, the values are 130 / 310-318 / 18-318x in place of 123 / 296-301 /
+18-301x, which is what the ICLT manuscript ("129.6 to 318.4 times the load") and
+`derived_fields.margin_at_mean` already said. The per-figure ledger, including what was deliberately
+left alone, is `paper/FIGURE-CLAIM-AUDIT.md`. `HANDOFF-26` and earlier remain historical and are not
 baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
@@ -513,7 +517,7 @@ bound that assumes no proportionality; and the resolution law with its two indep
 0.44 at twelve on the reference host, 171.7 and 129.6 on the development kit; it scales as N^(−0.61)
 against the −1 a per-object cost implies; a scalar host transfer is **falsified** for two of the
 three implementations (ratio variation 16–29%, out-of-sample error up to 60 objects); the host margin
-at the observed density is 18–301×, which is the quantitative answer to the automotive-SoC gap. Three
+at the observed density is 18–318×, which is the quantitative answer to the automotive-SoC gap. Three
 sentences that said no boundary could be located were replaced; the replacement is the only place in
 the package where an earlier claim is withdrawn. Page counts are 19 / 17 / 6 (from 16 / 14 / 6); the
 TCE two-column build is therefore 9 pages over the 8 included, at the journal's US$250 per page.
@@ -654,13 +658,30 @@ groups deliberately kept as claim-scope boundaries are listed with their reasons
 `paper/DEFENSIVE-WRITING-AUDIT.md`. No claim was weakened in this round.
 
 **Round 30 (2026-12-03, the abstract to 250 words and the two dangling symbols).** The abstract is
-compressed from 402 to 250 words, keeping the 262/174 object counts, the 18-301x host margin, the
+compressed from 402 to 250 words, keeping the 262/174 object counts, the 18-318x host margin, the
 3.8-9.6 density bracket, 29.4% and 3.70%, and dropping the defensive closing sentence about
 automotive SoCs. Section III-H now defines the two symbols Codex flagged: `s_h = S_ref(n)/S_h(n)` is
 a host's speed relative to the reference host, and `epsilon` is a per-camera-frame miss probability.
 Net -122 words; the builds stay at 20 / 18 / 6 pages. Because a shorter abstract re-queues the
 floats, Fig. 1 and Fig. 5 moved one page *later* in the two-column build, and their manifest page
 numbers were corrected from the compiled `.aux` rather than assumed.
+
+**Round 31 (2026-12-03, the figure audit and the host-margin route).** All five TCE figures and both
+ICLT figures were checked caption-to-code-to-JSON. The four link caps (1,302 / 651 / 300 / 150), the
+two receiver thresholds (174.2 / 199.8), the two crossovers (163.4 / 140.4), the 262.4 threshold, the
+174.2 cap, the 33.3 ms frame period and the workload markers (6.2 / 30 / 77, 50 / 157, W2-W4) all
+reproduce from `results/*.json`. Four caption defects were repaired: Fig. 3 called a dashed line
+dotted, Fig. 4 called a dotted line dashed, Fig. 5(a)'s curves are log-log fits through the inverted
+points and now say so (including that they are extrapolated above the 300-object ceiling), and Fig. 4's
+claim that "deadline misses begin earlier" was unsupported by the seven-point sweep — the only
+sub-boundary point, q = 150, has p99 = 2.66 ms and zero misses — so the sentence was removed rather
+than re-worded. Separately, `regime_boundary.py::invariance_radius()` still charged `S(1)` to a camera
+that saw no object, so Section IV-E disagreed with Table 4.4 (0.77%) and with
+`derived_fields.margin_at_mean` (129.6 / 318.4). Recomputed on the measured `S(0)` the same script now
+returns 129.6 / 318.4 / 309.5, and the manuscript, the cover letter and the manifest note were
+synchronised. Two artifacts record the work: `paper/FIGURE-CLAIM-AUDIT.md` (the per-figure ledger, the
+six edits, and the four items checked and deliberately left alone) and the `_figaudit/` scratch
+scripts (`locate.py`, `check_R.py`, `w4check2.py`, `trunc.py`), which are not part of the package.
 
 ## 4. What is not in this package
 
