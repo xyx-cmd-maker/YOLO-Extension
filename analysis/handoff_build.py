@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-25-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-24-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-26-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-25-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -34,6 +34,7 @@ PAPER_FILES = [
     "00-abstract.md", "01-introduction.md", "02-related-work.md", "03-methods.md",
     "04-results.md", "05-discussion.md", "06-limitations.md", "07-conclusion.md",
     "COVER-LETTER-TCE.md", "SUBMIT-CHECKLIST.md",
+    "DEFENSIVE-WRITING-AUDIT.md", "TCE-VENUE-RULES.md",
 ]
 LATEX_FILES = [
     "main.tex", "main2col.tex", "main_conf.tex", "body.tex", "body2col.tex",
@@ -219,19 +220,22 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-25 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-26 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the regime boundary, the detector
-pass and the compression to 17 pages. This one answers the corresponding author's fourth objection:
-that the theory still read as an inequality plus measured curves rather than as a transferable
-result. Section III-H is rebuilt as the inverse problem and its conditioning, with the elasticity law
-checked on four independent measured comparisons, the reliability that the classical utilisation
-condition silently fixes, and the measured size of the linear-cost model's error. The workload also
-gains a measured end-to-end pass on the six-camera rig. `HANDOFF-24` and earlier remain historical and
-are not baselines.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the inverse-problem rebuild of
+Section III-H, the regime boundary, the detector pass and the compression to 17 pages. This one
+closes the two integrity findings Codex returned on Pack-22 and removes the defensive register from
+all three submitted files. The proxy's bias is now signed only on a same-class comparison, with the
+rig's class sets bracketed instead of signed (Sections IV-A, VI and VII); the abstract is compressed
+from 402 to 250 words, the ceiling IEEE's author guidance states; the two dangling symbols of
+Section III-H are defined (`s_h` as a host's speed relative to the reference host, and `epsilon` as a
+per-camera-frame miss probability); and an audit removes 34 passages that protected the authors
+rather than the claims, deleting one subsection titled "what is not claimed" and keeping every
+claim-scope limit in exactly one place. `HANDOFF-25` and earlier remain historical and are not
+baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -604,6 +608,60 @@ the empirical mean service demand E[S], which was not retained; the illustrative
 scenario is not an empirical lower bound. The manuscript's §3.7 sentence was corrected to say
 so; no number, threshold or verdict changed.
 
+**Round 25 (2026-12-03, the constraint set read as a normal vector).** Section III-H writes the
+receiver criterion in logs and reads its boundary as a hyperplane in (camera count, density, frame
+rate, host speed, budget) with normal (1, gamma, 1, -1, -1), so camera count, frame rate, host speed
+and budget trade at parity while density trades at the measured exponent. The same round reports the
+far edge of the decisive band as not located rather than extrapolated, and states why the extension
+campaign was not merged into the primary table.
+
+**Round 26 (2026-12-03, Codex Pack-21 on novelty).** Codex returned **N2 (weak)**: the three
+components are each N1, the object is a weak combination rather than a new mechanism, N3 is not
+supported and N0 does not hold. The ruling forbids upgrading the title, abstract or contributions to
+new theory / theorem / mechanism. No wording was upgraded; the verdict and the P3 list are recorded
+in `NOVELTY_CHECK.md` Section 7. The manuscripts were left untouched at that point, because Pack-22
+had been built against their hashes.
+
+**Round 27 (2026-12-03, Codex Pack-22: the sign of the proxy's bias).** Codex rejected Pack-22 on a
+P1 self-contradiction: Section IV-A said the direction of the proxy's error was known and the load
+conservative, the same section said the sign was not established, and Section VI said every load was
+conservative, while our own `results/nuscenes_class_gap.json` has the class-corrected density 9.587
+**above** the projection 8.296 at tau = 0.10. One logical change was applied at nine sites in the
+TCE manuscript and two in the conference manuscript: the direction is claimed only on the
+same-class comparison (548 VisDrone images, 29.4% fewer detector objects), and on this dataset's
+class sets the density is bracketed at 3.8-9.6 with the six-camera load below 5.8% of a core
+throughout. This is a recorded reduction in claim strength; the original sentence is transcribed in
+`AGENTS-LESSONS.md` L98. The page cost was paid by deleting seven duplicated passages (-828
+characters), returning the builds to 21 / 18 / 6 pages.
+
+**Round 28 (2026-12-03, the venue rules read verbatim).** The TCE submission page and the IEEE
+Author Center page it links were read live (HTTP 200) and transcribed to
+`paper/TCE-VENUE-RULES.md`: a *recommended* maximum of 12 pages for technical papers, US$250 per
+page above 8, overlength charges mandatory and separate from Open Access fees, an APC of US$2,800
+for articles submitted in 2026, a clause refusing commercial product names, and a 30% similarity
+ceiling. TCE's own page states **no abstract word limit**; the IEEE guidance it points at says one
+paragraph, up to 250 words. The trademark clause is not triggered: the only commercial product
+names are inside the title of reference [17].
+
+**Round 29 (2026-12-03, the defensive register removed).** An audit of all three submitted files
+classified 34 passages against four tests (deletion, repetition, voice, presupposition) and removed
+them: net -3,265 characters. Both manuscripts had a subsection titled "Scope of these methods (what
+is *not* claimed)"; the TCE one was deleted and the ICLT one rewritten as "Compiled reference",
+keeping the 14.6x C-implementation result and the line that the criterion transfers while the
+numbers do not. The cover letter was still carrying a survivor of the Round-27 retracted claim
+("so the reported loads are conservative"), which contradicted Section IV-A; it was removed. The 21
+groups deliberately kept as claim-scope boundaries are listed with their reasons in
+`paper/DEFENSIVE-WRITING-AUDIT.md`. No claim was weakened in this round.
+
+**Round 30 (2026-12-03, the abstract to 250 words and the two dangling symbols).** The abstract is
+compressed from 402 to 250 words, keeping the 262/174 object counts, the 18-301x host margin, the
+3.8-9.6 density bracket, 29.4% and 3.70%, and dropping the defensive closing sentence about
+automotive SoCs. Section III-H now defines the two symbols Codex flagged: `s_h = S_ref(n)/S_h(n)` is
+a host's speed relative to the reference host, and `epsilon` is a per-camera-frame miss probability.
+Net -122 words; the builds stay at 20 / 18 / 6 pages. Because a shorter abstract re-queues the
+floats, Fig. 1 and Fig. 5 moved one page *later* in the two-column build, and their manifest page
+numbers were corrected from the compiled `.aux` rather than assumed.
+
 ## 4. What is not in this package
 
 - The ICLT **4-page final version** required if the conference paper is selected for the TCE route
@@ -618,7 +676,7 @@ so; no number, threshold or verdict changed.
 ## 5. How to verify
 
 ```
-python analysis/check_manifest.py     # 143/143 files, 117/118 keys
+python analysis/check_manifest.py     # 150/150 files, 137/138 keys (1 non-JSON skipped)
 python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
 python analysis/phrase_gate.py        # PASS: no unsupported commercial/cost claim
 python analysis/phrase_gate.py --selftest  # PASS: the gate still catches the Round-18 P1

@@ -31,9 +31,9 @@ column.
 | PDF figure | File | LaTeX label | Single-column proof page (main.pdf) | Two-column submission page (main2col.pdf) | Caption anchor |
 |---|---|---|---|---|---|
 | Fig. 1 | `results/figures/fig0_system_model.pdf` | fig:system | 5 | 5 | System model |
-| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 12 | 11 | Link capacity and receiver capacity on the same axis |
+| Fig. 2 | `results/figures/fig1_link_util.pdf` | fig:1 | 12 | 10 | Link capacity and receiver capacity on the same axis |
 | Fig. 3 | `results/figures/fig2_binding_frontier.pdf` | fig:2 | 13 | 11 | Receiver load against objects per camera |
-| Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 15 | 14 | Receiver utilisation |
+| Fig. 4 | `results/figures/fig4_truncation.pdf` | fig:3 | 15 | 13 | Receiver utilisation |
 | Fig. 5 | `results/figures/fig6_regime_map.pdf` | fig:6 | 16 | 15 | Where the two regimes meet |
 
 Supplementary Fig. S1 is `results/figures/fig3_phase_effect.pdf`; it is not in
