@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-30-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-29-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-31-TCE-ICLT-2026-12-03"
+SUPERSEDES = "HANDOFF-30-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -221,19 +221,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-30 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-31 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package closed the four claim spots from the source PDFs and
-corrected [31]. This one executes the single P2 that Codex returned against it: the manuscript had been
-grouping [16] with [14] under "object-level messages between cameras and a fusion point", while Jin et
-al. (WACV 2025) state that they "focus on intermediate fusion in this work". The paragraph now names the
-level per citation, at the object level for [14] and at the feature level for [16], and the run-in heading
-reads "Object-level and feature-level collaboration". Table 2.1 already said `feature / object`, so the
-prose was the outlier. Page counts stay at 20 / 18 / 6. `HANDOFF-29` and earlier remain historical and
-are not baselines.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package corrected the level of [16] but kept a shared
+"cameras and a fusion point" predicate, and it had been sealed before its own source commit, so its README
+named the previous HEAD. This one fixes both. The sentence now assigns topology as well as level: object
+level across cameras for [14], feature level across connected vehicles for [16], which is what Table 2.1
+(`feature / object`, `inter-vehicle`) already said. The package is sealed after the commit it names, with
+the true ahead count and a clean tree. Page counts stay at 20 / 18 / 6. `HANDOFF-30` and earlier remain
+historical and are not baselines.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -691,6 +690,18 @@ issuing body; [3] lacked its ICLR venue. All three are corrected. Then all 36 em
 were recast as commas, colons, parentheses or a sentence break; the four em dashes that remain are
 inside the two ISO titles, which are quoted verbatim. The abstract falls from 250 to 248 words because
 two em dashes had been counted as tokens. Page counts stay at 20 / 18 / 6 and no figure moved.
+
+**Round 35 (2026-12-03, the topology of [16] and a package sealed after its own commit).** Codex's second
+focused audit accepted the level correction and sustained two P2s. The first was architecture: the sentence
+still said the closest systems exchange information "between cameras and a fusion point", but [16] is
+cooperative perception among connected vehicles, which our own Table 2.1 records as `inter-vehicle`. It now
+reads "exchange object-level information across cameras ... [14], or feature-level information across
+connected vehicles ... [16]", and the benchmark [17] is no longer called an exchange system ("Two further
+works sit outside that layer"). The second P2 was provenance: HANDOFF-30 was built at 18:18:48 and the
+source commit landed at 18:20:29, so its README named HEAD 3cf01d8 while the package was reported as
+c42147d. The builder now runs after the commit, so the README carries the commit it names, the true ahead
+count and a clean tree. The previous pack's title also said "two P3" where its body listed three; that is
+corrected.
 
 **Round 33 (2026-12-03, the four `UNVERIFIED` claim spots closed from the source PDFs).** The three papers
 the claim ledger had listed as needing the original text were supplied, and the ISO part 1 record was read
