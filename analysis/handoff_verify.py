@@ -23,7 +23,28 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "codex" / "HANDOFF-06-TCE-ICLT-2026-12-01"
+
+
+def newest_package() -> Path:
+    """The highest-numbered sealed package, so the default cannot go stale.
+
+    The default used to be a literal HANDOFF-06; by Round 38 the archive was
+    eighteen packages newer and a bare `python analysis/handoff_verify.py`
+    still verified that old one and printed PASS.
+    """
+    def number(p: Path) -> int:
+        try:
+            return int(p.name.split("-")[1])
+        except (IndexError, ValueError):
+            return -1
+
+    packages = [p for p in (ROOT / "codex").glob("HANDOFF-*") if p.is_dir()]
+    if not packages:
+        raise SystemExit(f"no sealed package under {ROOT / 'codex'}")
+    return max(packages, key=number)
+
+
+PKG = Path(sys.argv[1]) if len(sys.argv) > 1 else newest_package()
 ZIP = PKG.with_suffix(".zip")
 PY = sys.executable
 GATES = [("check_manifest", "analysis/check_manifest.py"), ("citation_gate", "analysis/citation_gate.py")]
