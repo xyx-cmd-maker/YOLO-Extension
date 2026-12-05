@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-34-TCE-ICLT-2026-12-05"
-SUPERSEDES = "HANDOFF-33-TCE-ICLT-2026-12-05"
+PKG = ROOT / "codex" / "HANDOFF-35-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-34-TCE-ICLT-2026-12-05"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -235,18 +235,19 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-34 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-35 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same morning. That package already had the eight-page
-build, the IEEE title block and the running heads; the one change here is Fig. 1, where the record strip
-carried three layers while the camera stack beside it carried four, so the two piles read as different
-counts. The strip now uses the same ramp and the same dashed backmost. Before that, `HANDOFF-32`
-predates the title-block change and still carried a cover-letter sentence naming a local build script;
-`HANDOFF-31` carried the 20-page proof and the 18-page manuscript, and its figure payload was the retired
-five-figure set, so its PDFs and its figures described different papers. Page counts are 9 / 8 / 6.
+{push_note}**Supersedes:** `{SUPERSEDES}`, sealed earlier the same day with the Fig. 1 record strip at the depth
+of the camera stack beside it. Two changes here, both in `paper/COVER-LETTER-TCE.md`, neither of them in a
+PDF: the letter's inventory sentence described a five-figure, nine-table manuscript and pointed at a
+`Table 3.1` that the eight-page build does not contain, and its prior-publication list claimed as new
+three results that the frozen ICLT build already reports. Both are corrected in Round 41 below. Before
+`HANDOFF-34`, `HANDOFF-33` carried the same eight-page build without the Fig. 1 fix; `HANDOFF-31` carried
+the 20-page proof and the 18-page manuscript, and its figure payload was the retired five-figure set, so
+its PDFs and its figures described different papers. Page counts are 9 / 8 / 6.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -798,6 +799,37 @@ points right to clear the extra layer. Fig. 1 was re-audited afterwards: 0 out-o
 0 ink collisions, 0 stroke-over-text, body text minimum 7.02 pt. Page count stays 8 and the four captions
 stay on pages 3, 4, 5 and 7.
 
+**Round 41 (2026-12-05, the cover letter checked against the manuscript it describes).** Codex Pack-27
+returned one P1 on `paper/COVER-LETTER-TCE.md` and closed everything else: the eight-page scientific
+content ACCEPTED locally, the PDF and figure build PASS, the ICLT artifact PASS and unchanged, HANDOFF-34
+integrity PASS, no new experiment required. The P1 sentence said the manuscript "contains five figures and
+nine tables" and pointed at "Table 3.1"; `main2col.pdf` has four figures and three tables (2.1, 4.1, 4.2)
+and the link rates are Section III-B. It is replaced by the four-figure/three-table sentence with that
+section pointer. Checking the rest of the letter against the built PDF found four further drifts, all
+corrected in the same pass: "within 5%" is 4% in the paper; the clause "the per-object-cost model is 25%
+low" has no counterpart anywhere in the paper and is deleted; "36%" is 36.1%, and the 14.5x capacity gap
+now shows the two numbers it divides (740 against 51 cameras); and "pointwise dominance" is the paper's
+"pointwise transfer bound".
+
+The prior-publication list was then checked line by line against the frozen `main_conf.pdf`, which is what
+an editor would read. That paper already reports the two server-class hosts and the development kit in its
+scope, the boundary on the kit at 172 and 130 objects per camera, the compiled arm as bit-exact and 14.6x
+faster at n = 16, and the mean-versus-median check at 1.6%. Three of the four extensions the letter claimed
+were therefore already conference material: the hosts, the compiled cross-check and the sensitivity check
+are no longer presented as new. The letter now claims what the journal actually adds — the conditioning of
+the inversion (elasticities, reliability reading, falsification of scalar host transfer), the host-margin
+bracket, the W3 loads on the non-reference hosts, and the absolute compiled times. This is a reduction in
+claim scope, recorded here because it changes what we assert to an editor, not what the manuscript says.
+
+No PDF was rebuilt for this round. `main2col.pdf` 488,910 B / 8 pages, `main.pdf` 476,279 B / 9 pages,
+`main_conf.pdf` 343,264 B / 6 pages, all byte-identical to HANDOFF-34. Both DOIs the letter cites were
+re-resolved on 2026-12-05: 10.3390/jimaging12120607 in Crossref (*J. Imaging* 12(12):607) and
+10.20944/preprints202611.1810.v1 in Crossref — DataCite answers 404 for Preprints.org DOIs, so the
+registration agency matters. The GitHub repository was made public on 2026-12-05 (`private: false`, MIT,
+`pushed_at` 2026-12-03T11:35Z), which makes the "released at" statement in the manuscript true of the
+repository; the branch it serves is still `8522ac6`, so the six local commits above carry the TCE figure
+sources that the public copy does not yet have.
+
 ## 4. What is not in this package
 
 - The **18-page manuscript** that `HANDOFF-31` sealed. It exists only inside that archive. This package
@@ -815,7 +847,7 @@ stay on pages 3, 4, 5 and 7.
 ## 5. How to verify
 
 ```
-python analysis/check_manifest.py     # 150/150 files, 137/138 keys (1 non-JSON skipped)
+python analysis/check_manifest.py     # every file in this package, 0 semantic failures
 python analysis/citation_gate.py      # 25/25 DOI + 3/3 arXiv (needs network)
 python analysis/phrase_gate.py        # PASS: no unsupported commercial/cost claim
 python analysis/phrase_gate.py --selftest  # PASS: the gate still catches the Round-18 P1
@@ -865,7 +897,7 @@ python analysis/similarity_audit.py   # self-overlap + external corpus (cached; 
 python analysis/iclt_status.py --check
 ```
 
-Expected: manifest PASS (143/143 files, 117/118 keys, 0 semantic failures); citation gate 25/25 DOI
+Expected: manifest PASS (every file in this package, 0 semantic failures); citation gate 25/25 DOI
 and 3/3 arXiv; phrase gate PASS with HARD=0 and its self-test PASS; similarity audit positive control PASS.
 
 `phrase_gate.py` is a delivery gate, not a reproduction step: it scans `paper/MANUSCRIPT.md`,
