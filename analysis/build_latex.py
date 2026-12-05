@@ -79,6 +79,17 @@ def esc(t: str) -> str:
     return uni(t)
 
 
+def _running_names(authors: str) -> str:
+    """'Yuxuan Xia and Ziming Zeng' -> 'Y. Xia and Z. Zeng' for the running head."""
+    pieces = [p.strip() for p in re.split(r",|\band\b", authors) if p.strip()]
+    out = []
+    for piece in pieces:
+        words = piece.split()
+        if len(words) >= 2:
+            out.append(f"{words[0][0]}. {words[-1]}")
+    return " and ".join(out) if out else authors
+
+
 _SPECIALS = [
     ("\\", r"\textbackslash{}"),
     ("&", r"\&"),
@@ -946,15 +957,31 @@ def build(two_col: bool = False, source: Path | None = None,
         m = re.search(r"\\IEEEauthorblockN\{([^{}]*)\}", esc(authors))
         meta_author = m.group(1) if m else ""
     else:
-        author_tex = (f"\\author{{{esc(authors)}\\\\ \\normalsize {esc(affil)}\\\\ "
-                      f"\\normalsize {esc(corr)}}}")
+        # IEEE Transactions style: names on the byline, affiliation and the
+        # corresponding e-mail in a \thanks footnote, exactly as
+        # bare_jrnl_new_sample4.tex does it.  The previous form stacked three
+        # \\-separated lines under the names, which no IEEE journal prints.
+        author_tex = (
+            f"\\author{{{esc(authors)}%\n"
+            f"\\thanks{{{esc(authors)} are with the {esc(affil)}. {esc(corr)}.}}}}"
+        )
         meta_author = esc(authors)
+
+    # Running heads.  bare_jrnl_new_sample4.tex sets both marks; a submission
+    # that omits them prints with no header at all and reads as a preprint.
+    short_title = title if len(title) <= 60 else title[:60].rsplit(" ", 1)[0]
+    running_right = f"{_running_names(esc(authors))}: {esc(short_title)}"
+    mark_both = (
+        "\\markboth{IEEE Transactions on Consumer Electronics}"
+        "{" + running_right + "}\n"
+    )
 
     main_tex = (
         preamble
         + geometry
         + f"\\title{{{esc(title)}}}\n"
         + author_tex + "\n"
+        + mark_both
         + "\\maketitle\n"
         # Metadata for the submission PDF: IEEE's own checks and most
         # submission portals read the Info dictionary, and pdfTeX leaves it
