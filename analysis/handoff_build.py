@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-33-TCE-ICLT-2026-12-05"
-SUPERSEDES = "HANDOFF-32-TCE-ICLT-2026-12-05"
+PKG = ROOT / "codex" / "HANDOFF-34-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-33-TCE-ICLT-2026-12-05"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -235,19 +235,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-33 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-34 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same morning. That package carried the correct eight-page
-build but two submission-facing blemishes: the cover letter still named a local build script inside its
-author-only status rule, and the title block stacked the affiliation and the corresponding e-mail under
-the author names instead of using the IEEE `\\thanks` form of `bare_jrnl_new_sample4.tex`. Both are fixed
-here, together with the running heads the template sets. Nothing else moved. Before that, `HANDOFF-31`
-carried the 20-page proof and the 18-page two-column manuscript, and its figure payload was the retired
-five-figure set, so its PDFs and its figures described different papers; that source survives only inside
-the `HANDOFF-31` archive and is not a baseline. Page counts are 9 / 8 / 6.
+{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same morning. That package already had the eight-page
+build, the IEEE title block and the running heads; the one change here is Fig. 1, where the record strip
+carried three layers while the camera stack beside it carried four, so the two piles read as different
+counts. The strip now uses the same ramp and the same dashed backmost. Before that, `HANDOFF-32`
+predates the title-block change and still carried a cover-letter sentence naming a local build script;
+`HANDOFF-31` carried the 20-page proof and the 18-page manuscript, and its figure payload was the retired
+five-figure set, so its PDFs and its figures described different papers. Page counts are 9 / 8 / 6.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -790,6 +789,14 @@ IEEE Transactions want at acceptance rather than at submission; and the build ad
 `inputenc`, `booktabs`, `tabularx`, `caption`, `placeins`, `hyperref` and `xurl` on top of the
 template's package list. The running head names the journal but not a volume, number or date, because
 the paper has none yet. Page count stayed 8 and overfull boxes stayed 0 through the change.
+
+**Round 40 (2026-12-05, Fig. 1's record strip brought to the depth of the camera stack).** The author
+counted the layers: the camera stack in panel (a) is drawn four deep (solid, thin, grey, dashed), the
+record strip beside it only three, so the two piles read as different record counts. The strip now uses
+the same four-step ramp and the same dashed backmost, and the ellipsis and the `n records` label moved six
+points right to clear the extra layer. Fig. 1 was re-audited afterwards: 0 out-of-page, 0 out-of-owner-box,
+0 ink collisions, 0 stroke-over-text, body text minimum 7.02 pt. Page count stays 8 and the four captions
+stay on pages 3, 4, 5 and 7.
 
 ## 4. What is not in this package
 

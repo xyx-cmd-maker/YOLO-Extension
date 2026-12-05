@@ -180,14 +180,18 @@ def panel_a(f):
     f.line("a_msg", [(134, 46), (390, 46)], arrow=True, arrow_size=4.2)
 
     RX, RY = 398.0, 38.0
-    for i in (2, 1, 0):
+    # Four layers, matching the depth of the camera stack above: the strip
+    # stands for the n records of one message, and a three-deep pile beside a
+    # four-deep one reads as two different counts.
+    for i in (3, 2, 1, 0):
         f.rect(f"rec{i}", RX + 6.0 * i, RY - 3.5 * i, 58, 16,
-               stroke=RAMP[i][0], fill=WHITE, lw=RAMP[i][1])
+               stroke=RAMP[i][0], fill=WHITE, lw=RAMP[i][1],
+               dash="3 2" if i == 3 else None)
     f.line("rec_div", [(RX + 29, RY), (RX + 29, RY + 16)], lw=LW_STAGE)
     f.text("rec_p", RX, RY, "<i>r</i> B", 7, DARK, "center", width=29, h=16)
     f.text("rec_e", RX + 29, RY, "16 B", 7, DARK, "center", width=29, h=16)
-    f.text("rec_ell", 474, 34, "\u2026", 8, DARK, "left", width=10, h=13)
-    f.text("rec_n", 486, 36, "<i>n</i> records", 7, DARK, "left", width=52, h=13)
+    f.text("rec_ell", 480, 34, "\u2026", 8, DARK, "left", width=10, h=13)
+    f.text("rec_n", 492, 36, "<i>n</i> records", 7, DARK, "left", width=52, h=13)
 
     f.text("fld", 134, 68, "fields: identity \u00b7 position \u00b7 velocity \u00b7 "
            "extent \u00b7 class \u00b7 confidence \u00b7 age \u00b7 existence status",
