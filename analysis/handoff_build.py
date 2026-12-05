@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-35-TCE-ICLT-2026-12-05"
-SUPERSEDES = "HANDOFF-34-TCE-ICLT-2026-12-05"
+PKG = ROOT / "codex" / "HANDOFF-36-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-35-TCE-ICLT-2026-12-05"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -235,19 +235,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-35 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-36 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`, sealed earlier the same day with the Fig. 1 record strip at the depth
-of the camera stack beside it. Two changes here, both in `paper/COVER-LETTER-TCE.md`, neither of them in a
-PDF: the letter's inventory sentence described a five-figure, nine-table manuscript and pointed at a
-`Table 3.1` that the eight-page build does not contain, and its prior-publication list claimed as new
-three results that the frozen ICLT build already reports. Both are corrected in Round 41 below. Before
-`HANDOFF-34`, `HANDOFF-33` carried the same eight-page build without the Fig. 1 fix; `HANDOFF-31` carried
-the 20-page proof and the 18-page manuscript, and its figure payload was the retired five-figure set, so
-its PDFs and its figures described different papers. Page counts are 9 / 8 / 6.
+{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same hour with the Pack-27 cover letter inside it. One change
+here, and no file inside the package other than this README: the seven commits that `HANDOFF-35` recorded
+as local-only were pushed, so the repository now serves the four journal figure sources, the eight-page
+build and the handoff tooling. The predecessor is not rewritten, because its push status was true when it
+was sealed. Before `HANDOFF-35`, `HANDOFF-34` carried the Fig. 1 record-strip fix and the same eight-page
+build; `HANDOFF-31` carried the 20-page proof and the 18-page manuscript, and its figure payload was the
+retired five-figure set. Page counts are 9 / 8 / 6.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -827,8 +826,21 @@ re-resolved on 2026-12-05: 10.3390/jimaging12120607 in Crossref (*J. Imaging* 12
 10.20944/preprints202611.1810.v1 in Crossref — DataCite answers 404 for Preprints.org DOIs, so the
 registration agency matters. The GitHub repository was made public on 2026-12-05 (`private: false`, MIT,
 `pushed_at` 2026-12-03T11:35Z), which makes the "released at" statement in the manuscript true of the
-repository; the branch it serves is still `8522ac6`, so the six local commits above carry the TCE figure
-sources that the public copy does not yet have.
+repository; the branch it served until Round 42 was `8522ac6`, so the local commits then above carried
+the TCE figure sources that the public copy did not yet have.
+
+**Round 42 (2026-12-05, the seven local commits published).** The author authorised the push. `git push
+origin main` moved `origin/main` from `8522ac6` to the commit that carries the four journal figure
+sources (`results/figures/tce/*.py`, `*.drawio`), the eight-page build in `analysis/build_latex.py` and
+the handoff tooling, so the statement that the code and derived data are released at the repository URL
+now holds for the figures as well as for the tables. `HANDOFF-35` recorded the pre-push state on purpose
+and is not rewritten. Nothing inside this package changed except the git line in this README.
+
+The cover letter's prior-publication list stands as narrowed in Round 41. The author's standing
+instruction is to keep the most favourable framing that survives scrutiny; the three items removed
+(the three hosts, the compiled cross-check, the mean-versus-median check) are falsifiable by reading the
+conference paper we ourselves disclose as reference [28], so they stay out until Codex answers Pack-28
+Q2, which puts the restore-or-keep question in front of it together with the author's instruction.
 
 ## 4. What is not in this package
 
