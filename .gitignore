@@ -13,3 +13,5 @@ results/joi_proof_text.txt
 __pycache__/
 *.pyc
 results/selfoverlap.json
+results/figures/tce/_ph/
+results/figures/tce/*.png

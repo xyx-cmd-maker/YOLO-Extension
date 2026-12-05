@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-31-TCE-ICLT-2026-12-03"
-SUPERSEDES = "HANDOFF-30-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-32-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-31-TCE-ICLT-2026-12-03"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -138,6 +138,20 @@ def do_copy() -> list[str]:
         shutil.copy2(src, fdir / src.name)
         n_fig += 1
 
+    # Round 37/38: the journal figures live in results/figures/tce/ (the flat
+    # figure set above is the ICLT and retired one). Without this the package
+    # would carry the manuscript but none of the four figures it cites.
+    tdir = fdir / "tce"
+    tdir.mkdir(parents=True, exist_ok=True)
+    n_tfig = 0
+    for src in sorted((ROOT / "results" / "figures" / "tce").glob("*")):
+        if not src.is_file() or src.name.startswith("_"):
+            continue
+        if src.suffix.lower() not in {".pdf", ".py", ".drawio", ".svg"}:
+            continue
+        shutil.copy2(src, tdir / src.name)
+        n_tfig += 1
+
     hdir = rdir / "host-records"
     hdir.mkdir(parents=True, exist_ok=True)
     n_red = 0
@@ -169,7 +183,8 @@ def do_copy() -> list[str]:
         if src.exists():
             shutil.copy2(src, adir / dst_name)
 
-    print(f"copied : {len(pairs) - len(missing)} fixed + {n_res} results + {n_fig} figure files")
+    print(f"copied : {len(pairs) - len(missing)} fixed + {n_res} results + {n_fig} figure files "
+          f"+ {n_tfig} TCE figure files")
     print(f"redacted: {n_red} cloud instance id(s)")
     if missing:
         print("MISSING:")
@@ -221,18 +236,19 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-31 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-32 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package corrected the level of [16] but kept a shared
-"cameras and a fusion point" predicate, and it had been sealed before its own source commit, so its README
-named the previous HEAD. This one fixes both. The sentence now assigns topology as well as level: object
-level across cameras for [14], feature level across connected vehicles for [16], which is what Table 2.1
-(`feature / object`, `inter-vehicle`) already said. The package is sealed after the commit it names, with
-the true ahead count and a clean tree. Page counts stay at 20 / 18 / 6. `HANDOFF-30` and earlier remain
-historical and are not baselines.
+{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the 20-page proof and the 18-page two-column
+manuscript, and its figure payload was the retired five-figure set, so its PDFs and its figures no longer
+described the same paper. Between that seal and this one the journal manuscript was rebuilt to the eight-page
+free ceiling (Round 37) and Fig. 2 was redesigned a second time (Round 38). This package carries the 9-page
+proof, the 8-page submission build, the unchanged 6-page ICLT build, and the four figures the 8-page
+manuscript actually cites, under `results/figures/tce/`. The 18-page source survives only inside the
+`HANDOFF-31` archive; it is not a baseline and its numbers are not to be quoted. Page counts are 9 / 8 / 6.
+`HANDOFF-31` and earlier remain historical.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -728,8 +744,42 @@ report-level P3s from the same review are fixed here as well: the arXiv record f
 `ICLR2020` in `arxiv:comment`, not `journal_ref`; and the claim-attribution matrix has 31 rows of which
 4 were pre-checked, not 27. Page counts stay at 20 / 18 / 6 and no figure moved.
 
+**Round 36 (2026-12-03, the audit loop closed).** Codex returned **ACCEPTED / CLOSED** on Pack-26: both
+C25 items closed, three P3s closed, no P0, P1 or P2, and no editing request. Its three instructions were
+followed: `HANDOFF-31` stays the baseline, `HANDOFF-30` is not rewritten (`3cf01d8 / DIRTY` is the true
+record of that seal and editing it would falsify provenance), and the audit loop stopped so the work could
+move to submission. The freeze held to the byte: `MANUSCRIPT.md` 106,437 B, `CONFERENCE.md` 36,075 B,
+PDFs 20 / 18 / 6.
+
+**Round 37 (2026-12-05, the journal manuscript cut to the eight-page ceiling).** The corresponding author
+read the manuscript as a conference paper and asked for a TCE-shaped one; the venue charges USD 250 for
+page nine. Body text went from 15,932 to 5,730 words and the abstract from 249 to 234, ordered background,
+problem, method, numbers, conclusion, with no citation, equation or abbreviation. Section III collapsed
+from eight subsections to six and Section IV now carries host portability (4.5) and the budget crossover
+(4.6) on their own. All four journal figures were redrawn at true print size in `results/figures/tce/`:
+Fig. 1 a two-panel system model and four-step route with an editable `.drawio` source, Fig. 2 the
+measurement platform, Fig. 3 the measured curves and their inversion, Fig. 4 the regime map and the host
+margin. `IEEEtran.cls` V1.8b and the `lettersize,journal` options come from the official IEEE Transactions
+template. The ICLT manuscript and `main_conf.pdf` were not touched. Page counts became 9 / 8 / 6.
+
+**Round 38 (2026-12-05, Fig. 2 rebuilt again and the submission files swept for host-local references).**
+The first platform figure was judged thin: four text columns, a dead right margin and no visual statement of
+what was being measured. It was rebuilt at 7.16 x 2.15 in with a 7.0 pt floor as a 2x2 codec-by-association
+design grid (the fourth cell drawn as `not implemented`, which is why there are three receivers and not
+four), a dashed timing bracket carrying `S(n)`, three host cards marked primary or replication, a protocol
+timeline with the cooling interval between sessions rather than inside one, and three workload blocks.
+Growing the figure to 2.15 in pushed the build to nine pages, so the page was recovered from float spacing
+(`dbltopnumber` 2, `textfloatsep` 8 pt) rather than from type size. In the same pass every submission-facing
+document was scanned for references only a local checkout can resolve: the manuscript and the PDF contained
+none, and the cover letter's one `analysis/` path became "the status helper". The ICLT disclosure in
+Section I and reference [28] stay, because the authors' route is conference first and journal by internal
+recommendation.
+
 ## 4. What is not in this package
 
+- The **18-page manuscript** that `HANDOFF-31` sealed. It exists only inside that archive. This package
+  carries the 8-page journal manuscript that replaced it, and nothing in this package should be read
+  against the 18-page numbers.
 - The ICLT **4-page final version** required if the conference paper is selected for the TCE route
   does not exist yet; only the 6-page initial-submission build does.
 - No TCE submission has been made. The route requires ICLT acceptance, committee selection and an

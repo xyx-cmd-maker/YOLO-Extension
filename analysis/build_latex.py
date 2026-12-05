@@ -143,10 +143,43 @@ def inline_tex(text: str, header: bool = False) -> str:
 # The wide/column choice is made from the PDF MediaBox: >= 380 pt keeps text
 # width, below that the figure is drawn at column size and goes in-column.
 # ---------------------------------------------------------------------------
-FIGURES = [
+# Figures for the eight-page journal version (the TCE submission).  The
+# eighteen-page proof and the six-page conference condensation keep their own
+# list in FIGURES below so that neither is disturbed by a journal revision.
+FIGURES_TCE = [
     (
         # referenced from the paragraph that ends Section III-A; first figure
         # in the document, so it prints as Fig. 1 and every other number +1.
+        "system",
+        "tce/fig1_system",
+        True,
+        "System model and the four-step audit.",
+    ),
+    (
+        "2",
+        "tce/fig2_platform",
+        True,
+        "Measurement platform: receiver variants, hosts, protocol and workloads.",
+    ),
+    (
+        "3",
+        "tce/fig3_cost",
+        True,
+        "Measured service time and the inverted capacity boundary.",
+    ),
+    (
+        "4",
+        "tce/fig4_regime",
+        True,
+        "Regime boundary and host-transfer margin.",
+    ),
+]
+
+# Figures for the eighteen-page proof and the conference condensation.  Kept
+# intact: build_conf.py selects from this list by tag, and the six-page PDF in
+# the sealed package is produced from it.
+FIGURES = [
+    (
         "system",
         "fig0_system_model",
         False,
@@ -290,43 +323,44 @@ def stack_md(md: str, width: int, align: str = "l", header: bool = False) -> str
 
 
 TABLE_CFG = {
-    # Eight-column comparison table.  First column runs to 1.95 in of text and
-    # six columns carry two-to-three word headers; inside a 3.5 in column that
-    # needs 7 pt type or dropped columns, so this one is page-wide (IEEE
-    # practice for a comparison matrix) with stacked headers/row labels.
-    # 2.1 is page-wide on purpose (eight columns); tabcolsep 3 pt keeps the
-    # natural width under \textwidth without shrinking type or dropping columns.
-    "2.1": dict(span="full", font="footnotesize", mode="tabular*",
-                spec="l l c c c c c c", header_stack=18, tabcolsep="2.5pt"),
+    # --- eight-page journal version --------------------------------------
+    # Seven-column comparison table: wide, with stacked headers.
+    "2.1:7": dict(span="full", font="footnotesize", mode="tabular*",
+                  spec="l l c c c c c", header_stack=16, tabcolsep="3pt"),
+    # Eight measured knots, four numeric columns: column width.
+    "4.1:5": dict(font="footnotesize", mode="tabular*", spec="r r r r r"),
+    # Eight columns: two-row header with \cmidrule and stacked names.
+    "4.2:8": dict(span="full", font="footnotesize", mode="tabular*",
+                  spec="l r r r r r r r", tabcolsep="2.5pt",
+                  header_tex=[
+                      r"Workload & Cam. & $n$ & \multicolumn{3}{c}{Receiver load}"
+                      r" & \multicolumn{2}{c}{Link load}",
+                      r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+                      r" & & & \shortstack{Binary\\grid}"
+                      r" & \shortstack{Binary\\greedy}"
+                      r" & \shortstack{JSON\\greedy} & 32 B & 192 B",
+                  ]),
+    # --- eighteen-page proof and six-page conference condensation --------
+    "2.1:8": dict(span="full", font="footnotesize", mode="tabular*",
+                  spec="l l c c c c c c", header_stack=18, tabcolsep="2.5pt"),
+    "4.2:5": dict(span="full", mode="tabular*",
+                  spec="l r l l l", tabcolsep="4pt"),
+    "4.4:8": dict(font="footnotesize", mode="tabular*",
+                  spec="l r r r r r r r", tabcolsep="2pt", delay_paras=1,
+                  body_stack={0: 11, 2: 9},
+                  header_tex=[
+                      r"Workload & Cam. & $n$ & \multicolumn{3}{c}{Receiver load}"
+                      r" & \multicolumn{2}{c}{Link load}",
+                      r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+                      r" & & & \shortstack{Binary\\grid}"
+                      r" & \shortstack{Binary\\greedy}"
+                      r" & \shortstack{JSON\\greedy} & 32 B & 192 B",
+                  ]),
     "3.1": dict(font="small", mode="tabular*", spec="l r"),
-    # Table 3.2 is now the reference-variant table (long text cells), not the
-    # service-time table that moved to 4.1.
     "3.2": dict(font="footnotesize", mode="tabularx",
                 spec="l " + _X + " " + _X + " " + _X),
     "3.3": dict(font="footnotesize", mode="tabular*",
                 spec="l r r r r r r r", tabcolsep="3pt"),
-    "4.1": dict(font="footnotesize", mode="tabular*", spec="r r r r r"),
-    # Bracket ranges ("> 300 (17% margin)", "[297.1, 299.2]") do not wrap in a
-    # 0.7 in X column, so this one is page-wide too.
-    "4.2": dict(span="full", mode="tabular*",
-                spec="l r l l l", tabcolsep="4pt"),
-    # Eight columns in one column width: two-row header with \cmidrule and
-    # stacked implementation names.
-    "4.4": dict(font="footnotesize", mode="tabular*",
-                spec="l r r r r r r r", tabcolsep="2pt", delay_paras=1,
-                body_stack={0: 11, 2: 9},
-                header_tex=[
-                    r"Workload & Cam. & $n$ & \multicolumn{3}{c}{Receiver load}"
-                    r" & \multicolumn{2}{c}{Link load}",
-                    r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
-                    r" & & & \shortstack{Binary\\grid}"
-                    r" & \shortstack{Binary\\greedy}"
-                    r" & \shortstack{JSON\\greedy} & 32 B & 192 B",
-                ]),
-    # First column carries a full sentence ("JSON, 241 B/object (225 measured
-    # + 16 envelope)"); page-wide keeps the rows on one line.
-    "4.3": dict(span="full", font="footnotesize", mode="tabular*",
-                spec="l r r r", tabcolsep="4pt", delay_paras=2),
 }
 
 # Tables without a caption are matched by their first header cell.
@@ -403,7 +437,10 @@ def parse_caption(line: str) -> tuple[str, str] | None:
 
 def table_tex(tab: dict) -> str:
     num = tab.get("num", "")
-    cfg = dict(TABLE_CFG.get(num, {}))
+    # Keyed by "number:columns" first so a document that reuses a table number
+    # with a different width (the conference condensation shares 4.2 with the
+    # journal) gets its own geometry instead of the journal's.
+    cfg = dict(TABLE_CFG.get(f"{num}:{len(tab['header'])}", TABLE_CFG.get(num, {})))
     if not cfg:
         cfg = dict(HEADER_CFG.get(tab["header"][0].strip(), {}))
     ncols = len(tab["header"])
@@ -637,8 +674,8 @@ def prepare_body(body: str, figures: list | None = None) -> tuple[str, list[dict
                     base = max(base, pend2 + 1)
         add_float(base, token)
 
-    fig_delay: dict[str, int] = {"3": 6}
-    for tag, fname, wide, caption in (FIGURES if figures is None else figures):
+    fig_delay: dict[str, int] = {"3": 2, "4": 4}
+    for tag, fname, wide, caption in (FIGURES_TCE if figures is None else figures):
         if tag in FIG_ANCHOR:
             ref = first_ref(FIG_ANCHOR[tag])
         else:
@@ -682,7 +719,7 @@ def prepare_body(body: str, figures: list | None = None) -> tuple[str, list[dict
     return md, tables, headings
 
 
-PREAMBLE = r"""\documentclass[10pt,journal]{IEEEtran}
+PREAMBLE = r"""\documentclass[lettersize,journal]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{textcomp}
@@ -691,6 +728,7 @@ PREAMBLE = r"""\documentclass[10pt,journal]{IEEEtran}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{stfloats}
 \usepackage{caption}
 \usepackage{placeins}
 \usepackage{xurl}
@@ -731,7 +769,7 @@ def postprocess(tex: str, tables: list[dict], figures: list | None = None) -> st
     # floats
     for ti, t in enumerate(tables):
         tex = tex.replace(f"ZZTABLE{ti}ZZ", table_tex(t))
-    for tag, fname, wide, caption in (FIGURES if figures is None else figures):
+    for tag, fname, wide, caption in (FIGURES_TCE if figures is None else figures):
         tex = tex.replace("ZZFIG" + tag + "ZZ", figure_tex(tag, fname, wide, caption))
     # A \FloatBarrier at every level-1 heading flush-empties a column whenever a
     # float is pending, which measurably wastes space (two pages were 43–57 %
@@ -820,6 +858,15 @@ def build(two_col: bool = False, source: Path | None = None,
         check=True,
     )
     body_tex = postprocess(tmp.read_text(encoding="utf-8"), tables, figures)
+    if two_col:
+        # IEEE journal style opens the Introduction with a drop cap.  The
+        # sentence is the only place this phrase occurs, so one replacement is
+        # enough and the Markdown stays plain.
+        body_tex = body_tex.replace(
+            "Consumer vehicles increasingly carry",
+            r"\IEEEPARstart{C}{onsumer} vehicles increasingly carry",
+            1,
+        )
     if classopt == "conference":
         # One reference size down (7 pt is IEEEtran's \scriptsize at 10 pt);
         # the wrapper token is emitted once for the whole reference block and
@@ -846,7 +893,27 @@ def build(two_col: bool = False, source: Path | None = None,
 
     preamble = PREAMBLE
     if classopt:
-        preamble = preamble.replace("[10pt,journal]", f"[10pt,{classopt}]", 1)
+        preamble = preamble.replace("[lettersize,journal]", f"[10pt,{classopt}]", 1)
+    if two_col:
+        # An eight-page journal paper carries four page-wide floats; one per
+        # page leaves columns short while the queue waits for a slot.  Two per
+        # page packs them without turning a page into a float page.
+        preamble = preamble.replace(
+            "\\setcounter{dbltopnumber}{1}",
+            "\\setcounter{dbltopnumber}{2}\n"
+            "\\renewcommand{\\dbltopfraction}{0.9}\n"
+            "\\renewcommand{\\topfraction}{0.9}\n"
+            # Four page-wide floats over eight pages: the class default of
+            # 12 pt above and below each one is a column-inch the text needs.
+            "\\setlength{\\textfloatsep}{8pt plus 2pt minus 2pt}\n"
+            "\\setlength{\\dbltextfloatsep}{8pt plus 2pt minus 2pt}\n"
+            "\\setlength{\\dblfloatsep}{8pt plus 2pt minus 2pt}\n"
+            "\\setcounter{topnumber}{4}\n"
+            "\\setcounter{totalnumber}{6}\n"
+            "\\renewcommand{\\textfraction}{0.07}\n"
+            "\\renewcommand{\\floatpagefraction}{0.85}\n",
+            1,
+        )
     if classopt == "conference":
         # A six-page limit is spent on content, not on float gutters; IEEEtran's
         # defaults are tuned for a journal column and waste ~40 pt over five
