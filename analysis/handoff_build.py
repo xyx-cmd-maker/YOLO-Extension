@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-32-TCE-ICLT-2026-12-05"
-SUPERSEDES = "HANDOFF-31-TCE-ICLT-2026-12-03"
+PKG = ROOT / "codex" / "HANDOFF-33-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-32-TCE-ICLT-2026-12-05"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -214,9 +214,8 @@ def write_docs() -> None:
         if ahead == "0"
         else (
             f"**Push status at seal time:** the {ahead} commit(s) above are local only; "
-            f"`{upstream}` still points at `{remote}` because `git push` could not reach "
-            "`github.com:443` from the sealing host. Re-run `git push origin main` and the "
-            "public HEAD will match this package.\n"
+            f"`{upstream}` still points at `{remote}`. No push was attempted while sealing. "
+            "Re-run `git push origin main` and the public HEAD will match this package.\n"
         )
     )
 
@@ -236,19 +235,19 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-32 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-33 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`. That package carried the 20-page proof and the 18-page two-column
-manuscript, and its figure payload was the retired five-figure set, so its PDFs and its figures no longer
-described the same paper. Between that seal and this one the journal manuscript was rebuilt to the eight-page
-free ceiling (Round 37) and Fig. 2 was redesigned a second time (Round 38). This package carries the 9-page
-proof, the 8-page submission build, the unchanged 6-page ICLT build, and the four figures the 8-page
-manuscript actually cites, under `results/figures/tce/`. The 18-page source survives only inside the
-`HANDOFF-31` archive; it is not a baseline and its numbers are not to be quoted. Page counts are 9 / 8 / 6.
-`HANDOFF-31` and earlier remain historical.
+{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same morning. That package carried the correct eight-page
+build but two submission-facing blemishes: the cover letter still named a local build script inside its
+author-only status rule, and the title block stacked the affiliation and the corresponding e-mail under
+the author names instead of using the IEEE `\\thanks` form of `bare_jrnl_new_sample4.tex`. Both are fixed
+here, together with the running heads the template sets. Nothing else moved. Before that, `HANDOFF-31`
+carried the 20-page proof and the 18-page two-column manuscript, and its figure payload was the retired
+five-figure set, so its PDFs and its figures described different papers; that source survives only inside
+the `HANDOFF-31` archive and is not a baseline. Page counts are 9 / 8 / 6.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -775,6 +774,22 @@ document was scanned for references only a local checkout can resolve: the manus
 none, and the cover letter's one `analysis/` path became "the status helper". The ICLT disclosure in
 Section I and reference [28] stay, because the authors' route is conference first and journal by internal
 recommendation.
+
+**Round 39 (2026-12-05, the build checked line by line against the official IEEE template).** The archive
+`IEEE-Transactions-LaTeX2e-templates-and-instructions.zip` was opened and `bare_jrnl_new_sample4.tex`
+compared with the generated `main2col.tex`. Identical: the `lettersize,journal` class options, the
+`IEEEtran` class file V1.8b byte for byte (SHA256 `B0EB3567…`, 288,451 B), the abstract and index-term
+environments, an `IEEEPARstart` drop cap on the first paragraph of Section I, two columns at 10 pt on
+letter paper, and every class default for margins, column width and heading style. Two differences were
+fixed because they print: the byline stacked the affiliation and the corresponding e-mail under the
+author names instead of using the template's thanks footnote, and no running head was set, so the pages
+carried none. Three remain, deliberately: the reference list is a hanging-indent block rather than the
+`thebibliography` environment (visually identical, but converting 31 hand-numbered entries to cite
+keys would re-break every page for no reader-visible gain); there are no `IEEEbiography` blocks, which
+IEEE Transactions want at acceptance rather than at submission; and the build adds `fontenc[T1]`,
+`inputenc`, `booktabs`, `tabularx`, `caption`, `placeins`, `hyperref` and `xurl` on top of the
+template's package list. The running head names the journal but not a volume, number or date, because
+the paper has none yet. Page count stayed 8 and overfull boxes stayed 0 through the change.
 
 ## 4. What is not in this package
 
