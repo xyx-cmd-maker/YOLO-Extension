@@ -25,8 +25,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"D:\Deepseek Harness\yolo\yolo26-detection\yolo26-detection扩展")
-PKG = ROOT / "codex" / "HANDOFF-36-TCE-ICLT-2026-12-05"
-SUPERSEDES = "HANDOFF-35-TCE-ICLT-2026-12-05"
+PKG = ROOT / "codex" / "HANDOFF-37-TCE-ICLT-2026-12-05"
+SUPERSEDES = "HANDOFF-36-TCE-ICLT-2026-12-05"
 PY = sys.executable
 
 PAPER_FILES = [
@@ -235,18 +235,18 @@ def write_docs() -> None:
     else:
         status = "unknown"
 
-    readme = f"""# HANDOFF-36 — TCE journal manuscript and ICLT conference manuscript
+    readme = f"""# HANDOFF-37 — TCE journal manuscript and ICLT conference manuscript
 
 **Sealed:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (Asia/Shanghai)
 **Repository:** `{ROOT}`
 **Git HEAD:** `{head}` · upstream `{upstream}` · **{ahead} commit(s) ahead** · working tree {'clean' if not dirty else 'DIRTY'}
-{push_note}**Supersedes:** `{SUPERSEDES}`, sealed the same hour with the Pack-27 cover letter inside it. One change
-here, and no file inside the package other than this README: the seven commits that `HANDOFF-35` recorded
-as local-only were pushed, so the repository now serves the four journal figure sources, the eight-page
-build and the handoff tooling. The predecessor is not rewritten, because its push status was true when it
-was sealed. Before `HANDOFF-35`, `HANDOFF-34` carried the Fig. 1 record-strip fix and the same eight-page
-build; `HANDOFF-31` carried the 20-page proof and the 18-page manuscript, and its figure payload was the
-retired five-figure set. Page counts are 9 / 8 / 6.
+{push_note}**Supersedes:** `{SUPERSEDES}`, the package Codex read as Pack-28 and passed with no P0, P1 or P2. One
+change here, and it is a single paragraph of `paper/COVER-LETTER-TCE.md`: the prior-publication overlap is
+now stated in the form Codex recommended (Option C), which names what both versions share before naming
+what the journal adds. No PDF, table, figure or number changed. `HANDOFF-36` is not rewritten, because it
+is the artifact the review certified. Before `HANDOFF-36`, `HANDOFF-35` recorded the pre-push state and
+`HANDOFF-34` the Fig. 1 record-strip fix; `HANDOFF-31` carried the 20-page proof and the 18-page
+manuscript, and its figure payload was the retired five-figure set. Page counts are 9 / 8 / 6.
 
 > ## Read this first: the commit does not contain the manuscripts
 > `.gitignore` line 2 is `/*` with a whitelist, so `paper/`, `chatgpt/`, `codex/` and `audit/` are
@@ -841,6 +841,33 @@ instruction is to keep the most favourable framing that survives scrutiny; the t
 (the three hosts, the compiled cross-check, the mean-versus-median check) are falsifiable by reading the
 conference paper we ourselves disclose as reference [28], so they stay out until Codex answers Pack-28
 Q2, which puts the restore-or-keep question in front of it together with the author's instruction.
+
+**Round 43 (2026-12-05, Pack-28 closed the loop and chose the overlap wording).** Codex returned
+ACCEPTED / CLOSED for the local manuscript and package scope: no P0, no P1, no P2 manuscript finding,
+HANDOFF-36 manifest-consistent, the public repository current, and the Pack-27 P1 closed. It recommended
+one edit to the letter — the Option C overlap sentence, quoted verbatim in the review:
+
+> Both versions report the same three hosts, the compiled cross-check, and the mean-versus-median load
+> check. The journal adds the conditioning of the inversion, the host-margin bracket, and the absolute
+> compiled timings; these additions are summarized below.
+
+That sentence is now in the letter verbatim, followed by the same three-part explanation. The three
+candidates had been: A, restore the three items as journal-only claims (falsified by reference [28]); B,
+say nothing about the overlap (safe but loses the breadth); C, name the overlap and the additions in one
+paragraph (adopted). Codex also ruled on the author's instruction to report only favourable material: it
+cannot be applied literally. Permitted are leading with the strongest true result, dropping redundant
+secondary sensitivity from the letter, and framing a robustness result as a contribution; not permitted
+are claiming as new a result that [28] already reports, saying no adverse result exists, omitting a
+primary outcome that changes the interpretation, or answering a reviewer's explicit concern with the
+favourable subset only. The letter already reports the reliability reading (36.1% of measured frames at
+740 cameras, 51 cameras at zero misses) and keeps it, which is the distinction between framing and
+suppression.
+
+Two items remain for upload time and are the only placeholders left in the letter: `[DATE]`, and the
+`[prepared for / submitted to]` bracket whose value also decides the reference [28] suffix in the
+manuscript. Filling the second one changes `MANUSCRIPT.md`, so it requires a rebuild of the TCE PDFs and
+one more reseal; that is the single remaining editorially meaningful operation. No PDF was rebuilt in
+this round: 488,910 / 476,279 / 343,264 B, 8 / 9 / 6 pages, byte-identical to HANDOFF-36.
 
 ## 4. What is not in this package
 
