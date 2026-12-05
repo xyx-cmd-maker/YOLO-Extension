@@ -753,7 +753,8 @@ PDFs 20 / 18 / 6.
 
 **Round 37 (2026-12-05, the journal manuscript cut to the eight-page ceiling).** The corresponding author
 read the manuscript as a conference paper and asked for a TCE-shaped one; the venue charges USD 250 for
-page nine. Body text went from 15,932 to 5,730 words and the abstract from 249 to 234, ordered background,
+page nine. Body text (headings and references excluded) went from 15,890 to 5,984 words, and the abstract
+from 249 to 234, ordered background,
 problem, method, numbers, conclusion, with no citation, equation or abbreviation. Section III collapsed
 from eight subsections to six and Section IV now carries host portability (4.5) and the budget crossover
 (4.6) on their own. All four journal figures were redrawn at true print size in `results/figures/tce/`:
